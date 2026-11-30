@@ -52,9 +52,71 @@ async function api(path,body){
  return d;
 }
 
-/* Google Contacts Sync */
+
+/* Google Contacts Sync + Contacts Page */
 const CONTACTS_SCOPE="https://www.googleapis.com/auth/contacts.readonly";
 let contactsTokenClient=null,contactsSyncing=false;
+const contactsKey=()=>me?"cloverchat_contacts_"+me.uid:null;
+function savedContacts(){
+ try{return JSON.parse(localStorage.getItem(contactsKey())||"[]").filter(x=>x&&x.uid&&x.uid!==me?.uid);}
+ catch{return [];}
+}
+function renderContacts(users,message){
+ const status=$("contactsStatus"),box=$("contactsList");
+ if(!status||!box)return;
+ box.replaceChildren();
+ users.forEach(user=>{
+  const row=document.createElement("div");
+  row.className="row";
+  row.setAttribute("role","listitem");
+  const avatar=document.createElement("img");
+  avatar.className="av";
+  avatar.src=user.photo||NOAV;
+  avatar.alt="";
+  avatar.onerror=()=>{avatar.src=NOAV;};
+  const info=document.createElement("div");
+  info.className="t";
+  const name=document.createElement("b");
+  name.textContent=user.name||"مستخدم";
+  const username=document.createElement("div");
+  username.className="l";
+  username.textContent=user.username?"@"+user.username:"";
+  info.append(name,username);
+  row.append(avatar,info);
+  row.onclick=()=>openChat(user.uid);
+  box.append(row);
+ });
+ status.textContent=message||`تم العثور على ${users.length} حساب مطابق لجهات اتصالك.`;
+}
+function loadSavedContacts(){
+ const users=savedContacts();
+ renderContacts(users,users.length?`جهات اتصالك المحفوظة: ${users.length} حساب.`:"لم تتم مزامنة جهات الاتصال بعد.");
+}
+function showContactsPage(){
+ $("contactsPage").hidden=false;
+ $("empty").hidden=true;
+ $("room").hidden=true;
+ $("showContactsBtn").classList.add("active");
+ $("showChatsBtn").classList.remove("active");
+ $("app").classList.add("open");
+ loadSavedContacts();
+}
+function showChatsPage(){
+ $("contactsPage").hidden=true;
+ $("showChatsBtn").classList.add("active");
+ $("showContactsBtn").classList.remove("active");
+ if(cur){
+  $("empty").hidden=true;
+  $("room").hidden=false;
+  $("app").classList.add("open");
+ }else{
+  $("empty").hidden=false;
+  $("room").hidden=true;
+  $("app").classList.remove("open");
+ }
+}
+$("showContactsBtn").onclick=showContactsPage;
+$("showChatsBtn").onclick=showChatsPage;
 function normalizeContactPhone(value){
  let p=String(value||"").trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[\s()-]/g,"");
  if(p.startsWith("00"))p="+"+p.slice(2);
@@ -79,62 +141,26 @@ async function getGoogleContacts(token){
  return [...new Set(people.flatMap(person=>(person.phoneNumbers||[]).map(x=>normalizeContactPhone(x.value)).filter(Boolean)))];
 }
 async function syncContacts(token){
- const status=$("contactsStatus"),box=$("contactsList");
+ const status=$("contactsStatus");
  status.textContent="جارٍ قراءة جهات اتصالك...";
- box.replaceChildren();
  const phones=await getGoogleContacts(token);
- if(!phones.length){
-  status.textContent="لم نعثر على أرقام هواتف صالحة في جهات اتصالك.";
-  return;
- }
- status.textContent=`تم العثور على ${phones.length} رقم. جارٍ البحث عن حسابات CloverChat...`;
- const idToken=await me.getIdToken();
- const uids=[];
+ if(!phones.length)throw new Error("لم نعثر على أرقام هواتف صالحة في جهات اتصالك.");
+ status.textContent="جارٍ البحث عن حسابات CloverChat...";
+ const idToken=await me.getIdToken(),uids=[];
  for(let i=0;i<Math.min(phones.length,1000);i+=100){
-  const result=await api("/contacts/match",{
-   idToken,
-   phones:phones.slice(i,i+100)
-  });
+  const result=await api("/contacts/match",{idToken,phones:phones.slice(i,i+100)});
   uids.push(...(result.uids||[]));
  }
  const unique=[...new Set(uids)].filter(uid=>uid&&uid!==me.uid);
- if(!unique.length){
-  status.textContent="لم نجد حسابات CloverChat مرتبطة بأرقام جهات اتصالك.";
-  return;
- }
- const users=await Promise.all(unique.map(uid=>getUser(uid).catch(()=>null)));
- let count=0;
- users.filter(Boolean).forEach(user=>{
-  const row=document.createElement("div");
-  row.className="row";
-  row.setAttribute("role","listitem");
-  const avatar=document.createElement("img");
-  avatar.className="av";
-  avatar.src=user.photo||NOAV;
-  avatar.alt="";
-  avatar.onerror=()=>{avatar.src=NOAV;};
-  const info=document.createElement("div");
-  info.className="t";
-  const name=document.createElement("b");
-  name.textContent=user.name||"مستخدم";
-  const username=document.createElement("div");
-  username.className="l";
-  username.textContent=user.username?"@"+user.username:"";
-  info.append(name,username);
-  row.append(avatar,info);
-  row.onclick=()=>openChat(user.uid);
-  box.append(row);
-  count++;
- });
- status.textContent=`تم العثور على ${count} حساب مطابق لجهات اتصالك.`;
- icons();
+ const users=(await Promise.all(unique.map(uid=>getUser(uid).catch(()=>null)))).filter(Boolean);
+ const clean=users.map(user=>({uid:user.uid,name:user.name||"مستخدم",username:user.username||"",photo:user.photo||""}));
+ localStorage.setItem(contactsKey(),JSON.stringify(clean));
+ renderContacts(clean,clean.length?`تم العثور على ${clean.length} حساب مطابق وحفظ النتائج.`:"لم نجد حسابات CloverChat مرتبطة بجهات اتصالك.");
 }
 $("syncContactsBtn").onclick=()=>{
  if(contactsSyncing)return;
  if(!me)return toast("سجّل الدخول أولًا");
- if(!window.google?.accounts?.oauth2){
-  return toast("خدمة Google غير جاهزة. حدّث الصفحة وحاول مجددًا.");
- }
+ if(!window.google?.accounts?.oauth2)return toast("خدمة Google غير جاهزة. حدّث الصفحة وحاول مجددًا.");
  contactsSyncing=true;
  const button=$("syncContactsBtn");
  button.disabled=true;
@@ -148,7 +174,7 @@ $("syncContactsBtn").onclick=()=>{
     await syncContacts(response.access_token);
    }catch(e){
     console.error("Contacts sync:",e);
-    $("contactsStatus").textContent="تعذرت مزامنة جهات الاتصال.";
+    $("contactsStatus").textContent="تعذرت المزامنة. يمكنك استخدام النتائج المحفوظة.";
     toast(e.message||"فشلت مزامنة جهات الاتصال");
    }finally{
     contactsSyncing=false;
@@ -162,7 +188,7 @@ $("syncContactsBtn").onclick=()=>{
    toast("تعذر فتح نافذة صلاحية جهات الاتصال");
   }
  });
- contactsTokenClient.requestAccessToken({prompt:"consent"});
+ contactsTokenClient.requestAccessToken({prompt:""});
 };
 
 function shrink(file,max,q){
@@ -353,7 +379,7 @@ async function boot(){
  prof=s.val()||{};
  cache[uid]={uid,...prof};
  const avatar=$("meAv");if(avatar)avatar.src=prof.photo||NOAV;
- show("app");watchList();icons();
+ show("app");watchList();loadSavedContacts();icons();
 }
 function stopAll(){
  chatOpenToken++;listRenderToken++;
@@ -494,6 +520,9 @@ async function openAIChat(){
  peer={uid:"__ai",name:"Clover AI",photo:LOGO};
  cur="__ai";
  $("empty").hidden=true;$("room").hidden=false;$("app").classList.add("open");
+ $("contactsPage").hidden=true;
+ $("showChatsBtn").classList.add("active");
+ $("showContactsBtn").classList.remove("active");
  $("peerName").textContent="Clover AI";$("peerUser").textContent="مساعدك الذكي";
  $("peerAv").src=LOGO;$("peerAv").style.cursor="default";$("peerName").style.cursor="default";
  $("peerAv").onclick=null;$("peerName").onclick=null;
@@ -542,6 +571,9 @@ async function openChat(uid){
   peer=nextPeer;
   cur=G?"__global":cid(me.uid,uid);
   $("empty").hidden=true;$("room").hidden=false;$("app").classList.add("open");
+  $("contactsPage").hidden=true;
+  $("showChatsBtn").classList.add("active");
+  $("showContactsBtn").classList.remove("active");
   $("peerName").textContent=peer.name||"مستخدم";
   $("peerUser").textContent=G?"مجموعة عامة":(peer.username?"@"+peer.username:"");
   $("peerAv").src=peer.photo||NOAV;$("peerAv").onerror=()=>{$("peerAv").src=NOAV;};
