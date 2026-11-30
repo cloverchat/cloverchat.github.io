@@ -808,41 +808,45 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 }
 
 
-/* DESKTOP PROFILE - WIDE LAYOUT */
+/* DESKTOP PROFILE - PROFESSIONAL LAYOUT */
 @media(min-width:900px){
 #modal.modal{padding:24px}
 #modal .profile-card{
-width:min(900px,calc(100vw - 64px));
-max-width:900px;
+width:min(980px,calc(100vw - 64px));
+max-width:980px;
 max-height:calc(100dvh - 48px);
 display:grid;
-grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-gap:12px 28px;
+grid-template-columns:1fr 1fr;
+gap:14px 32px;
 align-content:start;
-padding:32px;
+padding:32px 38px;
 }
-#modal .modal-heading{grid-column:1/-1}
+#modal .modal-heading{grid-column:1/-1;margin-bottom:12px;padding-bottom:16px;border-bottom:1px solid rgba(180,224,210,.12)}
 #modal .profile-photo-wrap{
-grid-column:1;
-grid-row:2 / span 6;
+grid-column:2;
+grid-row:2/6;
 align-self:center;
 justify-self:center;
+width:136px;
+height:136px;
 margin:0;
-width:150px;
-height:150px;
 }
-#modal .profile-photo-wrap img{width:150px;height:150px}
-#modal .profile-card label[for="pName"],
-#modal .profile-card label[for="pUserIn"],
-#modal .profile-card label[for="pBio"],
-#modal .profile-card #pName,
-#modal .profile-card #pUserIn,
-#modal .profile-card #pBio{grid-column:2}
-#modal .profile-card textarea{min-height:110px}
-#modal .linked-title,
-#modal #linked{grid-column:1/-1}
-#modal #pSave,
-#modal #pOut{width:100%;margin-top:8px}
+#modal .profile-photo-wrap img{width:136px;height:136px}
+#modal .profile-card label[for="pName"]{grid-column:1;grid-row:2}
+#modal .profile-card #pName{grid-column:1;grid-row:3}
+#modal .profile-card label[for="pUserIn"]{grid-column:1;grid-row:4}
+#modal .profile-card #pUserIn{grid-column:1;grid-row:5}
+#modal .profile-card label[for="pBio"]{grid-column:1;grid-row:6}
+#modal .profile-card #pBio{grid-column:1;grid-row:7;min-height:105px}
+#modal .linked-title{grid-column:2;grid-row:6;margin:0 0 4px}
+#modal #linked{grid-column:2;grid-row:7;align-content:start}
 #modal #pSave{grid-column:1}
 #modal #pOut{grid-column:2}
+#modal #pSave,#modal #pOut{
+width:100%;
+margin:12px 0 0;
+min-height:52px;
+}
+#modal .profile-card input:not([type=file]),
+#modal .profile-card textarea{min-width:0}
 }
