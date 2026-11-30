@@ -117,6 +117,7 @@ function showChatsPage(){
 }
 $("showContactsBtn").onclick=showContactsPage;
 $("showChatsBtn").onclick=showChatsPage;
+$("backToChatsBtn").onclick=showChatsPage;
 function normalizeContactPhone(value){
  let p=String(value||"").trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[\s()-]/g,"");
  if(p.startsWith("00"))p="+"+p.slice(2);
