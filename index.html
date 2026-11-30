@@ -116,6 +116,17 @@
 <input id="findIn" dir="ltr" placeholder="ابحث عن مستخدم..." aria-label="البحث عن مستخدم" autocomplete="off" autocapitalize="none" spellcheck="false">
 <kbd aria-hidden="true">↵</kbd>
 </div>
+<section class="contacts-panel" aria-label="جهات الاتصال">
+  <div class="contacts-heading">
+    <b>جهات الاتصال</b>
+    <button id="syncContactsBtn" class="btn ghost" type="button">
+      <i data-lucide="refresh-cw" aria-hidden="true"></i>
+      مزامنة
+    </button>
+  </div>
+  <p id="contactsStatus" class="muted small">زامن جهات اتصالك للعثور على أصدقائك</p>
+  <div id="contactsList" class="list" role="list" aria-label="جهات الاتصال المتطابقة"></div>
+</section>
 <div id="chatList" class="list" role="list" aria-label="المحادثات">
 <div id="aiChatRow" class="row ai-chat-row" role="button" tabindex="0" aria-label="فتح Clover AI">
 <span class="ai-avatar"><i data-lucide="sparkles"></i></span>
