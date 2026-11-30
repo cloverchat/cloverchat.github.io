@@ -806,3 +806,43 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
  #login .auth-description{margin:2px auto 5px}
  #login .btn{min-height:48px}
 }
+
+
+/* DESKTOP PROFILE - WIDE LAYOUT */
+@media(min-width:900px){
+#modal.modal{padding:24px}
+#modal .profile-card{
+width:min(900px,calc(100vw - 64px));
+max-width:900px;
+max-height:calc(100dvh - 48px);
+display:grid;
+grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+gap:12px 28px;
+align-content:start;
+padding:32px;
+}
+#modal .modal-heading{grid-column:1/-1}
+#modal .profile-photo-wrap{
+grid-column:1;
+grid-row:2 / span 6;
+align-self:center;
+justify-self:center;
+margin:0;
+width:150px;
+height:150px;
+}
+#modal .profile-photo-wrap img{width:150px;height:150px}
+#modal .profile-card label[for="pName"],
+#modal .profile-card label[for="pUserIn"],
+#modal .profile-card label[for="pBio"],
+#modal .profile-card #pName,
+#modal .profile-card #pUserIn,
+#modal .profile-card #pBio{grid-column:2}
+#modal .profile-card textarea{min-height:110px}
+#modal .linked-title,
+#modal #linked{grid-column:1/-1}
+#modal #pSave,
+#modal #pOut{width:100%;margin-top:8px}
+#modal #pSave{grid-column:1}
+#modal #pOut{grid-column:2}
+}
