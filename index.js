@@ -51,6 +51,120 @@ async function api(path,body){
  if(!r.ok)throw new Error(d.error||d.message||`خطأ اتصال (${r.status})`);
  return d;
 }
+
+/* Google Contacts Sync */
+const CONTACTS_SCOPE="https://www.googleapis.com/auth/contacts.readonly";
+let contactsTokenClient=null,contactsSyncing=false;
+function normalizeContactPhone(value){
+ let p=String(value||"").trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[\s()-]/g,"");
+ if(p.startsWith("00"))p="+"+p.slice(2);
+ if(/^01[0125]\d{8}$/.test(p))p="+20"+p.slice(1);
+ else if(/^20[1][0125]\d{8}$/.test(p))p="+"+p;
+ else if(!p.startsWith("+"))return null;
+ return /^\+[1-9]\d{7,14}$/.test(p)?p:null;
+}
+async function getGoogleContacts(token){
+ let people=[],pageToken="";
+ do{
+  const url=new URL("https://people.googleapis.com/v1/people/me/connections");
+  url.searchParams.set("personFields","phoneNumbers");
+  url.searchParams.set("pageSize","1000");
+  if(pageToken)url.searchParams.set("pageToken",pageToken);
+  const r=await fetch(url,{headers:{Authorization:"Bearer "+token}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error?.message||"تعذر قراءة جهات اتصال Google");
+  people.push(...(d.connections||[]));
+  pageToken=d.nextPageToken||"";
+ }while(pageToken&&people.length<10000);
+ return [...new Set(people.flatMap(person=>(person.phoneNumbers||[]).map(x=>normalizeContactPhone(x.value)).filter(Boolean)))];
+}
+async function syncContacts(token){
+ const status=$("contactsStatus"),box=$("contactsList");
+ status.textContent="جارٍ قراءة جهات اتصالك...";
+ box.replaceChildren();
+ const phones=await getGoogleContacts(token);
+ if(!phones.length){
+  status.textContent="لم نعثر على أرقام هواتف صالحة في جهات اتصالك.";
+  return;
+ }
+ status.textContent=`تم العثور على ${phones.length} رقم. جارٍ البحث عن حسابات CloverChat...`;
+ const idToken=await me.getIdToken();
+ const uids=[];
+ for(let i=0;i<Math.min(phones.length,1000);i+=100){
+  const result=await api("/contacts/match",{
+   idToken,
+   phones:phones.slice(i,i+100)
+  });
+  uids.push(...(result.uids||[]));
+ }
+ const unique=[...new Set(uids)].filter(uid=>uid&&uid!==me.uid);
+ if(!unique.length){
+  status.textContent="لم نجد حسابات CloverChat مرتبطة بأرقام جهات اتصالك.";
+  return;
+ }
+ const users=await Promise.all(unique.map(uid=>getUser(uid).catch(()=>null)));
+ let count=0;
+ users.filter(Boolean).forEach(user=>{
+  const row=document.createElement("div");
+  row.className="row";
+  row.setAttribute("role","listitem");
+  const avatar=document.createElement("img");
+  avatar.className="av";
+  avatar.src=user.photo||NOAV;
+  avatar.alt="";
+  avatar.onerror=()=>{avatar.src=NOAV;};
+  const info=document.createElement("div");
+  info.className="t";
+  const name=document.createElement("b");
+  name.textContent=user.name||"مستخدم";
+  const username=document.createElement("div");
+  username.className="l";
+  username.textContent=user.username?"@"+user.username:"";
+  info.append(name,username);
+  row.append(avatar,info);
+  row.onclick=()=>openChat(user.uid);
+  box.append(row);
+  count++;
+ });
+ status.textContent=`تم العثور على ${count} حساب مطابق لجهات اتصالك.`;
+ icons();
+}
+$("syncContactsBtn").onclick=()=>{
+ if(contactsSyncing)return;
+ if(!me)return toast("سجّل الدخول أولًا");
+ if(!window.google?.accounts?.oauth2){
+  return toast("خدمة Google غير جاهزة. حدّث الصفحة وحاول مجددًا.");
+ }
+ contactsSyncing=true;
+ const button=$("syncContactsBtn");
+ button.disabled=true;
+ contactsTokenClient=google.accounts.oauth2.initTokenClient({
+  client_id:GOOGLE_CLIENT_ID,
+  scope:CONTACTS_SCOPE,
+  callback:async response=>{
+   try{
+    if(response.error)throw new Error(response.error_description||response.error);
+    if(!response.access_token)throw new Error("لم نحصل على إذن الوصول لجهات الاتصال");
+    await syncContacts(response.access_token);
+   }catch(e){
+    console.error("Contacts sync:",e);
+    $("contactsStatus").textContent="تعذرت مزامنة جهات الاتصال.";
+    toast(e.message||"فشلت مزامنة جهات الاتصال");
+   }finally{
+    contactsSyncing=false;
+    button.disabled=false;
+   }
+  },
+  error_callback:error=>{
+   console.error("Google OAuth:",error);
+   contactsSyncing=false;
+   button.disabled=false;
+   toast("تعذر فتح نافذة صلاحية جهات الاتصال");
+  }
+ });
+ contactsTokenClient.requestAccessToken({prompt:"consent"});
+};
+
 function shrink(file,max,q){
  return new Promise((res,rej)=>{
   if(!file||!file.type?.startsWith("image/"))
