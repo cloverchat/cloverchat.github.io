@@ -109,23 +109,16 @@
 </div>
 <button id="profBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="الإعدادات"><i data-lucide="settings-2" aria-hidden="true"></i></button>
 </header>
-<div class="sidebar-label">المحادثات</div>
+<div class="sidebar-nav">
+<button id="showChatsBtn" class="sidebar-nav-btn active" type="button"><i data-lucide="messages-square"></i> المحادثات</button>
+<button id="showContactsBtn" class="sidebar-nav-btn" type="button"><i data-lucide="contact-round"></i> جهات الاتصال</button>
+</div>
 <div class="search-wrap">
 <i data-lucide="search" aria-hidden="true"></i>
 <input id="findIn" dir="ltr" placeholder="ابحث عن مستخدم..." aria-label="البحث عن مستخدم" autocomplete="off" autocapitalize="none" spellcheck="false">
 <kbd aria-hidden="true">↵</kbd>
 </div>
-<section class="contacts-panel" aria-label="جهات الاتصال">
-  <div class="contacts-heading">
-    <b>جهات الاتصال</b>
-    <button id="syncContactsBtn" class="btn ghost" type="button">
-      <i data-lucide="refresh-cw" aria-hidden="true"></i>
-      مزامنة
-    </button>
-  </div>
-  <p id="contactsStatus" class="muted small">زامن جهات اتصالك للعثور على أصدقائك</p>
-  <div id="contactsList" class="list" role="list" aria-label="جهات الاتصال المتطابقة"></div>
-</section>
+
 <div id="chatList" class="list" role="list" aria-label="المحادثات">
 <div id="aiChatRow" class="row ai-chat-row" role="button" tabindex="0" aria-label="فتح Clover AI">
 <span class="ai-avatar"><i data-lucide="sparkles"></i></span>
@@ -170,6 +163,21 @@
 <button class="send-btn" type="submit" title="إرسال" aria-label="إرسال"><i data-lucide="send" aria-hidden="true"></i></button>
 </form>
 </div>
+
+<section id="contactsPage" class="contacts-page" hidden aria-label="جهات الاتصال">
+<header class="contacts-page-header">
+<div>
+<h2>جهات الاتصال</h2>
+<p class="muted">اعثر على أصدقائك الموجودين على CloverChat</p>
+</div>
+<button id="syncContactsBtn" class="btn" type="button">
+<i data-lucide="refresh-cw"></i>
+مزامنة جهات الاتصال
+</button>
+</header>
+<div id="contactsStatus" class="contacts-status muted">زامن جهات اتصالك للعثور على أصدقائك</div>
+<div id="contactsList" class="contacts-grid" role="list" aria-label="جهات الاتصال المتطابقة"></div>
+</section>
 </main>
 </section>
 
