@@ -364,50 +364,51 @@ function stopAll(){
  if(room)room.hidden=true;if(empty)empty.hidden=false;if(list)list.replaceChildren();
 }
 
+
 function watchList(){
  if(listRef)listRef.off();
  listRef=db.ref("userChats/"+me.uid);
  listRef.on("value",async s=>{
-  const renderId=++listRenderToken;
+  const renderId=++listRenderToken,box=$("chatList");
+  if(!box)return;
   try{
    const items=[];
-   s.forEach(c=>items.push({id:c.key,...(c.val()||{})}));
-   items.sort((a,b)=>(b.time||0)-(a.time||0));
-   const users=await Promise.all(items.map(async i=>{
-    try{return await getUser(i.with);}
-    catch(e){
-     console.error("تعذر تحميل المستخدم:",i.with,e);
-     return {uid:i.with,name:"مستخدم",photo:""};
-    }
+   s.forEach(c=>{
+    const v=c.val()||{};
+    if(v.with)items.push({id:c.key,...v});
+   });
+   const resolved=await Promise.all(items.map(async item=>{
+    try{return {item,user:await getUser(item.with)};}
+    catch(e){console.error("تعذر تحميل المستخدم:",item.with,e);return {item,user:{uid:item.with,name:"مستخدم",photo:"",username:""}};}
    }));
    if(renderId!==listRenderToken||!me||!$("chatList"))return;
-   const box=$("chatList");box.replaceChildren();
+   resolved.sort((a,b)=>(b.item.time||0)-(a.item.time||0));
+   const fragment=document.createDocumentFragment();
    const ai=document.createElement("div");
-   ai.className="row ai-chat-row";
-   ai.id="aiChatRow";
-   ai.setAttribute("role","button");
-   ai.tabIndex=0;
+   ai.className="row ai-chat-row";ai.id="aiChatRow";ai.setAttribute("role","button");ai.tabIndex=0;
    ai.innerHTML='<span class="ai-avatar"><i data-lucide="sparkles"></i></span><div class="t"><b>Clover AI</b><div class="l">مساعدك الذكي</div></div><span class="ai-tag">AI</span>';
    ai.onclick=()=>openAIChat();
    ai.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openAIChat();}};
-   box.append(ai);
+   fragment.append(ai);
    const g=document.createElement("div");g.className="row"+(cur==="__global"?" on":"");
    const ga=document.createElement("img");ga.className="av";ga.src=LOGO;ga.alt="";
    const gt=document.createElement("div");gt.className="t";
    const gn=document.createElement("b");gn.textContent="🌍 الشات العام";
    const gl=document.createElement("div");gl.className="l";gl.textContent="📌 مجموعة مثبتة للجميع";
-   gt.append(gn,gl);g.append(ga,gt);g.onclick=()=>openChat("__global");box.append(g);
-   items.forEach((i,n)=>{
-    const u=users[n],row=document.createElement("div");row.className="row"+(i.id===cur?" on":"");
-    const av=document.createElement("img");av.className="av";av.src=u.photo||NOAV;av.alt="";av.onerror=()=>av.src=NOAV;
+   gt.append(gn,gl);g.append(ga,gt);g.onclick=()=>openChat("__global");fragment.append(g);
+   for(const {item,user} of resolved){
+    const row=document.createElement("div");row.className="row"+(item.id===cur?" on":"");row.dataset.chatId=item.id;
+    const av=document.createElement("img");av.className="av";av.src=user.photo||NOAV;av.alt="";av.onerror=()=>av.src=NOAV;
     const t=document.createElement("div");t.className="t";
-    const nm=document.createElement("b");nm.textContent=u.name||"مستخدم";
-    const l=document.createElement("div");l.className="l";l.textContent=i.last||"";
-    const tm=document.createElement("small");tm.className="muted";tm.textContent=fmt(i.time);
-    t.append(nm,l);row.append(av,t,tm);row.onclick=()=>openChat(u.uid);box.append(row);
-   });
+    const nm=document.createElement("b");nm.textContent=user.name||user.username||"مستخدم";
+    const last=document.createElement("div");last.className="l";last.textContent=item.last||"";
+    const tm=document.createElement("small");tm.className="muted";tm.textContent=fmt(item.time);
+    t.append(nm,last);row.append(av,t,tm);row.onclick=()=>openChat(user.uid||item.with);fragment.append(row);
+   }
+   $("chatList").replaceChildren(fragment);
    icons();
-  }catch(e){console.error(e);toast("تعذر تحميل قائمة المحادثات");}
+   console.debug("CloverChat: rendered conversations",resolved.length);
+  }catch(e){console.error("Chat list render error:",e);toast("تعذر تحميل قائمة المحادثات");}
  });
 }
 
