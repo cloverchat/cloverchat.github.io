@@ -841,3 +841,32 @@ min-height:52px;
 #modal .profile-card input:not([type=file]),
 #modal .profile-card textarea{min-width:0}
 }
+
+
+/* CLOVERCHAT - CONTACTS PAGE */
+.sidebar-nav{display:flex;gap:8px;padding:13px 15px 5px}
+.sidebar-nav-btn{flex:1;min-width:0;min-height:43px;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 10px;border:1px solid transparent;border-radius:12px;background:rgba(255,255,255,.035);color:var(--muted);font-size:.8rem;font-weight:800;transition:var(--transition)}
+.sidebar-nav-btn svg{width:17px;height:17px}
+.sidebar-nav-btn:hover{background:rgba(32,216,135,.08);color:var(--green-light)}
+.sidebar-nav-btn.active{background:rgba(32,216,135,.12);border-color:rgba(32,216,135,.2);color:var(--green-light)}
+.contacts-page{flex:1;min-width:0;min-height:0;overflow-y:auto;padding:clamp(18px,3vw,34px);direction:rtl}
+.contacts-page-header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-bottom:23px;border-bottom:1px solid var(--border)}
+.contacts-page-header h2{font-size:1.45rem;font-weight:900;letter-spacing:-.03em}
+.contacts-page-header p{margin-top:6px;font-size:.83rem}
+.contacts-page-header .btn{width:auto;min-height:46px;margin:0;padding:10px 17px;border:1px solid rgba(32,216,135,.22);background:rgba(32,216,135,.1);color:var(--green-light);font-size:.8rem}
+.contacts-page-header .btn:hover{background:rgba(32,216,135,.18)}
+.contacts-page-header .btn svg{width:17px;height:17px}
+.contacts-status{margin:20px 0;font-size:.82rem;line-height:1.8}
+.contacts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:11px}
+.contacts-grid .row{min-width:0;margin:0;padding:13px;background:rgba(255,255,255,.025);border:1px solid rgba(180,224,210,.09);border-radius:15px;cursor:pointer;transition:var(--transition)}
+.contacts-grid .row:hover{background:rgba(32,216,135,.08);border-color:rgba(32,216,135,.22);transform:translateY(-2px)}
+.contacts-grid .row .t b{font-size:.88rem}
+.contacts-grid .row .l{direction:ltr;text-align:right}
+@media(max-width:760px){
+.sidebar-nav{padding:11px 13px 5px}
+.contacts-page{padding:19px 14px}
+.contacts-page-header{align-items:stretch}
+.contacts-page-header>div{width:100%}
+.contacts-page-header .btn{width:100%}
+.contacts-grid{grid-template-columns:1fr}
+}
