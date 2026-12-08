@@ -1,7 +1,7 @@
 "use strict";
 /* CloverChat — Firebase Compat 8.10.1 */
 firebase.initializeApp({
-  apiKey:"AIzaSyCMkymWe_AEfY9X09UC-jnCN85zfCLU2h0",
+  apiKey:"AIzaSyABGafeXJFbW3ARrU6MJ7MNhsfj4ML-k-Y",
   authDomain:"alamchat1.firebaseapp.com",
   databaseURL:"https://alamchat1-default-rtdb.firebaseio.com"
 });
