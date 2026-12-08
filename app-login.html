@@ -7,8 +7,7 @@
 <title>CloverChat — الدخول للتطبيق</title>
 <style>
   :root{
-    --bg:#101c20; --surface:#192b31; --surface-2:#20363c; --green:#18cf79;
-    --green-2:#0eaa68; --text:#edf5f4; --muted:#a1b4b6; --border:rgba(205,232,226,.11);
+    --bg:#101c20; --surface:#192b31; --text:#edf5f4; --muted:#a1b4b6; --border:rgba(205,232,226,.11);
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
@@ -40,14 +39,14 @@
     font-family:inherit;cursor:pointer;transition:filter .15s;
   }
   button:active{filter:brightness(.92)}
-  #googleBtn{background:linear-gradient(135deg,#24d987,#08ad67);color:#04241a;display:flex;
-    align-items:center;justify-content:center;gap:10px}
+  #googleBtn,#backBtn{background:linear-gradient(135deg,#24d987,#08ad67);color:#04241a;
+    display:flex;align-items:center;justify-content:center;gap:10px}
   #googleBtn svg{width:20px;height:20px}
-  #backBtn{background:linear-gradient(135deg,#24d987,#08ad67);color:#04241a;margin-top:4px}
   #againBtn{background:transparent;color:var(--muted);border:1px solid var(--border);
     margin-top:10px;font-size:13px;padding:12px}
   .hidden{display:none !important}
-  .err{color:#ff9b9b;font-size:13px;margin:14px 0 0;line-height:1.6;direction:ltr;text-align:center}
+  .err{color:#ff9b9b;font-size:13px;margin:14px 0 0;line-height:1.6;direction:ltr;text-align:center;
+    word-break:break-word}
   .foot{color:var(--muted);font-size:11px;margin-top:18px;opacity:.75}
 </style>
 </head>
@@ -60,9 +59,9 @@
     </svg>
   </div>
   <h1>الدخول للتطبيق</h1>
-  <p id="msg">ادخل بحساب جوجل، وبعد ما تخلص هترجع للتطبيق على طول.</p>
+  <p id="msg">بنجهز حسابك، لحظة.</p>
 
-  <button id="googleBtn">
+  <button id="googleBtn" class="hidden">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#04241a" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.7l7.8 6.1C12.3 13.9 17.6 9.5 24 9.5Z" opacity=".85"/><path fill="#04241a" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.2h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.5 5.8c4.4-4.1 6.7-10.1 6.7-17.2Z" opacity=".7"/><path fill="#04241a" d="M10.4 28.2A14.6 14.6 0 0 1 9.6 24c0-1.5.3-2.9.8-4.2l-7.8-6.1A23.9 23.9 0 0 0 .4 24c0 3.9.9 7.5 2.2 10.3l7.8-6.1Z" opacity=".55"/><path fill="#04241a" d="M24 47.5c6.2 0 11.4-2 15.2-5.6l-7.5-5.8c-2 1.4-4.7 2.4-7.7 2.4-6.4 0-11.7-4.4-13.6-10.3l-7.8 6.1C6.5 42.1 14.6 47.5 24 47.5Z" opacity=".4"/></svg>
     الدخول بجوجل
   </button>
@@ -78,71 +77,133 @@
 <script>
 (function () {
   var SCHEME = "alamchat://auth";
+  var AUTO_KEY = "cloverchat-auto-redirect";
+
   firebase.initializeApp({
     apiKey: "AIzaSyABGafeXJFbW3ARrU6MJ7MNhsfj4ML-k-Y",
     authDomain: "alamchat1.firebaseapp.com",
     databaseURL: "https://alamchat1-default-rtdb.firebaseio.com"
   });
+
   var auth = firebase.auth();
+  var provider = new firebase.auth.GoogleAuthProvider();
+  var fromApp = /(?:^|[?&])app=1(?:&|$)/.test(location.search);
   var googleBtn = document.getElementById("googleBtn");
   var backBtn = document.getElementById("backBtn");
   var againBtn = document.getElementById("againBtn");
   var msg = document.getElementById("msg");
   var err = document.getElementById("err");
 
+  var user = null;
+  var redirectChecked = false;
+  var handed = false;
+
   function show(el, on) { el.classList[on ? "remove" : "add"]("hidden"); }
+  function say(text) { msg.textContent = text; }
+
   function fail(e) {
-    err.textContent = (e && (e.code || e.message)) ? String(e.code || e.message) : "تعذر إكمال الدخول";
+    var code = (e && (e.code || e.message)) ? String(e.code || e.message) : "unknown";
+    err.textContent = code;
     show(err, true);
     show(googleBtn, true);
+    show(backBtn, false);
+    say("حصلت مشكلة. جرّب الزرار تحت تاني.");
   }
-  function linkFor(user) {
-    return user.getIdToken().then(function (idToken) {
-      var refresh = user.refreshToken ||
-        (user.stsTokenManager && user.stsTokenManager.refreshToken) || "";
+
+  function linkFor(u) {
+    return u.getIdToken().then(function (idToken) {
+      var refresh = u.refreshToken ||
+        (u.stsTokenManager && u.stsTokenManager.refreshToken) || "";
       return SCHEME + "#id_token=" + encodeURIComponent(idToken) +
         "&refresh_token=" + encodeURIComponent(refresh) +
-        "&uid=" + encodeURIComponent(user.uid);
+        "&uid=" + encodeURIComponent(u.uid);
     });
   }
-  function ready(user) {
-    msg.textContent = "تمام يا " + (user.displayName || user.email || "") + "، اضغط الزرار وهترجع للتطبيق.";
-    show(googleBtn, false);
-    show(backBtn, true);
-    show(againBtn, true);
-  }
-  backBtn.addEventListener("click", function () {
-    var user = auth.currentUser;
-    if (!user) { fail({ message: "no user" }); return; }
-    linkFor(user).then(function (url) {
-      window.location.href = url;
+
+  function handoff(u, auto) {
+    if (handed) return;
+    handed = true;
+    linkFor(u).then(function (url) {
+      say(auto ? "رجوع للتطبيق..." : "تمام، اضغط الرجوع للتطبيق.");
+      show(backBtn, true);
+      show(againBtn, true);
+      show(googleBtn, false);
+      backBtn.onclick = function () { window.location.href = url; };
+      if (auto) {
+        window.location.href = url;
+        window.setTimeout(function () {
+          if (!document.hidden) say("لو التطبيق ما فتحش لوحده، اضغط الرجوع للتطبيق.");
+        }, 1500);
+      }
     }).catch(fail);
-  });
+  }
+
+  function startRedirect() {
+    show(err, false);
+    say("بنتحول لجوجل تختار حسابك...");
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(function () {
+      return auth.signInWithRedirect(provider);
+    }).catch(function (e) {
+      try { sessionStorage.removeItem(AUTO_KEY); } catch (x) {}
+      fail(e);
+    });
+  }
+
+  function decide() {
+    if (user) {
+      handoff(user, fromApp);
+      return;
+    }
+    if (fromApp) {
+      var already = "";
+      try { already = sessionStorage.getItem(AUTO_KEY) || ""; } catch (x) {}
+      if (!already) {
+        try { sessionStorage.setItem(AUTO_KEY, "1"); } catch (x) {}
+        startRedirect();
+        return;
+      }
+      say("محتاج تدخل بحساب جوجل الأول.");
+      show(googleBtn, true);
+      return;
+    }
+    say("ادخل بحساب جوجل، وبعد ما تخلص هترجع للتطبيق.");
+    show(googleBtn, true);
+  }
+
+  googleBtn.addEventListener("click", startRedirect);
+
   againBtn.addEventListener("click", function () {
+    handed = false;
     auth.signOut().then(function () {
+      user = null;
       show(backBtn, false);
       show(againBtn, false);
       show(googleBtn, true);
-      msg.textContent = "ادخل بحساب جوجل، وبعد ما تخلص هترجع للتطبيق على طول.";
+      show(err, false);
+      say("ادخل بحساب تاني.");
     });
   });
-  googleBtn.addEventListener("click", function () {
-    show(err, false);
-    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(function () {
-      return auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-    }).then(function () {
-      if (auth.currentUser) ready(auth.currentUser);
-    }).catch(function (e) {
-      var code = (e && e.code) || "";
-      if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
-        auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).catch(fail);
-      } else {
-        fail(e);
+
+  auth.getRedirectResult().then(function () {
+    redirectChecked = true;
+    decide();
+  }).catch(function (e) {
+    redirectChecked = true;
+    var code = (e && e.code) || "";
+    var quiet = code === "auth/no-auth-event" || code === "auth/cancelled-popup-request" ||
+      code === "auth/popup-closed-by-user";
+    if (!quiet) fail(e);
+    decide();
+  });
+
+  auth.onAuthStateChanged(function (u) {
+    user = u || null;
+    if (redirectChecked) {
+      if (user) {
+        try { sessionStorage.removeItem(AUTO_KEY); } catch (x) {}
       }
-    });
-  });
-  auth.onAuthStateChanged(function (user) {
-    if (user) ready(user);
+      decide();
+    }
   });
 })();
 </script>
