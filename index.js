@@ -362,9 +362,30 @@ $("suBtn").onclick=async()=>{
  }catch(e){toast(e.message||"تعذر إنشاء الملف الشخصي");}
  finally{b.disabled=false;}
 };
+/* App handoff: only when the site is opened as ?app=1, which is how the Android app enters.
+   It fires once per tab session after any successful sign-in, and a normal visit never reaches it. */
+const APP_HANDOFF=/(?:^|[?&])app=1(?:&|$)/.test(location.search);
+const APP_HANDOFF_KEY="cc_app_handoff_done";
+function appHandoff(user){
+ if(!APP_HANDOFF||!user)return;
+ try{
+  if(sessionStorage.getItem(APP_HANDOFF_KEY)==="1")return;
+  sessionStorage.setItem(APP_HANDOFF_KEY,"1");
+ }catch(e){return;}
+ user.getIdToken().then(idToken=>{
+  const refresh=user.refreshToken||(user.stsTokenManager&&user.stsTokenManager.refreshToken)||"";
+  location.href="alamchat://auth#id_token="+encodeURIComponent(idToken)+
+   "&refresh_token="+encodeURIComponent(refresh)+
+   "&uid="+encodeURIComponent(user.uid);
+ }).catch(e=>{
+  console.warn("App handoff failed",e);
+  try{sessionStorage.removeItem(APP_HANDOFF_KEY);}catch(x){}
+ });
+}
 auth.onAuthStateChanged(user=>{
  me=user;bootUid=user?.uid||null;stopAll();
  if(!user){prof=null;myPhone="";show("login");initGoogleOneTap();return;}
+ appHandoff(user);
  boot().catch(e=>{console.error(e);toast("تعذر تحميل الحساب. حاول تاني.");});
 });
 async function boot(){
