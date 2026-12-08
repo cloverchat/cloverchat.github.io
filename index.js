@@ -739,11 +739,12 @@ line.addEventListener("pointercancel",()=>{
    av.onerror=()=>{av.onerror=null;av.src=NOAV;};
    av.title="عرض الملف الشخصي";av.style.cursor="pointer";av.onclick=()=>showUserProfile(m.uid);
    const d=document.createElement("div");d.className="m "+(mine?"me":"");
-   if(G&&!mine){const n=document.createElement("b");n.textContent=m.name||sender.name||"بدون اسم";n.style.cssText="display:block;color:var(--green-light);font-size:.8rem";d.append(n);}
+   if(G&&!mine){const n=document.createElement("b");n.className="sender-name";n.textContent=m.name||sender.name||"بدون اسم";n.style.cssText="display:block;color:var(--green-light);font-size:.8rem";d.append(n);}
    if(m.replyTo){
  const q=document.createElement("div");
  q.className="reply-quote";
  const n=document.createElement("b");
+ n.className="sender-name";
  n.textContent=m.replyTo.name||"مستخدم";
  const t=document.createElement("p");
  t.textContent=m.replyTo.text||"📷 صورة";

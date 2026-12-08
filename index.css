@@ -889,3 +889,6 @@ min-height:52px;
 /* تمرير سلس في المحادثة: المحتوى كله موجود، فمفيش أي شغل على التمرير */
 #msgs{background-attachment:scroll;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scroll-behavior:auto}
 #msgs.msgs-loading .message-line{visibility:hidden}
+
+/* اسم المرسل في الفقاعة على الشمال، والنص نفسه زي ما هو */
+.sender-name{text-align:left}
