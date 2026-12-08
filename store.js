@@ -5,21 +5,23 @@
    blocks the write the user made. Rollback = revert this commit, nothing else changes. */
 (function(){
 "use strict";
-const fs=firebase.firestore();
+function fs(){return firebase.firestore();}
 const COL={chat:"chat",messages:"messages",items:"chats",ai:"messages"};
-const FV=firebase.firestore.FieldValue;
-const rtdb=(firebase.database?firebase.database():null);
+function FV(){return firebase.firestore.FieldValue;}
+function rtdb(){try{return firebase.database?firebase.database():null;}catch(e){return null;}}
 function mirrorWrite(path,value,merge){
- if(!rtdb||value===undefined)return;
+ const rt=rtdb();
+ if(!rt||value===undefined)return;
  try{
-  const r=merge?rtdb.ref(path).update(value):rtdb.ref(path).set(value);
+  const r=merge?rt.ref(path).update(value):rt.ref(path).set(value);
   if(r&&typeof r.catch==="function")r.catch(e=>console.warn("store: RTDB mirror failed",path,(e&&(e.code||e.message))||e));
  }catch(e){console.warn("store: RTDB mirror threw",path,e);}
 }
 function mirrorDelete(path){
- if(!rtdb)return;
+ const rt=rtdb();
+ if(!rt)return;
  try{
-  const r=rtdb.ref(path).remove();
+  const r=rt.ref(path).remove();
   if(r&&typeof r.catch==="function")r.catch(e=>console.warn("store: RTDB mirror delete failed",path,(e&&(e.code||e.message))||e));
  }catch(e){console.warn("store: RTDB mirror delete threw",path,e);}
 }
@@ -37,22 +39,22 @@ function toMs(v){return typeof v==="number"?v:(v&&v.toMillis?v.toMillis():Date.n
 
 function docRef(p){
  const s=parts(p);
- if(s.length===2&&s[0]==="users")return fs.collection("users").doc(s[1]);
- if(s.length===2&&s[0]==="usernames")return fs.collection("usernames").doc(s[1]);
- if(s.length===2&&s[0]==="chat")return fs.collection("chat").doc(s[1]);
- if(s.length===4&&s[0]==="chats"&&s[2]==="messages")return fs.collection("chats").doc(s[1]).collection("messages").doc(s[3]);
- if(s.length===3&&s[0]==="userChats")return fs.collection("userChats").doc(s[1]).collection("chats").doc(s[2]);
- if(s.length===4&&s[0]==="userChats")return fs.collection("userChats").doc(s[1]).collection("chats").doc(s[3]);
- if(s.length===4&&s[0]==="aiChats"&&s[2]==="messages")return fs.collection("aiChats").doc(s[1]).collection("messages").doc(s[3]);
+ if(s.length===2&&s[0]==="users")return fs().collection("users").doc(s[1]);
+ if(s.length===2&&s[0]==="usernames")return fs().collection("usernames").doc(s[1]);
+ if(s.length===2&&s[0]==="chat")return fs().collection("chat").doc(s[1]);
+ if(s.length===4&&s[0]==="chats"&&s[2]==="messages")return fs().collection("chats").doc(s[1]).collection("messages").doc(s[3]);
+ if(s.length===3&&s[0]==="userChats")return fs().collection("userChats").doc(s[1]).collection("chats").doc(s[2]);
+ if(s.length===4&&s[0]==="userChats")return fs().collection("userChats").doc(s[1]).collection("chats").doc(s[3]);
+ if(s.length===4&&s[0]==="aiChats"&&s[2]==="messages")return fs().collection("aiChats").doc(s[1]).collection("messages").doc(s[3]);
  return null;
 }
 
 function collectionRef(p){
  const s=parts(p);
- if(s.length===1&&s[0]==="chat")return fs.collection("chat");
- if(s.length===3&&s[0]==="chats"&&s[2]==="messages")return fs.collection("chats").doc(s[1]).collection("messages");
- if(s.length===2&&s[0]==="userChats")return fs.collection("userChats").doc(s[1]).collection("chats");
- if(s.length===3&&s[0]==="aiChats"&&s[2]==="messages")return fs.collection("aiChats").doc(s[1]).collection("messages");
+ if(s.length===1&&s[0]==="chat")return fs().collection("chat");
+ if(s.length===3&&s[0]==="chats"&&s[2]==="messages")return fs().collection("chats").doc(s[1]).collection("messages");
+ if(s.length===2&&s[0]==="userChats")return fs().collection("userChats").doc(s[1]).collection("chats");
+ if(s.length===3&&s[0]==="aiChats"&&s[2]==="messages")return fs().collection("aiChats").doc(s[1]).collection("messages");
  return null;
 }
 
@@ -169,7 +171,7 @@ Ref.prototype.transaction=async function(fn){
  const d=docRef(this.path);
  if(!d)throw new Error("store: unknown path "+this.path);
  try{
-  const res=await fs.runTransaction(async tx=>{
+  const res=await fs().runTransaction(async tx=>{
    const s=await tx.get(d);
    const cur=s.exists?unwrap(s.data()):null;
    const next=fn(cur);
@@ -188,7 +190,7 @@ Ref.prototype.transaction=async function(fn){
 };
 Ref.prototype.push=function(value){
  const col=collectionRef(this.path);
- const id=col?col.doc().id:fs.collection("chat").doc().id;
+ const id=col?col.doc().id:fs().collection("chat").doc().id;
  const childPath=String(this.path||"").replace(/\/+$/,"")+"/"+id;
  const out={key:id};
  const write=v=>col.doc(id).set(wrap(v)).then(r=>{mirrorWrite(childPath,v,false);return r;});
@@ -206,7 +208,7 @@ const root={
  ref(path){return new Ref(path==null?"":String(path));},
  timestamp:()=>Date.now(),
  update:async function(map){
-  const batch=fs.batch();
+  const batch=fs().batch();
   Object.keys(map).forEach(p=>{
    const d=docRef(p);
    if(!d)throw new Error("store: unknown path "+p);
@@ -216,7 +218,7 @@ const root={
   Object.keys(map).forEach(p=>mirrorWrite(p,map[p],true));
   return res;
  },
- serverTimestamp:()=>FV.serverTimestamp()
+ serverTimestamp:()=>FV().serverTimestamp()
 };
 
 window.store=root;
