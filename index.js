@@ -613,17 +613,20 @@ async function openChat(uid){
    if(openId!==chatOpenToken||gotMessage||msgFailed||!msgStatus.isConnected)return;
    msgStatus.textContent="مفيش رسائل هنا لسه.";
   },3000);
-  msgRef=G?db.ref("chat").limitToLast(100):db.ref("chats/"+cur+"/messages").orderByChild("time").limitToLast(100);
-  let renderQueue=Promise.resolve();
-  msgRef.on("child_added",s=>{
-   gotMessage=true;
-   clearTimeout(msgStatusTimer);
-   if(msgStatus.isConnected)msgStatus.remove();
-   renderQueue=renderQueue.then(()=>renderChatMessage(s)).catch(e=>{
-    console.error(e);
-    if(openId===chatOpenToken)toast("تعذر تحميل الرسائل");
-   });
-  },err=>{
+  /* الرسائل تتحمّل من الأحدث للأقدم: أول صفحة هي آخر 60 رسالة، والمحادثة تفتح على
+     آخر رسالة بدون قفزة، وكل ما ينزل لفوق بيتحمّل صفحة أقدم منها. */
+  const PAGE=60;
+  let pageSize=PAGE,renderQueue=Promise.resolve(),loadingOlder=false,restoring=false;
+  const seen=new Set(),order=[];
+  const msOfMsg=m=>{const t=m&&m.time;return typeof t==="number"?t:(t&&typeof t.toMillis==="function"?t.toMillis():0);};
+  function msgQuery(){return G?db.ref("chat").limitToLast(pageSize):db.ref("chats/"+cur+"/messages").orderByChild("time").limitToLast(pageSize);}
+  function insertMessageLine(line,time,key){
+   let i=0;
+   while(i<order.length&&order[i].time<=time)i++;
+   box.insertBefore(line,order[i]?order[i].el:null);
+   order.splice(i,0,{key,time,el:line});
+  }
+  function onMsgErr(err){
    msgFailed=true;
    clearTimeout(msgStatusTimer);
    if(openId!==chatOpenToken)return;
@@ -633,7 +636,49 @@ async function openChat(uid){
     ?"تعذر تحميل الرسائل: قاعدة البيانات رفضت القراءة (صلاحيات)."
     :"تعذر تحميل الرسائل: "+((err&&err.message)||"خطأ في الاتصال")+".";
    if(!msgStatus.isConnected)box.prepend(msgStatus);
-  });
+  }
+  function attachMessages(){
+   msgRef.on("child_added",s=>{
+    if(seen.has(s.key))return;
+    seen.add(s.key);
+    gotMessage=true;
+    clearTimeout(msgStatusTimer);
+    if(msgStatus.isConnected)msgStatus.remove();
+    renderQueue=renderQueue.then(()=>renderChatMessage(s)).catch(e=>{
+     console.error(e);
+     if(openId===chatOpenToken)toast("تعذر تحميل الرسائل");
+    });
+   },onMsgErr);
+   msgRef.on("child_removed",s=>{
+    if(openId!==chatOpenToken)return;
+    seen.delete(s.key);
+    const i=order.findIndex(x=>x.key===s.key);
+    if(i>=0){order[i].el.remove();order.splice(i,1);}
+   });
+  }
+  function loadOlderMessages(){
+   if(loadingOlder||msgFailed)return;
+   if(order.length<pageSize)return;
+   loadingOlder=true;restoring=true;
+   const prevHeight=box.scrollHeight,prevTop=box.scrollTop;
+   pageSize+=PAGE;
+   if(msgRef)msgRef.off();
+   msgRef=msgQuery();
+   attachMessages();
+   renderQueue=renderQueue.then(()=>{
+    const grew=box.scrollHeight-prevHeight;
+    if(grew>0)box.scrollTop=prevTop+grew;
+    restoring=false;loadingOlder=false;
+   }).catch(()=>{restoring=false;loadingOlder=false;});
+  }
+  if(box._ccScroll)box.removeEventListener("scroll",box._ccScroll);
+  box._ccScroll=()=>{
+   if(openId!==chatOpenToken)return;
+   if(box.scrollTop<60)loadOlderMessages();
+  };
+  box.addEventListener("scroll",box._ccScroll);
+  msgRef=msgQuery();
+  attachMessages();
   async function renderChatMessage(s){
    if(openId!==chatOpenToken)return;
    const m=s.val();if(!m||!m.uid)return;
@@ -729,14 +774,11 @@ deleteBtn.onclick=()=>deleteMessage(s.key,line);
 if(mine)actions.append(deleteBtn);
 actions.append(replyBtn);
 line.append(av,d,actions);
-box.append(line);
-box.scrollTop=box.scrollHeight;
+const mtime=msOfMsg(m);
+const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+insertMessageLine(line,mtime,s.key);
+if(atBottom&&!restoring)box.scrollTop=box.scrollHeight;
   }
-  msgRef.on("child_removed",s=>{
- if(openId!==chatOpenToken)return;
- const line=Array.from(box.children).find(el=>el.dataset.messageId===s.key);
- if(line)line.remove();
-});
  }catch(e){if(openId===chatOpenToken){console.error(e);toast("تعذر فتح المحادثة");}}
 }
 $("backBtn").onclick=()=>$("app").classList.remove("open");
