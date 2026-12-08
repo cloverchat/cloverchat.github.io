@@ -71,7 +71,11 @@ function querySnap(docs,order){
 function msOf(s){
  const v=s&&typeof s.val==="function"?s.val():null;
  const t=v&&v.time;
- return typeof t==="number"?t:(t&&typeof t.toMillis==="function"?t.toMillis():0);
+ if(typeof t==="number")return t;
+ if(typeof t==="string"&&t.trim()!==""){const n=Number(t);return Number.isFinite(n)?n:0;}
+ if(t&&typeof t.toMillis==="function")return t.toMillis();
+ if(t&&typeof t.seconds==="number")return t.seconds*1000+Math.floor((t.nanoseconds||0)/1e6);
+ return 0;
 }
 
 function Ref(path){

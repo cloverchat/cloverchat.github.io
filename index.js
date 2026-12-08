@@ -619,7 +619,14 @@ async function openChat(uid){
   const PAGE=60;
   let pageSize=PAGE,renderQueue=Promise.resolve(),loadingOlder=false,restoring=false,settleTimer=null;
   const seen=new Set(),order=[];
-  const msOfMsg=m=>{const t=m&&m.time;return typeof t==="number"?t:(t&&typeof t.toMillis==="function"?t.toMillis():0);};
+  const msOfMsg=m=>{
+   const t=m&&m.time;
+   if(typeof t==="number")return t;
+   if(typeof t==="string"&&t.trim()!==""){const n=Number(t);return Number.isFinite(n)?n:0;}
+   if(t&&typeof t.toMillis==="function")return t.toMillis();
+   if(t&&typeof t.seconds==="number")return t.seconds*1000+Math.floor((t.nanoseconds||0)/1e6);
+   return 0;
+  };
   function msgQuery(){return G?db.ref("chat").limitToLast(pageSize):db.ref("chats/"+cur+"/messages").orderByChild("time").limitToLast(pageSize);}
   function moreMayExist(){return order.length>=pageSize;}
   function insertMessageLine(line,time,key){
