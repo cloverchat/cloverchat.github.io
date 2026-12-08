@@ -154,6 +154,18 @@ Ref.prototype.set=async function(value){
  return res;
 };
 Ref.prototype.update=async function(value){
+ if(!this.path){
+  const map=value||{};
+  const batch=fs().batch();
+  Object.keys(map).forEach(p=>{
+   const d=docRef(p);
+   if(!d)throw new Error("store: unknown path "+p);
+   batch.set(d,map[p],{merge:true});
+  });
+  const res=await batch.commit();
+  Object.keys(map).forEach(p=>mirrorWrite(p,map[p],true));
+  return res;
+ }
  const d=docRef(this.path);
  if(!d)throw new Error("store: unknown path "+this.path);
  const res=await d.set(value,{merge:true});
