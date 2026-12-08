@@ -98,11 +98,12 @@ function showContactsPage(){
  $("room").hidden=true;
  $("showContactsBtn").classList.add("active");
  $("showChatsBtn").classList.remove("active");
- $("app").classList.add("open");
+ $("app").classList.add("open","contacts-mode");
  loadSavedContacts();
 }
 function showChatsPage(){
  $("contactsPage").hidden=true;
+ $("app").classList.remove("contacts-mode");
  $("showChatsBtn").classList.add("active");
  $("showContactsBtn").classList.remove("active");
  if(cur){
@@ -117,7 +118,6 @@ function showChatsPage(){
 }
 $("showContactsBtn").onclick=showContactsPage;
 $("showChatsBtn").onclick=showChatsPage;
-$("backToChatsBtn").onclick=showChatsPage;
 function normalizeContactPhone(value){
  let p=String(value||"").trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[\s()-]/g,"");
  if(p.startsWith("00"))p="+"+p.slice(2);
@@ -541,7 +541,7 @@ async function openAIChat(){
  msgRef=null;
  peer={uid:"__ai",name:"Clover AI",photo:LOGO};
  cur="__ai";
- $("empty").hidden=true;$("room").hidden=false;$("app").classList.add("open");
+ $("empty").hidden=true;$("room").hidden=false;$("app").classList.add("open");$("app").classList.remove("contacts-mode");
  $("contactsPage").hidden=true;
  $("showChatsBtn").classList.add("active");
  $("showContactsBtn").classList.remove("active");
@@ -592,7 +592,7 @@ async function openChat(uid){
   if(openId!==chatOpenToken||!me)return;
   peer=nextPeer;
   cur=G?"__global":cid(me.uid,uid);
-  $("empty").hidden=true;$("room").hidden=false;$("app").classList.add("open");
+  $("empty").hidden=true;$("room").hidden=false;$("app").classList.add("open");$("app").classList.remove("contacts-mode");
   $("contactsPage").hidden=true;
   $("showChatsBtn").classList.add("active");
   $("showContactsBtn").classList.remove("active");

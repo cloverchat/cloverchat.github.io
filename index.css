@@ -870,3 +870,14 @@ min-height:52px;
 .contacts-page-header .btn{width:100%}
 .contacts-grid{grid-template-columns:1fr}
 }
+
+/* Contacts tab: keep the header and both tabs on top, swap only the content below */
+@media(max-width:760px){
+.app.contacts-mode{grid-template-rows:auto minmax(0,1fr)}
+.app.contacts-mode .side{display:flex;border-bottom:1px solid var(--border);box-shadow:none}
+.app.contacts-mode .side .search-wrap,
+.app.contacts-mode .side #chatList,
+.app.contacts-mode .side .sidebar-bottom{display:none}
+.app.contacts-mode .pane{display:flex}
+.app.contacts-mode .contacts-page{padding-top:18px}
+}
