@@ -891,4 +891,4 @@ min-height:52px;
 #msgs.msgs-loading .message-line{visibility:hidden}
 
 /* اسم المرسل في الفقاعة على الشمال، والنص نفسه زي ما هو */
-.sender-name{text-align:left}
+.sender-name{display:block;text-align:left}
