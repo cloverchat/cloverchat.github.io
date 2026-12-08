@@ -614,17 +614,24 @@ async function openChat(uid){
    msgStatus.textContent="مفيش رسائل هنا لسه.";
   },3000);
   /* الرسائل تتحمّل من الأحدث للأقدم: أول صفحة هي آخر 60 رسالة، والمحادثة تفتح على
-     آخر رسالة بدون قفزة، وكل ما ينزل لفوق بيتحمّل صفحة أقدم منها. */
+     آخر رسالة بدون قفزة، وكل ما ينزل لفوق بيتحمّل صفحة أقدم منها. لو الشاشة طويلة
+     والصفحة مش مليانة، بنكمّل لحد ما الشاشة تمتلي أو مفيش رسائل أقدم. */
   const PAGE=60;
-  let pageSize=PAGE,renderQueue=Promise.resolve(),loadingOlder=false,restoring=false;
+  let pageSize=PAGE,renderQueue=Promise.resolve(),loadingOlder=false,restoring=false,settleTimer=null;
   const seen=new Set(),order=[];
   const msOfMsg=m=>{const t=m&&m.time;return typeof t==="number"?t:(t&&typeof t.toMillis==="function"?t.toMillis():0);};
   function msgQuery(){return G?db.ref("chat").limitToLast(pageSize):db.ref("chats/"+cur+"/messages").orderByChild("time").limitToLast(pageSize);}
+  function moreMayExist(){return order.length>=pageSize;}
   function insertMessageLine(line,time,key){
+   const before=box.scrollHeight,top=box.scrollTop;
    let i=0;
    while(i<order.length&&order[i].time<=time)i++;
    box.insertBefore(line,order[i]?order[i].el:null);
    order.splice(i,0,{key,time,el:line});
+   if(restoring){
+    const grew=box.scrollHeight-before;
+    if(grew>0)box.scrollTop=top+grew;
+   }
   }
   function onMsgErr(err){
    msgFailed=true;
@@ -637,6 +644,22 @@ async function openChat(uid){
     :"تعذر تحميل الرسائل: "+((err&&err.message)||"خطأ في الاتصال")+".";
    if(!msgStatus.isConnected)box.prepend(msgStatus);
   }
+  const startNote=document.createElement("div");
+  startNote.className="msgs-start muted";
+  let startShown=false;
+  function markStart(){
+   if(startShown||!order.length)return;
+   startShown=true;
+   startNote.textContent="بداية المحادثة";
+   box.insertBefore(startNote,order[0].el);
+  }
+  function settleLoad(){
+   clearTimeout(settleTimer);
+   settleTimer=setTimeout(()=>{
+    restoring=false;loadingOlder=false;
+    if(!moreMayExist()){stopPaging();markStart();}
+   },400);
+  }
   function attachMessages(){
    msgRef.on("child_added",s=>{
     if(seen.has(s.key))return;
@@ -648,6 +671,7 @@ async function openChat(uid){
      console.error(e);
      if(openId===chatOpenToken)toast("تعذر تحميل الرسائل");
     });
+    if(loadingOlder)settleLoad();
    },onMsgErr);
    msgRef.on("child_removed",s=>{
     if(openId!==chatOpenToken)return;
@@ -656,29 +680,39 @@ async function openChat(uid){
     if(i>=0){order[i].el.remove();order.splice(i,1);}
    });
   }
+  function stopPaging(){
+   if(box._ccIO){box._ccIO.disconnect();box._ccIO=null;}
+  }
   function loadOlderMessages(){
    if(loadingOlder||msgFailed)return;
-   if(order.length<pageSize)return;
+   if(!moreMayExist()){stopPaging();return;}
    loadingOlder=true;restoring=true;
-   const prevHeight=box.scrollHeight,prevTop=box.scrollTop;
    pageSize+=PAGE;
    if(msgRef)msgRef.off();
    msgRef=msgQuery();
    attachMessages();
-   renderQueue=renderQueue.then(()=>{
-    const grew=box.scrollHeight-prevHeight;
-    if(grew>0)box.scrollTop=prevTop+grew;
-    restoring=false;loadingOlder=false;
-   }).catch(()=>{restoring=false;loadingOlder=false;});
+   settleLoad();
+  }
+  const sentinel=document.createElement("div");
+  sentinel.className="msgs-sentinel";
+  stopPaging();
+  box.append(sentinel);
+  if(typeof IntersectionObserver==="function"){
+   box._ccIO=new IntersectionObserver(entries=>{
+    if(openId!==chatOpenToken)return;
+    if(entries.some(e=>e.isIntersecting))loadOlderMessages();
+   },{root:null,rootMargin:"240px 0px"});
+   box._ccIO.observe(sentinel);
   }
   if(box._ccScroll)box.removeEventListener("scroll",box._ccScroll);
   box._ccScroll=()=>{
    if(openId!==chatOpenToken)return;
-   if(box.scrollTop<60)loadOlderMessages();
+   if(box.scrollTop<120)loadOlderMessages();
   };
   box.addEventListener("scroll",box._ccScroll);
   msgRef=msgQuery();
   attachMessages();
+  settleLoad();
   async function renderChatMessage(s){
    if(openId!==chatOpenToken)return;
    const m=s.val();if(!m||!m.uid)return;

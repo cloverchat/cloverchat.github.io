@@ -141,6 +141,7 @@ textarea{resize:vertical;min-height:85px}
 .secure-label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:.72rem;background:rgba(24,207,121,.06);border:1px solid rgba(24,207,121,.12);padding:8px 12px;border-radius:11px}
 .secure-label svg{width:15px;color:var(--green-light)}
 .back{display:none}
+.msgs-start{text-align:center;font-size:.75rem;padding:4px 0 12px;opacity:.65}
 .msgs{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:11px;padding:24px clamp(14px,4vw,58px);background:radial-gradient(ellipse at 50% 0,rgba(34,112,69,.07),transparent 65%);scrollbar-width:thin}
 .m{max-width:min(76%,540px);align-self:flex-start;padding:12px 16px;border-radius:19px 19px 19px 6px;background:linear-gradient(145deg,#20383d,#1a3035);border:1px solid rgba(255,255,255,.035);overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.85;font-size:.92rem;box-shadow:0 5px 18px rgba(0,0,0,.1)}
 .m.me{align-self:flex-end;background:linear-gradient(145deg,#087d68,#076c5b);border-color:rgba(80,220,145,.13);border-radius:19px 19px 6px 19px}
