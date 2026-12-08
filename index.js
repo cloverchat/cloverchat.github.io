@@ -548,7 +548,7 @@ async function openAIChat(){
  $("peerName").textContent="Clover AI";$("peerUser").textContent="مساعدك الذكي";
  $("peerAv").src=LOGO;$("peerAv").style.cursor="default";$("peerName").style.cursor="default";
  $("peerAv").onclick=null;$("peerName").onclick=null;
- $("msgs").replaceChildren();$("imgBtn").hidden=true;
+ $("msgs").classList.remove("msgs-loading");$("msgs").replaceChildren();$("imgBtn").hidden=true;
  try{
   const snap=await db.ref("aiChats/"+uid+"/messages").once("value");
   if(openId!==chatOpenToken||me?.uid!==uid)return;
@@ -558,7 +558,7 @@ async function openAIChat(){
    if((m.role==="user"||m.role==="assistant")&&typeof m.content==="string")
     aiHistory.push({role:m.role,content:m.content});
   });
-  $("msgs").replaceChildren();
+  $("msgs").classList.remove("msgs-loading");$("msgs").replaceChildren();
   if(!aiHistory.length)renderAIMessage("أهلًا بك! أنا Clover AI ☘\nإزاي أقدر أساعدك؟");
   else aiHistory.forEach(m=>renderAIMessage(m.content,m.role==="user"));
  }catch(e){
@@ -603,7 +603,7 @@ async function openChat(uid){
   $("peerAv").onclick=()=>{if(!G)showUserProfile(peer.uid);};$("peerName").onclick=()=>{if(!G)showUserProfile(peer.uid);};
   if(msgRef)msgRef.off();
   clearMessageProfileWatches();
-  const box=$("msgs");box.replaceChildren();
+  const box=$("msgs");box.replaceChildren();box.classList.add("msgs-loading");
   const msgStatus=document.createElement("div");
   msgStatus.className="msgs-status muted";
   msgStatus.textContent="جارٍ تحميل الرسائل...";
@@ -615,8 +615,28 @@ async function openChat(uid){
   },3000);
   /* كل رسائل المحادثة بتتحمّل مرة واحدة عند الفتح: طلب واحد من غير حد ولا صفحات،
      والترتيب بالوقت هنا في الصفحة، والعرض بيقف على آخر رسالة. */
-  let renderQueue=Promise.resolve();
+  let renderQueue=Promise.resolve(),pinned=true,initialDone=false,initialTimer=null,pinFrame=0;
   const seen=new Set(),order=[];
+  if(box._ccScroll)box.removeEventListener("scroll",box._ccScroll);
+  box._ccScroll=()=>{
+   if(pinFrame)return;
+   pinFrame=requestAnimationFrame(()=>{
+    pinFrame=0;
+    if(openId!==chatOpenToken)return;
+    pinned=box.scrollHeight-box.scrollTop-box.clientHeight<120;
+   });
+  };
+  box.addEventListener("scroll",box._ccScroll,{passive:true});
+  function finishInitial(){
+   if(initialDone)return;
+   renderQueue.then(()=>{
+    if(openId!==chatOpenToken)return;
+    initialDone=true;
+    box.scrollTop=box.scrollHeight;
+    box.classList.remove("msgs-loading");
+    pinned=true;
+   });
+  }
   const msOfMsg=m=>{
    const t=m&&m.time;
    if(typeof t==="number")return t;
@@ -649,6 +669,7 @@ async function openChat(uid){
     gotMessage=true;
     clearTimeout(msgStatusTimer);
     if(msgStatus.isConnected)msgStatus.remove();
+    if(!initialDone){clearTimeout(initialTimer);initialTimer=setTimeout(finishInitial,80);}
     renderQueue=renderQueue.then(()=>renderChatMessage(s)).catch(e=>{
      console.error(e);
      if(openId===chatOpenToken)toast("تعذر تحميل الرسائل");
@@ -663,6 +684,7 @@ async function openChat(uid){
   }
   msgRef=G?db.ref("chat"):db.ref("chats/"+cur+"/messages");
   attachMessages();
+  setTimeout(finishInitial,1500);
   async function renderChatMessage(s){
    if(openId!==chatOpenToken)return;
    const m=s.val();if(!m||!m.uid)return;
@@ -730,7 +752,7 @@ line.addEventListener("pointercancel",()=>{
    }
    if(typeof m.image==="string"&&m.image.startsWith("data:image/")){
     const im=document.createElement("img");im.src=m.image;im.loading="lazy";im.alt="صورة مرسلة";
-    im.onerror=()=>im.remove();im.onload=()=>{if(openId===chatOpenToken)box.scrollTop=box.scrollHeight;};d.append(im);
+    im.onerror=()=>im.remove();im.onload=()=>{if(openId===chatOpenToken&&pinned)box.scrollTop=box.scrollHeight;};d.append(im);
    }
 if(m.text){
  renderFormattedText(d,String(m.text).slice(0,500));
@@ -759,9 +781,8 @@ if(mine)actions.append(deleteBtn);
 actions.append(replyBtn);
 line.append(av,d,actions);
 const mtime=msOfMsg(m);
-const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80;
 insertMessageLine(line,mtime,s.key);
-if(atBottom)box.scrollTop=box.scrollHeight;
+if(initialDone&&pinned)box.scrollTop=box.scrollHeight;
   }
  }catch(e){if(openId===chatOpenToken){console.error(e);toast("تعذر فتح المحادثة");}}
 }

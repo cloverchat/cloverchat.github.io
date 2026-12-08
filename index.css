@@ -885,3 +885,7 @@ min-height:52px;
 
 /* Message list status line: loading, empty, or a read that was refused */
 .msgs-status{margin:auto;padding:16px 18px;text-align:center;font-size:.82rem;line-height:1.9}
+
+/* تمرير سلس في المحادثة: المحتوى كله موجود، فمفيش أي شغل على التمرير */
+#msgs{background-attachment:scroll;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scroll-behavior:auto}
+#msgs.msgs-loading .message-line{visibility:hidden}
