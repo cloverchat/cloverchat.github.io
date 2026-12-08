@@ -603,13 +603,35 @@ async function openChat(uid){
   if(msgRef)msgRef.off();
   clearMessageProfileWatches();
   const box=$("msgs");box.replaceChildren();
-  msgRef=(G?db.ref("chat"):db.ref("chats/"+cur+"/messages")).orderByChild("time").limitToLast(100);
+  const msgStatus=document.createElement("div");
+  msgStatus.className="msgs-status muted";
+  msgStatus.textContent="جارٍ تحميل الرسائل...";
+  box.append(msgStatus);
+  let gotMessage=false,msgFailed=false;
+  const msgStatusTimer=setTimeout(()=>{
+   if(openId!==chatOpenToken||gotMessage||msgFailed||!msgStatus.isConnected)return;
+   msgStatus.textContent="مفيش رسائل هنا لسه.";
+  },3000);
+  msgRef=G?db.ref("chat").limitToLast(100):db.ref("chats/"+cur+"/messages").orderByChild("time").limitToLast(100);
   let renderQueue=Promise.resolve();
   msgRef.on("child_added",s=>{
+   gotMessage=true;
+   clearTimeout(msgStatusTimer);
+   if(msgStatus.isConnected)msgStatus.remove();
    renderQueue=renderQueue.then(()=>renderChatMessage(s)).catch(e=>{
     console.error(e);
     if(openId===chatOpenToken)toast("تعذر تحميل الرسائل");
    });
+  },err=>{
+   msgFailed=true;
+   clearTimeout(msgStatusTimer);
+   if(openId!==chatOpenToken)return;
+   console.error("تعذر تحميل الرسائل:",err);
+   const code=(err&&err.code)||"";
+   msgStatus.textContent=code==="PERMISSION_DENIED"
+    ?"تعذر تحميل الرسائل: قاعدة البيانات رفضت القراءة (صلاحيات)."
+    :"تعذر تحميل الرسائل: "+((err&&err.message)||"خطأ في الاتصال")+".";
+   if(!msgStatus.isConnected)box.prepend(msgStatus);
   });
   async function renderChatMessage(s){
    if(openId!==chatOpenToken)return;

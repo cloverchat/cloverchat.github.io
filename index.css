@@ -881,3 +881,6 @@ min-height:52px;
 .app.contacts-mode .pane{display:flex}
 .app.contacts-mode .contacts-page{padding-top:18px}
 }
+
+/* Message list status line: loading, empty, or a read that was refused */
+.msgs-status{margin:auto;padding:16px 18px;text-align:center;font-size:.82rem;line-height:1.9}
