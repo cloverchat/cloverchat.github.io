@@ -1,0 +1,224 @@
+/* CloverChat store: a small Firebase Realtime Database shaped facade over Cloud Firestore.
+   index.js keeps calling db.ref(path) exactly as before; this file maps each path to a
+   Firestore document or collection. Firestore is the store the site reads from; every write
+   is then mirrored to the old Realtime Database as a backup, and a failed mirror never
+   blocks the write the user made. Rollback = revert this commit, nothing else changes. */
+(function(){
+"use strict";
+const fs=firebase.firestore();
+const COL={chat:"chat",messages:"messages",items:"chats",ai:"messages"};
+const FV=firebase.firestore.FieldValue;
+const rtdb=(firebase.database?firebase.database():null);
+function mirrorWrite(path,value,merge){
+ if(!rtdb||value===undefined)return;
+ try{
+  const r=merge?rtdb.ref(path).update(value):rtdb.ref(path).set(value);
+  if(r&&typeof r.catch==="function")r.catch(e=>console.warn("store: RTDB mirror failed",path,(e&&(e.code||e.message))||e));
+ }catch(e){console.warn("store: RTDB mirror threw",path,e);}
+}
+function mirrorDelete(path){
+ if(!rtdb)return;
+ try{
+  const r=rtdb.ref(path).remove();
+  if(r&&typeof r.catch==="function")r.catch(e=>console.warn("store: RTDB mirror delete failed",path,(e&&(e.code||e.message))||e));
+ }catch(e){console.warn("store: RTDB mirror delete threw",path,e);}
+}
+
+function parts(path){return String(path||"").split("/").filter(Boolean);}
+function isObj(v){return v&&typeof v==="object"&&!Array.isArray(v);}
+function unwrap(data){
+ if(!data)return null;
+ const keys=Object.keys(data);
+ if(keys.length===1&&keys[0]==="v")return data.v;
+ return data;
+}
+function wrap(value){return isObj(value)?value:{v:value};}
+function toMs(v){return typeof v==="number"?v:(v&&v.toMillis?v.toMillis():Date.now());}
+
+function docRef(p){
+ const s=parts(p);
+ if(s.length===2&&s[0]==="users")return fs.collection("users").doc(s[1]);
+ if(s.length===2&&s[0]==="usernames")return fs.collection("usernames").doc(s[1]);
+ if(s.length===2&&s[0]==="chat")return fs.collection("chat").doc(s[1]);
+ if(s.length===4&&s[0]==="chats"&&s[2]==="messages")return fs.collection("chats").doc(s[1]).collection("messages").doc(s[3]);
+ if(s.length===3&&s[0]==="userChats")return fs.collection("userChats").doc(s[1]).collection("chats").doc(s[2]);
+ if(s.length===4&&s[0]==="userChats")return fs.collection("userChats").doc(s[1]).collection("chats").doc(s[3]);
+ if(s.length===4&&s[0]==="aiChats"&&s[2]==="messages")return fs.collection("aiChats").doc(s[1]).collection("messages").doc(s[3]);
+ return null;
+}
+
+function collectionRef(p){
+ const s=parts(p);
+ if(s.length===1&&s[0]==="chat")return fs.collection("chat");
+ if(s.length===3&&s[0]==="chats"&&s[2]==="messages")return fs.collection("chats").doc(s[1]).collection("messages");
+ if(s.length===2&&s[0]==="userChats")return fs.collection("userChats").doc(s[1]).collection("chats");
+ if(s.length===3&&s[0]==="aiChats"&&s[2]==="messages")return fs.collection("aiChats").doc(s[1]).collection("messages");
+ return null;
+}
+
+function snapOf(doc){
+ return {key:doc.id,exists:()=>doc.exists,val:()=>doc.exists?unwrap(doc.data()):null};
+}
+function querySnap(docs,order){
+ const out=docs.map(snapOf);
+ if(order)out.sort(order);
+ out.exists=()=>out.length>0;
+ out.val=()=>{const o={};for(const s of out)o[s.key]=s.val();return out.length?o:null;};
+ return out;
+}
+function msOf(s){
+ const v=s&&typeof s.val==="function"?s.val():null;
+ const t=v&&v.time;
+ return typeof t==="number"?t:(t&&typeof t.toMillis==="function"?t.toMillis():0);
+}
+
+function Ref(path){
+ this.path=path;
+ this._order=null;
+ this._limit=0;
+ this._subs=[];
+}
+Ref.prototype.orderByChild=function(key){this._order=key;return this;};
+Ref.prototype.limitToLast=function(n){this._limit=n;return this;};
+Ref.prototype._query=function(){
+ const col=collectionRef(this.path);
+ if(!col)return null;
+ if(!this._order&&!this._limit)return null;
+ const field=this._order||"time";
+ let q=col.orderBy(field);
+ if(this._limit)q=q.limitToLast(this._limit);
+ return q;
+};
+Ref.prototype.on=function(event,cb,cancel){
+ const self=this;
+ const onErr=err=>{
+  if(typeof cancel==="function"){try{cancel(err);}catch(e){console.error(e);}}
+  console.error("store on "+event,self.path,err);
+ };
+ if(event==="value"){
+  const col=collectionRef(this.path);
+  if(col){
+   const q=this._query()||col;
+   const un=q.onSnapshot(s=>{
+    const docs=[];
+    s.forEach(d=>docs.push(d));
+    cb(querySnap(docs,(a,b)=>msOf(a)-msOf(b)));
+   },onErr);
+   this._subs.push({event,cb,un});
+   return cb;
+  }
+  const d=docRef(this.path);
+  if(!d)throw new Error("store: unknown path "+this.path);
+  const un=d.onSnapshot(s=>cb(snapOf(s)),onErr);
+  this._subs.push({event,cb,un});
+  return cb;
+ }
+ const q=this._query()||collectionRef(this.path);
+ if(!q)throw new Error("store: unknown collection "+this.path);
+ const un=q.onSnapshot(s=>{
+  s.docChanges().forEach(ch=>{
+   const child={key:ch.doc.id,val:()=>unwrap(ch.doc.data())};
+   if(ch.type==="added"&&event==="child_added")cb(child);
+   if(ch.type==="removed"&&event==="child_removed")cb(child);
+  });
+ },onErr);
+ this._subs.push({event,cb,un});
+ return cb;
+};
+Ref.prototype.off=function(event,cb){
+ this._subs=this._subs.filter(s=>{
+  const hit=(!event||s.event===event)&&(!cb||s.cb===cb);
+  if(hit&&s.un)s.un();
+  return !hit;
+ });
+};
+Ref.prototype.once=async function(){
+ const col=collectionRef(this.path);
+ if(col){
+  const s=await (this._query()||col).get();
+  const docs=[];
+  s.forEach(d=>docs.push(d));
+  return querySnap(docs,(a,b)=>msOf(a)-msOf(b));
+ }
+ const d=docRef(this.path);
+ if(!d)throw new Error("store: unknown path "+this.path);
+ return snapOf(await d.get());
+};
+Ref.prototype.set=async function(value){
+ const d=docRef(this.path);
+ if(!d)throw new Error("store: unknown path "+this.path);
+ const res=await d.set(wrap(value));
+ mirrorWrite(this.path,value,false);
+ return res;
+};
+Ref.prototype.update=async function(value){
+ const d=docRef(this.path);
+ if(!d)throw new Error("store: unknown path "+this.path);
+ const res=await d.set(value,{merge:true});
+ mirrorWrite(this.path,value,true);
+ return res;
+};
+Ref.prototype.remove=async function(){
+ const d=docRef(this.path);
+ if(!d)throw new Error("store: unknown path "+this.path);
+ const res=await d.delete();
+ mirrorDelete(this.path);
+ return res;
+};
+Ref.prototype.transaction=async function(fn){
+ const d=docRef(this.path);
+ if(!d)throw new Error("store: unknown path "+this.path);
+ try{
+  const res=await fs.runTransaction(async tx=>{
+   const s=await tx.get(d);
+   const cur=s.exists?unwrap(s.data()):null;
+   const next=fn(cur);
+   if(next===undefined)return {committed:false};
+   if(next===null)tx.delete(d);else tx.set(d,wrap(next));
+   return {committed:true,next};
+  });
+  if(res.committed){
+   if(res.next===null)mirrorDelete(this.path);else mirrorWrite(this.path,res.next,false);
+  }
+  return res;
+ }catch(e){
+  console.error("store transaction",this.path,e);
+  return {committed:false,error:e};
+ }
+};
+Ref.prototype.push=function(value){
+ const col=collectionRef(this.path);
+ const id=col?col.doc().id:fs.collection("chat").doc().id;
+ const childPath=String(this.path||"").replace(/\/+$/,"")+"/"+id;
+ const out={key:id};
+ const write=v=>col.doc(id).set(wrap(v)).then(r=>{mirrorWrite(childPath,v,false);return r;});
+ if(value!==undefined){
+  const p=write(value);
+  out.then=p.then.bind(p);
+  out.catch=p.catch.bind(p);
+  return out;
+ }
+ out.set=v=>write(v);
+ return out;
+};
+
+const root={
+ ref(path){return new Ref(path==null?"":String(path));},
+ timestamp:()=>Date.now(),
+ update:async function(map){
+  const batch=fs.batch();
+  Object.keys(map).forEach(p=>{
+   const d=docRef(p);
+   if(!d)throw new Error("store: unknown path "+p);
+   batch.set(d,map[p],{merge:true});
+  });
+  const res=await batch.commit();
+  Object.keys(map).forEach(p=>mirrorWrite(p,map[p],true));
+  return res;
+ },
+ serverTimestamp:()=>FV.serverTimestamp()
+};
+
+window.store=root;
+window.db=root;
+})();

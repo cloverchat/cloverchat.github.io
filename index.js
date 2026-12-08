@@ -3,14 +3,15 @@
 firebase.initializeApp({
   apiKey:"AIzaSyABGafeXJFbW3ARrU6MJ7MNhsfj4ML-k-Y",
   authDomain:"alamchat1.firebaseapp.com",
+  projectId:"alamchat1",
   databaseURL:"https://alamchat1-default-rtdb.firebaseio.com"
 });
 let phone="",telegramRequestId="",phoneLinkRequestId="";
-const auth=firebase.auth(),db=firebase.database(),$=id=>document.getElementById(id);
+const auth=firebase.auth(),db=window.store,$=id=>document.getElementById(id);
 const WORKER="https://still-frost-fc39.eldinalam91.workers.dev";
 const NOAV="https://i.imgur.com/HeIi0wU.png";
 const LOGO="https://cloverchat.github.io/assets/images/cloverchat.webp";
-const TS=firebase.database.ServerValue.TIMESTAMP;
+const TS=()=>Date.now();
 let me=null,prof=null,peer=null,cur=null,msgRef=null,listRef=null;
 const cache=Object.create(null),profileRefs=Object.create(null);
 let myPhone="",newPhoto=null,lp="",sending=false,bootUid=null;
@@ -742,11 +743,11 @@ $("backBtn").onclick=()=>$("app").classList.remove("open");
 async function push(m){
  if(!cur||!peer||!me||!prof)throw new Error("افتح محادثة صالحة أولًا");
  const targetPeer=peer,targetChat=cur,sender=me,senderProfile=prof;
- if(targetPeer.global)return db.ref("chat").push({uid:sender.uid,name:senderProfile.name||"مستخدم",photo:senderProfile.photo||"",...m,time:TS});
+ if(targetPeer.global)return db.ref("chat").push({uid:sender.uid,name:senderProfile.name||"مستخدم",photo:senderProfile.photo||"",...m,time:TS()});
  const up={},last=m.text||"📷 صورة",id=db.ref().push().key;
- up["chats/"+targetChat+"/messages/"+id]={uid:sender.uid,name:senderProfile.name||"مستخدم",photo:senderProfile.photo||"",...m,time:TS};
- up["userChats/"+sender.uid+"/"+targetChat]={with:targetPeer.uid,last,time:TS};
- up["userChats/"+targetPeer.uid+"/"+targetChat]={with:sender.uid,last,time:TS};
+ up["chats/"+targetChat+"/messages/"+id]={uid:sender.uid,name:senderProfile.name||"مستخدم",photo:senderProfile.photo||"",...m,time:TS()};
+ up["userChats/"+sender.uid+"/"+targetChat]={with:targetPeer.uid,last,time:TS()};
+ up["userChats/"+targetPeer.uid+"/"+targetChat]={with:sender.uid,last,time:TS()};
  await db.ref().update(up);
 }
 $("cancelReply").onclick=()=>{
@@ -768,7 +769,7 @@ if(aiMode){
  const uid=me.uid,openId=chatOpenToken;
  const userMessage={role:"user",content:text};
  const history=[...aiHistory,userMessage];
- await db.ref("aiChats/"+uid+"/messages").push().set({...userMessage,time:TS});aiUserSaved=true;
+ await db.ref("aiChats/"+uid+"/messages").push().set({...userMessage,time:TS()});aiUserSaved=true;
  if(aiMode&&cur==="__ai"&&chatOpenToken===openId){
   aiHistory=history;
   renderAIMessage(text,true);
@@ -779,7 +780,7 @@ if(aiMode){
  });
  if(typeof d.reply!=="string")throw new Error("Invalid AI response");
  const assistantMessage={role:"assistant",content:d.reply};
- await db.ref("aiChats/"+uid+"/messages").push().set({...assistantMessage,time:TS});
+ await db.ref("aiChats/"+uid+"/messages").push().set({...assistantMessage,time:TS()});
  if(aiMode&&cur==="__ai"&&chatOpenToken===openId){
   aiHistory=[...history,assistantMessage];
   renderAIMessage(d.reply,false);
