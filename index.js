@@ -148,7 +148,7 @@ async function syncContacts(phones){
  const status=$("contactsStatus");
  status.textContent="جارٍ البحث عن حسابات CloverChat...";
  const idToken=await me.getIdToken(),uids=[];
- for(let i=0;i<Math.min(phones.length,1000);i+=100){
+ for(let i=0;i<Math.min(phones.length,5000);i+=100){
   const result=await api("/contacts/match",{idToken,phones:phones.slice(i,i+100)});
   uids.push(...(result.uids||[]));
  }
@@ -161,27 +161,91 @@ async function syncContacts(phones){
  const merged=[...byUid.values()];
  localStorage.setItem(contactsKey(),JSON.stringify(merged));
  const added=clean.filter(user=>!before.some(old=>old.uid===user.uid)).length;
- renderContacts(merged,merged.length?`تمت المزامنة: ${merged.length} حساب مطابق${added?` (${added} جديد)`:""}.`:"تمت المزامنة. مفيش حسابات CloverChat مرتبطة بالأرقام اللي اخترتها.");
+ renderContacts(merged,merged.length?`تمت المزامنة: ${merged.length} حساب مطابق${added?` (${added} جديد)`:""}.`:"تمت المزامنة. مفيش حسابات CloverChat مرتبطة بأرقام جهات اتصالك.");
+}
+/* مزامنة جهات اتصال Google (People API) + اختيار جهات الاتصال من الجهاز كبديل */
+const CONTACTS_SCOPE="https://www.googleapis.com/auth/contacts.readonly";
+let contactsTokenClient=null,contactsTokenWaiter=null;
+function googleContactsReady(){
+ return !!(window.google&&google.accounts&&google.accounts.oauth2&&typeof google.accounts.oauth2.initTokenClient==="function");
+}
+function requestGoogleContactsToken(){
+ return new Promise((resolve,reject)=>{
+  const fail=message=>{
+   const pending=contactsTokenWaiter;
+   contactsTokenWaiter=null;
+   if(pending)pending.reject(new Error(message||"تعذر الحصول على صلاحية جهات الاتصال"));
+  };
+  try{
+   if(!contactsTokenClient){
+    contactsTokenClient=google.accounts.oauth2.initTokenClient({
+     client_id:GOOGLE_CLIENT_ID,
+     scope:CONTACTS_SCOPE,
+     callback:response=>{
+      const pending=contactsTokenWaiter;
+      contactsTokenWaiter=null;
+      if(!pending)return;
+      if(response&&response.access_token)pending.resolve(response.access_token);
+      else pending.reject(new Error((response&&(response.error_description||response.error))||"لم نحصل على إذن الوصول لجهات الاتصال"));
+     },
+     error_callback:error=>fail(error&&(error.message||error.type))
+    });
+   }
+   contactsTokenWaiter={resolve,reject};
+   contactsTokenClient.requestAccessToken({prompt:""});
+  }catch(e){
+   contactsTokenWaiter=null;
+   reject(e);
+  }
+ });
+}
+async function getGoogleContacts(token){
+ let people=[],pageToken="";
+ do{
+  const url=new URL("https://people.googleapis.com/v1/people/me/connections");
+  url.searchParams.set("personFields","phoneNumbers");
+  url.searchParams.set("pageSize","1000");
+  if(pageToken)url.searchParams.set("pageToken",pageToken);
+  const r=await fetch(url,{headers:{Authorization:"Bearer "+token}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error((d.error&&d.error.message)||"تعذر قراءة جهات اتصال Google");
+  people.push(...(d.connections||[]));
+  pageToken=d.nextPageToken||"";
+ }while(pageToken&&people.length<10000);
+ const phones=people.flatMap(person=>((person&&person.phoneNumbers)||[]).map(x=>normalizeContactPhone(x&&x.value)).filter(Boolean));
+ return [...new Set(phones)];
 }
 $("syncContactsBtn").onclick=async()=>{
  if(contactsSyncing)return;
  if(!me)return toast("سجّل الدخول أولًا");
  const button=$("syncContactsBtn"),status=$("contactsStatus");
- if(!contactsPickerSupported()){
-  status.textContent="المتصفح ده ما بيدعمش مزامنة جهات الاتصال من الجهاز. افتح الموقع من Chrome على أندرويد.";
-  toast("المتصفح ما بيدعمش مزامنة جهات الاتصال");
-  return;
- }
  contactsSyncing=true;
  button.disabled=true;
- status.textContent="جارٍ مزامنة جهات اتصالك...";
  try{
-  const phones=await pickDeviceContacts();
-  if(!phones.length){
-   status.textContent="ما لقيناش أرقام هواتف في جهات الاتصال اللي اخترتها، فما اتعملتش مزامنة.";
+  if(googleContactsReady()){
+   status.textContent="جارٍ طلب صلاحية جهات اتصال Google...";
+   const token=await requestGoogleContactsToken();
+   status.textContent="جارٍ قراءة جهات اتصال Google...";
+   const phones=await getGoogleContacts(token);
+   if(!phones.length){
+    status.textContent="حساب Google مافيهوش أرقام هواتف محفوظة، فما اتعملتش مزامنة.";
+    return;
+   }
+   await syncContacts(phones);
    return;
   }
-  await syncContacts(phones);
+  if(contactsPickerSupported()){
+   status.textContent="جارٍ مزامنة جهات اتصالك...";
+   const phones=await pickDeviceContacts();
+   if(!phones.length){
+    status.textContent="ما لقيناش أرقام هواتف في جهات الاتصال اللي اخترتها، فما اتعملتش مزامنة.";
+    return;
+   }
+   await syncContacts(phones);
+   return;
+  }
+  status.textContent="المتصفح ده ما بيدعمش مزامنة جهات الاتصال. افتح الموقع من Chrome على أندرويد.";
+  toast("المتصفح ما بيدعمش مزامنة جهات الاتصال");
  }catch(e){
   const name=e&&e.name;
   if(name==="NotAllowedError"||name==="AbortError"||name==="InvalidStateError"){
@@ -189,8 +253,9 @@ $("syncContactsBtn").onclick=async()=>{
    return;
   }
   console.error("Contacts sync:",e);
-  status.textContent="تعذرت المزامنة. يمكنك استخدام النتائج المحفوظة.";
-  toast((e&&e.message)||"فشلت مزامنة جهات الاتصال");
+  const reason=(e&&e.message)||"خطأ غير متوقع";
+  status.textContent="تعذرت المزامنة: "+reason+". نتائجك المحفوظة زي ما هي.";
+  toast(reason);
  }finally{
   contactsSyncing=false;
   button.disabled=false;
