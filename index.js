@@ -772,7 +772,13 @@ function buildLinkCard(raw){
  }catch(e){return null;}
 }
 function renderFormattedText(el,value){
- const lines=String(value||"").split("\n");
+ /* الذكاء الاصطناعي بيكتب <br> بدل سطر جديد: بنفكه لسطور، ومش بنلمس صفوف الجداول */
+ const BR_TAG=/<br\s*\/?>/i;
+ const lines=[];
+ String(value||"").split("\n").forEach(l=>{
+  if(l.indexOf("|")>=0||!BR_TAG.test(l)){lines.push(l);return;}
+  l.split(BR_TAG).forEach(p=>lines.push(p));
+ });
  function inline(parent,str){
   /* الشرطة المائلة العكسية بتخلي العلامة تطلع زي ما هي: \* تطلع نجمة عادية */
   const escaped=String(str).replace(/\\([*_~`\\])/g,c=>ESCAPE_MAP[c[1]]||c);
@@ -810,7 +816,19 @@ function renderFormattedText(el,value){
   }
   parent.append(document.createTextNode(escaped.slice(last)));
  }
- function splitRow(r){return r.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(c=>c.trim());}
+ function splitRow(r){
+  let s=r.trim();
+  if(s.startsWith("|"))s=s.slice(1);
+  if(s.endsWith("|"))s=s.slice(0,-1);
+  const cells=[];let cur="",ticks=0;
+  for(const ch of s){
+   if(ch==="`"){ticks++;cur+=ch;continue;}
+   if(ch==="|"&&ticks%2===0){cells.push(cur.trim());cur="";continue;}
+   cur+=ch;
+  }
+  cells.push(cur.trim());
+  return cells;
+ }
  const ITEM_RE=/^(\s*)([-*+]|\d{1,3}\.|[ivxlcdmIVXLCDM]{1,6}\.|[A-Za-z]\.)\s+(.*)$/;
  function listType(mark){
   if(/^\d+\.$/.test(mark))return "1";
@@ -922,10 +940,11 @@ function buildList(items,from,level){
    while(i<lines.length && lines[i].indexOf("|")>=0 && lines[i].trim()!==""){rows.push(splitRow(lines[i]));i++;}
    const table=document.createElement("table");table.className="wa-table";table.dir="rtl";
    const thead=document.createElement("thead");const trh=document.createElement("tr");
-   rows[0].forEach(c=>{const th=document.createElement("th");inline(th,c);trh.append(th);});
+   const fillCell=(cell,node)=>{String(cell).split(BR_TAG).forEach((part,ix)=>{if(ix)node.append(document.createElement("br"));inline(node,part);});};
+   rows[0].forEach(c=>{const th=document.createElement("th");fillCell(c,th);trh.append(th);});
    thead.append(trh);table.append(thead);
    const tb=document.createElement("tbody");
-   rows.slice(1).forEach(r=>{const tr=document.createElement("tr");r.forEach(c=>{const td=document.createElement("td");inline(td,c);tr.append(td);});tb.append(tr);});
+   rows.slice(1).forEach(r=>{const tr=document.createElement("tr");r.forEach(c=>{const td=document.createElement("td");fillCell(c,td);tr.append(td);});tb.append(tr);});
    table.append(tb);
    const wrap=document.createElement("div");wrap.className="wa-table-wrap";wrap.append(table);el.append(wrap);
    continue;
