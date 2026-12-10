@@ -1,6 +1,6 @@
 /* CloverChat service worker: بيخلي الموقع يفتح من غير نت */
-const CACHE="cloverchat-20261210-12";
-const SHELL=["./","./index.html","./index.css?v=20261210-12","./index.js?v=20261210-12","./store.js?v=20261210-12","./assets/images/cloverchat.webp"];
+const CACHE="cloverchat-20261210-13";
+const SHELL=["./","./index.html","./index.css?v=20261210-13","./index.js?v=20261210-13","./store.js?v=20261210-13","./assets/images/cloverchat.webp"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>null)))).then(()=>self.skipWaiting()));
 });
@@ -17,5 +17,6 @@ self.addEventListener("fetch",e=>{
     e.respondWith(fetch(req).then(res=>{const c=res.clone();caches.open(CACHE).then(x=>x.put("./index.html",c));return res;}).catch(()=>caches.match("./index.html",{ignoreSearch:true})));
     return;
   }
-  e.respondWith(caches.match(req,{ignoreSearch:true}).then(hit=>hit||fetch(req).then(res=>{const c=res.clone();caches.open(CACHE).then(x=>x.put(req,c));return res;})));
+  /* مطابقة بالظبط بالـ?v= بتاعها، عشان النسخة الجديدة ما تتسابش من الكاش القديم */
+  e.respondWith(caches.match(req).then(hit=>hit||fetch(req).then(res=>{const c=res.clone();caches.open(CACHE).then(x=>x.put(req,c));return res;})));
 });
