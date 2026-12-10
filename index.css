@@ -453,7 +453,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .wa-card-yt img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:rgba(0,0,0,.3)}
 .wa-card-yt .wa-card-body{padding:8px 10px;gap:3px}
 .wa-card-yt .wa-card-title{font-weight:700;color:inherit;font-size:.97em;line-height:1.35}
-.wa-card-yt .wa-card-site{font-size:.82em;opacity:.72}
+.wa-card-yt .wa-card-desc{font-size:.86em;opacity:.82;line-height:1.35;display:block}
+.wa-card-yt .wa-card-foot{display:flex;gap:7px;align-items:center;margin-top:3px;min-width:0}
+.wa-card-yt .wa-card-site{font-size:.82em;opacity:.72;flex:0 0 auto}
+.wa-card-yt .wa-card-url{font-size:.82em;opacity:.62;direction:ltr;unicode-bidi:plaintext;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.wa-card.wa-card-yt{border-inline-start:0}
 
 .wa-card{display:flex;direction:rtl;gap:9px;align-items:center;margin-top:8px;padding:8px;border-radius:10px;background:rgba(0,0,0,.22);border-inline-start:3px solid #36e99e;text-decoration:none;color:inherit;max-width:100%;overflow:hidden;box-sizing:border-box}
 .wa-card-thumb{flex:0 0 42px;width:42px;height:42px;border-radius:8px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;overflow:hidden;color:#8ef0c4;font-weight:800;font-size:.9em}
