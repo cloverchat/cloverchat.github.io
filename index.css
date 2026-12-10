@@ -898,12 +898,12 @@ min-height:52px;
 .message-line.mine .msg-time{color:#e2fff3}
 .date-sep{display:flex;justify-content:center;width:100%;margin:4px 0 6px}
 .date-sep span{background:rgba(16,44,38,.88);color:#d8efe6;font-size:.72rem;padding:5px 14px;border-radius:999px;border:1px solid rgba(125,230,178,.18);box-shadow:0 4px 14px rgba(0,0,0,.18)}
-/* ===== خلفية الشات: نسخة طولية للموبايل وعرضية للكمبيوتر ===== */
-body{background-image:url("./assets/images/cloverchat-bg-phone.webp");background-size:cover;background-position:center center;background-repeat:no-repeat;background-attachment:fixed}
-@media (min-aspect-ratio: 1/1){body{background-image:url("./assets/images/cloverchat-bg-desktop.webp")}}
-/* ===== شاشة الشات: الخلفية تبان ورا الرسايل زي واتساب ===== */
+/* ===== خلفية الشات: نسخة طولية للموبايل وعرضية للكمبيوتر، في الشات بس ===== */
+/* الصفحة الرئيسية (الدخول والقائمة) تفضل غامقة سادة زي الأول */
+body{background:var(--bg)}
 .app{background:transparent}
-.pane{background:transparent !important}
+.pane{background-color:#0e1d21 !important;background-image:url("./assets/images/cloverchat-bg-phone.webp") !important;background-size:cover !important;background-position:center center !important;background-repeat:no-repeat !important}
+@media (min-aspect-ratio: 1/1){.pane{background-image:url("./assets/images/cloverchat-bg-desktop.webp") !important}}
 .msgs{background:transparent !important}
 .chat-header{background:rgba(13,30,34,.72) !important;backdrop-filter:blur(16px)}
 .message-composer{background:rgba(13,30,34,.82) !important;backdrop-filter:blur(16px);border-top:1px solid rgba(180,224,210,.12)}
