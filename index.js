@@ -780,12 +780,16 @@ function buildLinkCard(raw){
    im.onerror=()=>{im.style.display="none";};
    const yb=document.createElement("span");yb.className="wa-card-body";
    const yt=document.createElement("span");yt.className="wa-card-title";yt.textContent="";yt.hidden=true;
-   const ys=document.createElement("span");ys.className="wa-card-site";ys.textContent="YouTube";
-   yb.append(yt,ys);yc.append(im,yb);
+   const yd=document.createElement("span");yd.className="wa-card-desc";yd.textContent="";yd.hidden=true;
+   const yf=document.createElement("span");yf.className="wa-card-foot";
+   const ys=document.createElement("span");ys.className="wa-card-site";ys.textContent="youtube.com";
+   const yu=document.createElement("span");yu.className="wa-card-url";yu.textContent=raw;
+   yf.append(ys,yu);
+   yb.append(yt,yd,yf);yc.append(im,yb);
    const apply=o=>{
     if(!o)return;
     if(o.title){yt.textContent=o.title;yt.hidden=false;}
-    ys.textContent=o.author_name?("YouTube · "+o.author_name):"YouTube";
+    if(o.author_name){yd.textContent=o.author_name;yd.hidden=false;}
    };
    const cached=ytCacheGet(vid);
    if(cached)apply(cached);
