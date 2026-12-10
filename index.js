@@ -108,13 +108,36 @@ function showContactsPage(){
  setViewHash("#contacts");
  loadSavedContacts();
 }
+let restoringView=false;
 function setViewHash(hash){
  try{
   if(location.hash===hash)return;
-  if(history&&history.replaceState)history.replaceState(null,"",location.pathname+location.search+hash);
-  else location.hash=hash;
+  const url=location.pathname+location.search+hash;
+  if(history&&history.pushState){
+   /* بعد الريفريش بنستبدل مش بنضيف، عشان زر الرجوع ما يلفّش في نفس الصفحة */
+   if(restoringView&&history.replaceState)history.replaceState(null,"",url);
+   else history.pushState(null,"",url);
+  }else location.hash=hash;
  }catch(e){}
 }
+/* زر الرجوع في التلفون: بنرجّع الصفحة اللي قبله من غير ما نخرج من الموقع */
+function restoreFromHash(){
+ const hash=String(location.hash||"").replace(/^#/,"");
+ const roomOpen=$("room")?!$("room").hidden:false;
+ const contactsOpen=$("contactsPage")?!$("contactsPage").hidden:false;
+ if(hash==="contacts"){ if(!contactsOpen)showContactsPage(); return; }
+ if(hash.indexOf("chat/")===0){
+  const uid=decodeURIComponent(hash.slice(5));
+  if(!uid)return;
+  if(roomOpen&&((uid==="__global"&&cur==="__global")||(peer&&peer.uid===uid)))return;
+  if(uid==="__ai"){ openAIChat().catch(()=>showChatsPage()); return; }
+  openChat(uid).catch(()=>showChatsPage());
+  return;
+ }
+ if(roomOpen||contactsOpen)showChatsPage();
+}
+window.addEventListener("popstate",restoreFromHash);
+window.addEventListener("hashchange",restoreFromHash);
 function closeRoom(){
  chatOpenToken++;
  if(msgRef){msgRef.off();msgRef=null;}
@@ -155,6 +178,7 @@ async function fillUnreadCounts(items,renderId){
  if(!me)return;
  const lr=lastReadMap();
  for(const {item} of items){
+  if(!(item.id in lr)){ touchChatRead(item.id); setUnread(document.querySelector('.row[data-chat-id="'+item.id+'"]'),0); continue; }
   const seen=lr[item.id]||0;
   if((item.time||0)<=seen)continue;
   try{
@@ -164,6 +188,7 @@ async function fillUnreadCounts(items,renderId){
    setUnread(document.querySelector('.row[data-chat-id="'+item.id+'"]'),n);
   }catch(e){console.warn("تعذر عدّ الرسائل الجديدة",e);}
  }
+ if(!("__global" in lr)){ touchChatRead("__global"); setUnread(document.querySelector('.row[data-chat-id="__global"]'),0); return; }
  const gseen=lr["__global"]||0;
  try{
   const last=await db.ref("chat").orderByChild("time").limitToLast(1).once("value");
@@ -186,6 +211,8 @@ function showChatsPage(){
 }
 /* بعد الريفريش: رجّع نفس الصفحة اللي كان عليها */
 function restoreView(){
+ restoringView=true;
+ setTimeout(()=>{restoringView=false;},1200);
  const hash=String(location.hash||"").replace(/^#/,"");
  if(hash==="contacts"){showContactsPage();return;}
  if(hash.indexOf("chat/")===0){
@@ -652,7 +679,8 @@ function watchList(){
     const last=document.createElement("div");last.className="l";last.textContent=item.last||"";
     const tm=document.createElement("small");tm.className="muted";tm.textContent=fmt(item.time);
     t.append(nm,last);row.append(av,t,tm);row.onclick=()=>openChat(user.uid||item.with);fragment.append(row);
-    if((item.time||0)>(lastReadMap()[item.id]||0))setUnread(row,1);
+    const seenForRow=lastReadMap();
+    if((item.id in seenForRow)&&(item.time||0)>(seenForRow[item.id]||0))setUnread(row,1);
    }
    $("chatList").replaceChildren(fragment);
    icons();
