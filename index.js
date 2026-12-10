@@ -708,24 +708,39 @@ $("findIn").addEventListener("keydown",async e=>{
  }catch(err){toast(err.message||"تعذر البحث عن المستخدم");}
 });
 
+/* علامات التنسيق زي واتساب، والشرطة العكسية بتخلي العلامة حرف عادي */
+const ESCAPE_CHARS="*_~`\\";
+const ESCAPE_MAP={};ESCAPE_CHARS.split("").forEach((c,i)=>{ESCAPE_MAP[c]=String.fromCharCode(1+i);});
+function restoreEscapes(root){
+ const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
+ const nodes=[];while(walk.nextNode())nodes.push(walk.currentNode);
+ nodes.forEach(n=>{
+  let t=n.nodeValue,changed=false;
+  for(const c of ESCAPE_CHARS){const sentinel=ESCAPE_MAP[c];if(t.indexOf(sentinel)>=0){t=t.split(sentinel).join(c);changed=true;}}
+  if(changed)n.nodeValue=t;
+ });
+}
 function renderFormattedText(el,value){
  const lines=String(value||"").split("\n");
  function inline(parent,str){
-  const re=/```([\s\S]+?)```|`([^`\n]+)`|\*([^*\n]+)\*|_([^_\n]+)_|~([^~\n]+)~|(https?:\/\/[^\s<>"']+)/g;
+  /* الشرطة المائلة العكسية بتخلي العلامة تطلع زي ما هي: \* تطلع نجمة عادية */
+  const escaped=String(str).replace(/\\([*_~`\\])/g,c=>ESCAPE_MAP[c[1]]||c);
+  const re=/```([\s\S]+?)```|`([^`\n]+)`|__([^_\n]+)__|\*([^*\n]+)\*|_([^_\n]+)_|~([^~\n]+)~|(https?:\/\/[^\s<>"']+)/g;
   let last=0,m;
-  while((m=re.exec(str))){
-   parent.append(document.createTextNode(str.slice(last,m.index)));
+  while((m=re.exec(escaped))){
+   parent.append(document.createTextNode(escaped.slice(last,m.index)));
    let node;
    if(m[1]!==undefined){node=document.createElement("code");node.className="wa-code-block";node.textContent=m[1];}
    else if(m[2]!==undefined){node=document.createElement("code");node.className="wa-inline-code";node.textContent=m[2];}
-   else if(m[3]!==undefined){node=document.createElement("strong");node.textContent=m[3];}
-   else if(m[4]!==undefined){node=document.createElement("em");node.textContent=m[4];}
-   else if(m[5]!==undefined){node=document.createElement("del");node.textContent=m[5];}
-   else{node=document.createElement("a");node.href=m[6];node.textContent=m[6];node.target="_blank";node.rel="noopener noreferrer";}
+   else if(m[3]!==undefined){node=document.createElement("u");node.textContent=m[3];}
+   else if(m[4]!==undefined){node=document.createElement("strong");node.textContent=m[4];}
+   else if(m[5]!==undefined){node=document.createElement("em");node.textContent=m[5];}
+   else if(m[6]!==undefined){node=document.createElement("del");node.textContent=m[6];}
+   else{node=document.createElement("a");node.href=m[7];node.textContent=m[7];node.target="_blank";node.rel="noopener noreferrer";}
    parent.append(node);
    last=re.lastIndex;
   }
-  parent.append(document.createTextNode(str.slice(last)));
+  parent.append(document.createTextNode(escaped.slice(last)));
  }
  lines.forEach((line,i)=>{
   const quote=line.match(/^>\s?(.*)$/);
@@ -742,6 +757,7 @@ function renderFormattedText(el,value){
   }else inline(el,line);
   if(i<lines.length-1)el.append(document.createElement("br"));
  });
+ restoreEscapes(el);
 }
 
 function renderAIMessage(text,mine=false){
