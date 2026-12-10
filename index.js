@@ -131,70 +131,12 @@ function normalizeContactPhone(value){
  else if(!p.startsWith("+"))return null;
  return /^\+[1-9]\d{7,14}$/.test(p)?p:null;
 }
-function contactsPickerSupported(){
- return !!(navigator.contacts&&typeof navigator.contacts.select==="function");
-}
-async function pickDeviceContacts(){
- if(typeof navigator.contacts.getProperties==="function"){
-  const props=await navigator.contacts.getProperties().catch(()=>null);
-  if(Array.isArray(props)&&!props.includes("tel"))
-   throw new Error("جهات الاتصال على الجهاز مافيهاش أرقام متاحة");
- }
- const picked=await navigator.contacts.select(["tel"],{multiple:true});
- const phones=(picked||[]).flatMap(c=>(c&&Array.isArray(c.tel)?c.tel:[]).map(normalizeContactPhone).filter(Boolean));
- return [...new Set(phones)];
-}
-async function syncContacts(phones){
+/* مزامنة جهات الاتصال من الموقع اتشالت خلاص: مفيش أي طلب وصول لجهات الاتصال من المتصفح.
+   المزامنة بقت من تطبيق CloverChat، والنتائج المحفوظة بتفضل معروضة هنا. */
+$("syncContactsBtn").onclick=()=>{
  const status=$("contactsStatus");
- status.textContent="جارٍ البحث عن حسابات CloverChat...";
- const idToken=await me.getIdToken(),uids=[];
- for(let i=0;i<Math.min(phones.length,1000);i+=100){
-  const result=await api("/contacts/match",{idToken,phones:phones.slice(i,i+100)});
-  uids.push(...(result.uids||[]));
- }
- const unique=[...new Set(uids)].filter(uid=>uid&&uid!==me.uid);
- const users=(await Promise.all(unique.map(uid=>getUser(uid).catch(()=>null)))).filter(Boolean);
- const clean=users.map(user=>({uid:user.uid,name:user.name||"مستخدم",username:user.username||"",photo:user.photo||""}));
- const before=savedContacts();
- const byUid=new Map(before.map(user=>[user.uid,user]));
- clean.forEach(user=>byUid.set(user.uid,user));
- const merged=[...byUid.values()];
- localStorage.setItem(contactsKey(),JSON.stringify(merged));
- const added=clean.filter(user=>!before.some(old=>old.uid===user.uid)).length;
- renderContacts(merged,merged.length?`تمت المزامنة: ${merged.length} حساب مطابق${added?` (${added} جديد)`:""}.`:"تمت المزامنة. مفيش حسابات CloverChat مرتبطة بالأرقام اللي اخترتها.");
-}
-$("syncContactsBtn").onclick=async()=>{
- if(contactsSyncing)return;
- if(!me)return toast("سجّل الدخول أولًا");
- const button=$("syncContactsBtn"),status=$("contactsStatus");
- if(!contactsPickerSupported()){
-  status.textContent="المتصفح ده ما بيدعمش مزامنة جهات الاتصال من الجهاز. افتح الموقع من Chrome على أندرويد.";
-  toast("المتصفح ما بيدعمش مزامنة جهات الاتصال");
-  return;
- }
- contactsSyncing=true;
- button.disabled=true;
- status.textContent="جارٍ مزامنة جهات اتصالك...";
- try{
-  const phones=await pickDeviceContacts();
-  if(!phones.length){
-   status.textContent="ما لقيناش أرقام هواتف في جهات الاتصال اللي اخترتها، فما اتعملتش مزامنة.";
-   return;
-  }
-  await syncContacts(phones);
- }catch(e){
-  const name=e&&e.name;
-  if(name==="NotAllowedError"||name==="AbortError"||name==="InvalidStateError"){
-   status.textContent="ما تمش اختيار جهات اتصال، فما اتعملتش مزامنة. نتائجك المحفوظة زي ما هي.";
-   return;
-  }
-  console.error("Contacts sync:",e);
-  status.textContent="تعذرت المزامنة. يمكنك استخدام النتائج المحفوظة.";
-  toast((e&&e.message)||"فشلت مزامنة جهات الاتصال");
- }finally{
-  contactsSyncing=false;
-  button.disabled=false;
- }
+ status.textContent="مزامنة جهات الاتصال بقت من تطبيق CloverChat. الموقع مش بيطلب وصول لجهات اتصالك.";
+ toast("زامن جهات الاتصال من التطبيق");
 };
 
 function shrink(file,max,q){
