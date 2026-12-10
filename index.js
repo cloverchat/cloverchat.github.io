@@ -1101,38 +1101,6 @@ function renderAIMessage(rec){
   actions.append(del);
  }
  actions.append(replyBtn);
- /* سحب الرسالة لليمين = رد، زي الشات العادي */
- let swipeStart=null,swiping=false;
- line.addEventListener("pointerdown",e=>{
-  if(e.target.closest("a,button"))return;
-  swipeStart={x:e.clientX,y:e.clientY};
-  swiping=false;
- });
- line.addEventListener("pointermove",e=>{
-  if(!swipeStart)return;
-  const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;
-  if(Math.abs(dy)>Math.abs(dx)&&!swiping){swipeStart=null;return;}
-  if(dx>0&&Math.abs(dx)>5){
-   swiping=true;
-   line.style.transform=`translateX(${Math.min(dx,100)}px)`;
-   line.style.transition="none";
-  }
- });
- line.addEventListener("pointerup",e=>{
-  if(!swipeStart)return;
-  const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;
-  swipeStart=null;
-  line.style.transition="transform .2s ease";
-  line.style.transform="";
-  if(swiping&&dx>65&&Math.abs(dy)<55)pickReply();
-  swiping=false;
- });
- line.addEventListener("pointercancel",()=>{
-  swipeStart=null;
-  swiping=false;
-  line.style.transition="transform .2s ease";
-  line.style.transform="";
- });
  line.append(av,d,actions);
  box.append(line);
  box.scrollTop=box.scrollHeight;
