@@ -904,7 +904,7 @@ body{background-image:url("./assets/images/cloverchat-bg-phone.webp");background
 /* ===== شاشة الشات: الخلفية تبان ورا الرسايل زي واتساب ===== */
 .app{background:transparent}
 .pane{background:transparent !important}
-.msgs{background:transparent !important}
+.msgs{background:linear-gradient(rgba(6,20,16,.30),rgba(6,20,16,.30)) !important}
 .chat-header{background:rgba(13,30,34,.72) !important;backdrop-filter:blur(16px)}
 .message-composer{background:rgba(13,30,34,.82) !important;backdrop-filter:blur(16px);border-top:1px solid rgba(180,224,210,.12)}
 .side{background:linear-gradient(180deg,rgba(18,36,41,.94),rgba(13,29,34,.96)) !important}
