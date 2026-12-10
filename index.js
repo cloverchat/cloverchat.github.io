@@ -1089,7 +1089,7 @@ async function openChat(uid){
    for(const e of liveEntries){
     if(!e||!e.k||!e.v||seen.has(e.k))continue;
     seen.add(e.k);
-    renderQueue=renderQueue.then(()=>renderChatMessage({key:e.k,val:()=>e.v})).catch(()=>{});
+    renderQueue=renderQueue.then(()=>renderChatMessage({key:e.k,val:()=>e.v},{cache:true})).catch(()=>{});
    }
    finishInitial();
   }
@@ -1203,16 +1203,20 @@ async function openChat(uid){
   msgRef=G?db.ref("chat"):db.ref("chats/"+cur+"/messages");
   attachMessages();
   setTimeout(finishInitial,1500);
-  async function renderChatMessage(s){
+  async function renderChatMessage(s,opts){
    if(openId!==chatOpenToken)return;
+   const fromCache=!!(opts&&opts.cache);
    const m=s.val();if(!m||!m.uid)return;
    const mine=m.uid===me.uid;
    if(!mine)touchChatRead(cur);
    let sender={name:m.name||"مستخدم",photo:m.photo||""};
-   try{
-    watchMessageProfile(m.uid);
-    sender={...sender,...(mine?(prof||{}):await getUser(m.uid))};
-   }catch(err){console.warn("تعذر تحميل ملف مرسل الرسالة",err);}
+   /* من الكاش: بنستخدم الاسم والصورة المحفوظين مع الرسالة نفسها، من غير أي طلب شبكة */
+   if(!fromCache){
+    try{
+     watchMessageProfile(m.uid);
+     sender={...sender,...(mine?(prof||{}):await getUser(m.uid))};
+    }catch(err){console.warn("تعذر تحميل ملف مرسل الرسالة",err);}
+   }
    if(openId!==chatOpenToken)return;
    const line=document.createElement("div");
 line.className="message-line"+(mine?" mine":"");
