@@ -378,19 +378,26 @@ function shrink(file,max,q){
  });
 }
 const cid=(a,b)=>[a,b].sort().join("_");
+/* "حساب محذوف" هو بديل بيتكتب لما البروفايل ميتقريش، ومش اسم حقيقي */
+const DELETED_NAME="حساب محذوف";
+function realName(u){return u&&u.name&&u.name!==DELETED_NAME?u.name:"";}
+function realPhoto(u){return u&&u.photo?u.photo:"";}
 
 async function getUser(uid){
  if(!uid)throw new Error("معرف المستخدم غير صالح");
  if(!cache[uid]){
   const s=await db.ref("users/"+uid).once("value");
   const data=s.val()||{};
-  cache[uid]={
+  const entry={
    uid,
    ...data,
-   name:data.name||"حساب محذوف",
+   name:data.name||"",
    photo:data.photo||"",
    username:data.username||""
   };
+  /* بنخزّن بس البروفايل اللي فيه اسم حقيقي، عشان البديل ما يثبتش في الكاش */
+  if(entry.name)cache[uid]=entry;
+  else return {uid,name:DELETED_NAME,photo:"",username:entry.username};
  }
  return cache[uid];
 }
@@ -405,11 +412,14 @@ function watchMessageProfile(uid){
  const ref=db.ref("users/"+uid);
  const handler=s=>{
   const data=s.val()||{};
-  const current={uid,...data,name:data.name||"حساب محذوف",photo:data.photo||"",username:data.username||""};
+  const name=data.name||"",photo=data.photo||"";
+  if(!name&&!photo)return;
+  const prev=cache[uid]||{};
+  const current={uid,...data,name:name||realName(prev),photo:photo||prev.photo||"",username:data.username||prev.username||""};
   cache[uid]=current;
   if(uid===me?.uid)prof={...(prof||{}),...current};
-  document.querySelectorAll(".message-avatar").forEach(av=>{
-   if(av.dataset.avatarUid===uid)av.src=current.photo||av.dataset.fallbackPhoto||NOAV;
+  if(photo)document.querySelectorAll(".message-avatar").forEach(av=>{
+   if(av.dataset.avatarUid===uid)av.src=photo;
   });
  };
  ref.on("value",handler);
@@ -913,7 +923,7 @@ line.addEventListener("pointerup",e=>{
  line.style.transition="transform .2s ease";
  line.style.transform="";
  if(swiping&&dx>65&&Math.abs(dy)<55){
-  replyTarget={id:s.key,uid:m.uid,name:sender.name||"مستخدم",text:m.text||"",image:m.image||""};
+  replyTarget={id:s.key,uid:m.uid,name:realName(sender)||m.name||"مستخدم",text:m.text||"",image:m.image||""};
   $("replyName").textContent=replyTarget.name;
   $("replyText").textContent=replyTarget.text||(replyTarget.image?"📷 صورة":"رسالة");
   $("replyPreview").hidden=false;
@@ -926,11 +936,11 @@ line.addEventListener("pointercancel",()=>{
  line.style.transition="transform .2s ease";
  line.style.transform="";
 });
-   const av=document.createElement("img");av.className="message-avatar";av.dataset.avatarUid=m.uid;av.dataset.fallbackPhoto=m.photo||"";av.src=sender.photo||m.photo||NOAV;av.alt=sender.name||"صورة المستخدم";av.loading="lazy";
+   const av=document.createElement("img");av.className="message-avatar";av.dataset.avatarUid=m.uid;av.dataset.fallbackPhoto=m.photo||"";av.src=realPhoto(sender)||m.photo||NOAV;av.alt=sender.name||"صورة المستخدم";av.loading="lazy";
    av.onerror=()=>{av.onerror=null;av.src=NOAV;};
    av.title="عرض الملف الشخصي";av.style.cursor="pointer";av.onclick=()=>showUserProfile(m.uid);
    const d=document.createElement("div");d.className="m "+(mine?"me":"");
-   if(G&&!mine){const n=document.createElement("b");n.className="sender-name";n.textContent=sender.name||m.name||"بدون اسم";n.style.cssText="display:block;color:var(--green-light);font-size:.8rem";d.append(n);}
+   if(G&&!mine){const n=document.createElement("b");n.className="sender-name";n.textContent=realName(sender)||m.name||sender.name||"بدون اسم";n.style.cssText="display:block;color:var(--green-light);font-size:.8rem";d.append(n);}
    if(m.replyTo){
  const q=document.createElement("div");
  q.className="reply-quote";
