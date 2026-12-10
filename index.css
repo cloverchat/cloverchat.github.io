@@ -816,7 +816,7 @@ padding:32px 38px;
 #modal .modal-heading{grid-column:1/-1;margin-bottom:12px;padding-bottom:16px;border-bottom:1px solid rgba(180,224,210,.12)}
 #modal .profile-photo-wrap{
 grid-column:2;
-grid-row:2/6;
+grid-row:2/8;
 align-self:center;
 justify-self:center;
 width:136px;
@@ -830,10 +830,11 @@ margin:0;
 #modal .profile-card #pUserIn{grid-column:1;grid-row:5}
 #modal .profile-card label[for="pBio"]{grid-column:1;grid-row:6}
 #modal .profile-card #pBio{grid-column:1;grid-row:7;min-height:105px}
-#modal .linked-title{grid-column:2;grid-row:6;margin:0 0 4px}
-#modal #linked{grid-column:2;grid-row:7;align-content:start}
-#modal #pSave{grid-column:1}
-#modal #pOut{grid-column:2}
+/* العناوين جوه #linked بتاخد قواعد #linked نفسها، مش قواعد الشبكة الكبيرة */
+#modal .profile-card > .linked-title{grid-column:1;grid-row:8;margin:0 0 4px}
+#modal .profile-card > #linked{grid-column:1;grid-row:9;align-content:start}
+#modal #pSave{grid-column:1;grid-row:10}
+#modal #pOut{grid-column:2;grid-row:10}
 #modal #pSave,#modal #pOut{
 width:100%;
 margin:12px 0 0;
@@ -911,3 +912,9 @@ body{background:var(--bg)}
 
 /* صفحة جهات الاتصال: بدون خلفية */
 .app.contacts-mode .pane{background:#0e1d21 !important;background-image:none !important}
+
+/* شارة الرسائل الغير مقروءة */
+.row.unread .l{color:#dff7ea;font-weight:600}
+.row.unread b{color:#ffffff}
+.unread-badge{flex:0 0 auto;margin-inline-start:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#37e39c;color:#04241a;font-size:.72rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(55,227,156,.35)}
+.row.unread{background:rgba(55,227,156,.06)}
