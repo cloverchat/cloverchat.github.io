@@ -555,9 +555,40 @@ auth.onAuthStateChanged(user=>{
  appHandoff(user);
  boot().catch(e=>{console.error(e);toast("تعذر تحميل الحساب. حاول تاني.");});
 });
+/* سجل المستخدم بيتكتب من رسايله هو: كل واحد بيكتب سجله بنفسه، مفيش كتابة على حساب حد تاني */
+async function healOwnRecord(uid){
+ try{
+  const cur=await db.ref("users/"+uid).once("value");
+  const doc=cur.val()||{};
+  if(doc.name)return doc;
+  let best={t:-1,name:"",photo:""};
+  const consider=m=>{
+   if(!m||m.uid!==uid)return;
+   const t=Number(m.time)||0;
+   if(t>=best.t&&(m.name||m.photo))best={t,name:m.name||"",photo:m.photo||""};
+  };
+  try{const g=await db.ref("chat").once("value");g.forEach(c=>consider(c.val()));}catch(e){}
+  try{
+   const uc=await db.ref("userChats/"+uid).once("value");
+   const ids=[];uc.forEach(c=>{if(c.key)ids.push(c.key);});
+   for(const id of ids.slice(0,40)){
+    try{const ms=await db.ref("chats/"+id+"/messages").once("value");ms.forEach(c=>consider(c.val()));}catch(e){}
+   }
+  }catch(e){}
+  const name=best.name||doc.name||(me&&me.displayName)||"";
+  if(!name)return doc;
+  const patch={name};
+  if(!doc.photo&&best.photo)patch.photo=best.photo;
+  /* update مش set: بنكمّل الناقص ومبنمسحش أي حاجة موجودة */
+  await db.ref("users/"+uid).update(patch);
+  return {...doc,...patch};
+ }catch(e){console.warn("تعذر تجهيز سجل المستخدم",e);return null;}
+}
 async function boot(){
  const uid=me?.uid;if(!uid)return;
- const s=await db.ref("users/"+uid).once("value");
+ const healed=await healOwnRecord(uid);
+ if(me?.uid!==uid)return;
+ const s=healed?{exists:()=>true,val:()=>healed}:await db.ref("users/"+uid).once("value");
  if(me?.uid!==uid)return;
  try{const p=await api("/phone/me",{idToken:await me.getIdToken()});myPhone=p.phone||"";}catch(e){myPhone="";console.warn("Phone lookup failed",e);}
  if(!s.exists()){
