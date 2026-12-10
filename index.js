@@ -169,6 +169,14 @@ let contactsTokenClient=null,contactsTokenWaiter=null;
 function googleContactsReady(){
  return !!(window.google&&google.accounts&&google.accounts.oauth2&&typeof google.accounts.oauth2.initTokenClient==="function");
 }
+async function waitForGoogleContacts(maxMs){
+ const start=Date.now();
+ while(Date.now()-start<maxMs){
+  if(googleContactsReady())return true;
+  await new Promise(resolve=>setTimeout(resolve,120));
+ }
+ return googleContactsReady();
+}
 function requestGoogleContactsToken(){
  return new Promise((resolve,reject)=>{
   const fail=message=>{
@@ -222,7 +230,7 @@ $("syncContactsBtn").onclick=async()=>{
  contactsSyncing=true;
  button.disabled=true;
  try{
-  if(googleContactsReady()){
+  if(await waitForGoogleContacts(4000)){
    status.textContent="جارٍ طلب صلاحية جهات اتصال Google...";
    const token=await requestGoogleContactsToken();
    status.textContent="جارٍ قراءة جهات اتصال Google...";
