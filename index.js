@@ -575,10 +575,12 @@ async function healOwnRecord(uid){
     try{const ms=await db.ref("chats/"+id+"/messages").once("value");ms.forEach(c=>consider(c.val()));}catch(e){}
    }
   }catch(e){}
+  /* الاسم والصورة من حساب Google اللي دخل بيه، ولو مش موجودين من رسايله */
   const name=best.name||doc.name||(me&&me.displayName)||"";
   if(!name)return doc;
   const patch={name};
-  if(!doc.photo&&best.photo)patch.photo=best.photo;
+  const photo=best.photo||(me&&me.photoURL)||"";
+  if(!doc.photo&&photo)patch.photo=photo;
   /* update مش set: بنكمّل الناقص ومبنمسحش أي حاجة موجودة */
   await db.ref("users/"+uid).update(patch);
   return {...doc,...patch};
