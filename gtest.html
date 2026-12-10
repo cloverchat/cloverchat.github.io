@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>probe</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>body{background:#0e1d21;color:#eafff6;font-family:system-ui;padding:18px;line-height:1.7}
+button{font-size:18px;padding:12px 20px;border-radius:12px;border:1px solid #20d887;background:#123;color:#7dffc4}
+pre{white-space:pre-wrap;word-break:break-word;font-size:13px;background:#08181b;padding:12px;border-radius:10px}</style>
+</head><body>
+<h2>probe</h2>
+<button id="b">طلب صلاحية جوجل</button>
+<pre id="o">جاهز</pre>
+<script>
+const CLIENT="755088097212-p2ldkdoo1mknmkvuib09lja1ne6ha4bh.apps.googleusercontent.com";
+const SCOPE="https://www.googleapis.com/auth/contacts.readonly";
+const out=(t)=>{document.getElementById("o").textContent=t;};
+document.getElementById("b").onclick=()=>{
+ try{
+  if(!(window.google&&google.accounts&&google.accounts.oauth2)){out("no gis");return;}
+  out("requesting...");
+  const tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT,scope:SCOPE,
+   callback:async r=>{
+    if(!r||r.error){out("token error: "+JSON.stringify(r));return;}
+    out("token ok, len="+String(r.access_token||"").length+" scope="+(r.scope||""));
+    try{
+     const u=new URL("https://people.googleapis.com/v1/people/me/connections");
+     u.searchParams.set("personFields","phoneNumbers");
+     u.searchParams.set("pageSize","1000");
+     const res=await fetch(u,{headers:{Authorization:"Bearer "+r.access_token}});
+     const d=await res.json();
+     const phones=(d.connections||[]).flatMap(p=>(p.phoneNumbers||[]).map(x=>x.value)).filter(Boolean);
+     out("HTTP "+res.status+"\ntotalPeople="+(d.totalPeople??"n/a")+"\nconnections="+((d.connections||[]).length)+"\nphones="+phones.length+"\nnext="+(d.nextPageToken?"yes":"no")+"\nerror="+JSON.stringify(d.error||null)+"\nsample="+JSON.stringify(phones.slice(0,3)));
+    }catch(e){out("fetch fail: "+e.message);}
+   },
+   error_callback:e=>out("gis error_callback: "+JSON.stringify(e))});
+  tc.requestAccessToken({prompt:""});
+ }catch(e){out("throw: "+e.message);}
+};
+</script></body></html>
