@@ -725,24 +725,60 @@ function renderFormattedText(el,value){
  function inline(parent,str){
   /* الشرطة المائلة العكسية بتخلي العلامة تطلع زي ما هي: \* تطلع نجمة عادية */
   const escaped=String(str).replace(/\\([*_~`\\])/g,c=>ESCAPE_MAP[c[1]]||c);
-  const re=/```([\s\S]+?)```|`([^`\n]+)`|__([^_\n]+)__|\*([^*\n]+)\*|_([^_\n]+)_|~([^~\n]+)~|(https?:\/\/[^\s<>"']+)/g;
+  const re=/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|`([^`\n]+)`|__([^_\n]+)__|\*([^*\n]+)\*|_([^_\n]+)_|~([^~\n]+)~|(https?:\/\/[^\s<>"']+)/g;
   let last=0,m;
   while((m=re.exec(escaped))){
    parent.append(document.createTextNode(escaped.slice(last,m.index)));
    let node;
-   if(m[1]!==undefined){node=document.createElement("code");node.className="wa-code-block";node.textContent=m[1];}
-   else if(m[2]!==undefined){node=document.createElement("code");node.className="wa-inline-code";node.textContent=m[2];}
-   else if(m[3]!==undefined){node=document.createElement("u");node.textContent=m[3];}
-   else if(m[4]!==undefined){node=document.createElement("strong");node.textContent=m[4];}
-   else if(m[5]!==undefined){node=document.createElement("em");node.textContent=m[5];}
-   else if(m[6]!==undefined){node=document.createElement("del");node.textContent=m[6];}
-   else{node=document.createElement("a");node.href=m[7];node.textContent=m[7];node.target="_blank";node.rel="noopener noreferrer";}
+   if(m[1]!==undefined){node=document.createElement("a");node.href=m[2];node.textContent=m[1];node.target="_blank";node.rel="noopener noreferrer";}
+   else if(m[3]!==undefined){node=document.createElement("code");node.className="wa-inline-code";node.textContent=m[3];}
+   else if(m[4]!==undefined){node=document.createElement("u");node.textContent=m[4];}
+   else if(m[5]!==undefined){node=document.createElement("strong");node.textContent=m[5];}
+   else if(m[6]!==undefined){node=document.createElement("em");node.textContent=m[6];}
+   else if(m[7]!==undefined){node=document.createElement("del");node.textContent=m[7];}
+   else{node=document.createElement("a");node.href=m[8];node.textContent=m[8];node.target="_blank";node.rel="noopener noreferrer";}
    parent.append(node);
    last=re.lastIndex;
   }
   parent.append(document.createTextNode(escaped.slice(last)));
  }
- lines.forEach((line,i)=>{
+ function splitRow(r){return r.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(c=>c.trim());}
+ let i=0;
+ while(i<lines.length){
+  const line=lines[i];
+  const fence=line.match(/^```\s*([\w+#.-]*)\s*$/);
+  if(fence){
+   const lang=fence[1];const buf=[];i++;
+   while(i<lines.length && !/^```\s*$/.test(lines[i])){buf.push(lines[i]);i++;}
+   i++;
+   const pre=document.createElement("pre");pre.className="wa-code-block";
+   if(lang){const tag=document.createElement("span");tag.className="wa-code-lang";tag.textContent=lang;pre.append(tag);}
+   const code=document.createElement("code");code.textContent=buf.join("\n");pre.append(code);
+   el.append(pre);continue;
+  }
+  const head=line.match(/^(#{1,3})\s+(.+)$/);
+  if(head){const node=document.createElement("div");node.className="wa-h wa-h"+head[1].length;inline(node,head[2]);el.append(node);i++;continue;}
+  if(/^(?:-{3,}|\*{3,}|_{3,})$/.test(line.trim())){const hr=document.createElement("hr");hr.className="wa-hr";el.append(hr);i++;continue;}
+  if(line.indexOf("|")>=0 && i+1<lines.length && /^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(lines[i+1])){
+   const rows=[splitRow(line)];i+=2;
+   while(i<lines.length && lines[i].indexOf("|")>=0 && lines[i].trim()!==""){rows.push(splitRow(lines[i]));i++;}
+   const table=document.createElement("table");table.className="wa-table";
+   const thead=document.createElement("thead");const trh=document.createElement("tr");
+   rows[0].forEach(c=>{const th=document.createElement("th");inline(th,c);trh.append(th);});
+   thead.append(trh);table.append(thead);
+   const tb=document.createElement("tbody");
+   rows.slice(1).forEach(r=>{const tr=document.createElement("tr");r.forEach(c=>{const td=document.createElement("td");inline(td,c);tr.append(td);});tb.append(tr);});
+   table.append(tb);
+   const wrap=document.createElement("div");wrap.className="wa-table-wrap";wrap.append(table);el.append(wrap);
+   continue;
+  }
+  const task=line.match(/^[-*]\s+\[([ xX])\]\s+(.*)$/);
+  if(task){
+   const done=task[1]!==" ";
+   const item=document.createElement("div");item.className="wa-task"+(done?" wa-task-done":"");
+   const box=document.createElement("span");box.className="wa-task-box";box.textContent=done?"\u2611":"\u2610";
+   item.append(box,document.createTextNode(" "));inline(item,task[2]);el.append(item);i++;continue;
+  }
   const quote=line.match(/^>\s?(.*)$/);
   const bullet=line.match(/^[-*]\s+(.+)$/);
   const numbered=line.match(/^(\d+)\.\s+(.+)$/);
@@ -751,12 +787,13 @@ function renderFormattedText(el,value){
   }else if(bullet||numbered){
    const item=document.createElement("div");item.className="wa-list-item";
    const marker=document.createElement("span");
-   marker.textContent=bullet?"•":numbered[1]+".";
+   marker.textContent=bullet?"\u2022":numbered[1]+".";
    item.append(marker,document.createTextNode(" "));
    inline(item,bullet?bullet[1]:numbered[2]);el.append(item);
-  }else inline(el,line);
-  if(i<lines.length-1)el.append(document.createElement("br"));
- });
+  }else if(line.trim()===""){el.append(document.createElement("br"));}
+  else{const d=document.createElement("div");d.className="wa-line";inline(d,line);el.append(d);}
+  i++;
+ }
  restoreEscapes(el);
 }
 
