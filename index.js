@@ -825,6 +825,10 @@ function buildLinkCard(raw){
  }catch(e){return null;}
 }
 function renderFormattedText(el,value){
+ /* رسالة عبارة عن لينك لوحده: كارت المعاينة بس، من غير نص اللينك فوقه (زي واتساب) */
+ {const t0=String(value||"").trim();
+  const only=t0.match(/^https?:\/\/[^\s<>"'\)\]]+$/);
+  if(only){const c0=buildLinkCard(only[0]); if(c0){el.append(c0);return;}}}
  /* الذكاء الاصطناعي بيكتب <br> بدل سطر جديد: بنفكه لسطور، ومش بنلمس صفوف الجداول */
  const BR_TAG=/<br\s*\/?>/i;
  const lines=[];
