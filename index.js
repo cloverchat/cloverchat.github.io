@@ -720,6 +720,33 @@ function restoreEscapes(root){
   if(changed)n.nodeValue=t;
  });
 }
+/* كارت معاينة اللينك: أول لينك في الرسالة بس، ومحتواه من اللينك نفسه بدون أي سيرفر */
+function buildLinkCard(raw){
+ try{
+  const u=new URL(raw);
+  const host=u.hostname.replace(/^www\./,"");
+  const segs=u.pathname.split("/").filter(Boolean);
+  let title="";
+  if(segs.length){
+   try{title=decodeURIComponent(segs[segs.length-1]);}catch(e){title=segs[segs.length-1];}
+   title=title.replace(/\.(html?|php|aspx?|jsp)$/i,"").replace(/[-_+]/g," ").trim();
+  }
+  if(!title)title=host;
+  const card=document.createElement("a");
+  card.className="wa-card";card.href=raw;card.target="_blank";card.rel="noopener noreferrer";
+  const thumb=document.createElement("span");thumb.className="wa-card-thumb";
+  const icon=document.createElement("img");icon.alt="";icon.loading="lazy";icon.referrerPolicy="no-referrer";
+  icon.src=u.origin+"/favicon.ico";
+  icon.onerror=()=>{icon.remove();thumb.textContent=(host.charAt(0)||"?").toUpperCase();};
+  thumb.append(icon);
+  const body=document.createElement("span");body.className="wa-card-body";
+  const site=document.createElement("span");site.className="wa-card-site";site.textContent=host;
+  const ttl=document.createElement("span");ttl.className="wa-card-title";ttl.textContent=title;
+  body.append(site,ttl);
+  card.append(thumb,body);
+  return card;
+ }catch(e){return null;}
+}
 function renderFormattedText(el,value){
  const lines=String(value||"").split("\n");
  function inline(parent,str){
@@ -891,6 +918,13 @@ function renderFormattedText(el,value){
   i++;
  }
  restoreEscapes(el);
+ /* كارت المعاينة تحت الرسالة، لأول لينك بس، ومن غير ما نبوّظ رسالة فيها صورة */
+ const rawText=String(value||"");
+ const urlHit=rawText.match(/https?:\/\/[^\s<>"'\)\]]+/);
+ if(urlHit&&!/!\[[^\]]*\]\(/.test(rawText)){
+  const card=buildLinkCard(urlHit[0]);
+  if(card)el.append(card);
+ }
 }
 
 function renderAIMessage(text,mine=false){
