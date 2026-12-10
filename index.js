@@ -748,6 +748,36 @@ function renderFormattedText(el,value){
   parent.append(document.createTextNode(escaped.slice(last)));
  }
  function splitRow(r){return r.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(c=>c.trim());}
+ const ITEM_RE=/^(\s*)([-*]|\d{1,3}\.)\s+(.*)$/;
+ /* قايمة حقيقية اتجاهها RTL: النقط والأرقام على اليمين والفرعي بيتزق جوه */
+ function buildList(items,from,level){
+  const first=items[from];
+  const list=document.createElement(first.ordered?"ol":"ul");
+  list.className=first.ordered?"wa-ol":"wa-ul";
+  list.dir="rtl";
+  let idx=from;
+  while(idx<items.length && items[idx].indent===level && items[idx].ordered===first.ordered){
+   const it=items[idx];
+   const li=document.createElement("li");
+   if(it.task!==null){
+    list.classList.add("wa-tasks");
+    const box=document.createElement("span");box.className="wa-task-box";box.textContent=it.task?"\u2611":"\u2610";
+    const span=document.createElement("span");
+    if(it.task)span.className="wa-task-done";
+    inline(span,it.text);
+    li.append(box,document.createTextNode(" "),span);
+   }else{
+    inline(li,it.text);
+   }
+   idx++;
+   while(idx<items.length && items[idx].indent>level){
+    const res=buildList(items,idx,items[idx].indent);
+    li.append(res[0]);idx=res[1];
+   }
+   list.append(li);
+  }
+  return [list,idx];
+ }
  let i=0;
  while(i<lines.length){
   const line=lines[i];
@@ -781,7 +811,7 @@ function renderFormattedText(el,value){
   if(line.indexOf("|")>=0 && i+1<lines.length && /^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(lines[i+1])){
    const rows=[splitRow(line)];i+=2;
    while(i<lines.length && lines[i].indexOf("|")>=0 && lines[i].trim()!==""){rows.push(splitRow(lines[i]));i++;}
-   const table=document.createElement("table");table.className="wa-table";
+   const table=document.createElement("table");table.className="wa-table";table.dir="rtl";
    const thead=document.createElement("thead");const trh=document.createElement("tr");
    rows[0].forEach(c=>{const th=document.createElement("th");inline(th,c);trh.append(th);});
    thead.append(trh);table.append(thead);
@@ -791,28 +821,32 @@ function renderFormattedText(el,value){
    const wrap=document.createElement("div");wrap.className="wa-table-wrap";wrap.append(table);el.append(wrap);
    continue;
   }
-  const task=line.match(/^(\s*)[-*]\s+\[([ xX])\]\s+(.*)$/);
-  if(task){
-   const done=task[2]!==" ";
-   const item=document.createElement("div");
-   item.className="wa-task"+(done?" wa-task-done":"");
-   item.style.paddingInlineStart=(5+Math.min(4,Math.floor(task[1].length/2))*16)+"px";
-   const box=document.createElement("span");box.className="wa-task-box";box.textContent=done?"\u2611":"\u2610";
-   item.append(box,document.createTextNode(" "));inline(item,task[3]);el.append(item);i++;continue;
+  /* قوايم: نقطية ومرقمة وتاسك، مع الفرعي المتزق */
+  if(ITEM_RE.test(line)){
+   const items=[];
+   while(i<lines.length){
+    const m=lines[i].match(ITEM_RE);
+    if(!m)break;
+    const task=m[3].match(/^\[([ xX])\]\s+(.*)$/);
+    items.push({
+     indent:Math.min(4,Math.floor(m[1].length/2)),
+     ordered:/\d/.test(m[2]),
+     task:task?(task[1]!==" "):null,
+     text:task?task[2]:m[3]
+    });
+    i++;
+   }
+   let idx=0;
+   while(idx<items.length){
+    const res=buildList(items,idx,items[idx].indent);
+    el.append(res[0]);
+    idx=res[1]>idx?res[1]:idx+1;
+   }
+   continue;
   }
   const quote=line.match(/^>\s?(.*)$/);
-  const bullet=line.match(/^(\s*)[-*]\s+(.+)$/);
-  const numbered=line.match(/^(\s*)(\d+)\.\s+(.+)$/);
   if(quote){
    const q=document.createElement("blockquote");q.className="wa-quote";inline(q,quote[1]);el.append(q);
-  }else if(bullet||numbered){
-   const item=document.createElement("div");item.className="wa-list-item";
-   const indent=Math.min(4,Math.floor((bullet?bullet[1]:numbered[1]).length/2));
-   item.style.paddingInlineStart=(5+indent*16)+"px";
-   const marker=document.createElement("span");
-   marker.textContent=bullet?"\u2022":numbered[2]+".";
-   item.append(marker,document.createTextNode(" "));
-   inline(item,bullet?bullet[2]:numbered[3]);el.append(item);
   }else if(line.trim()===""){el.append(document.createElement("br"));}
   else{const d=document.createElement("div");d.className="wa-line";inline(d,line);el.append(d);}
   i++;
