@@ -1,6 +1,6 @@
 /* CloverChat service worker: بيخلي الموقع يفتح من غير نت */
-const CACHE="cloverchat-20261210-36";
-const SHELL=["./","./index.html","./index.css?v=20261210-36","./index.js?v=20261210-36","./store.js?v=20261210-36","./assets/images/cloverchat.webp"];
+const CACHE="cloverchat-20261210-37";
+const SHELL=["./","./index.html","./index.css?v=20261210-37","./index.js?v=20261210-37","./store.js?v=20261210-37","./assets/images/cloverchat.webp"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>null)))).then(()=>self.skipWaiting()));
 });
