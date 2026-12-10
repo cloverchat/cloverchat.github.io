@@ -740,12 +740,61 @@ function restoreEscapes(root){
  });
 }
 /* كارت معاينة اللينك: أول لينك في الرسالة بس، ومحتواه من اللينك نفسه بدون أي سيرفر */
+/* يوتيوب: بنجيب العنوان الحقيقي والصورة من oEmbed، وبنكاش النتيجة */
+function ytIdOf(u){
+ const h=u.hostname.replace(/^www\./,"").replace(/^m\./,"");
+ if(h==="youtu.be")return (u.pathname.split("/").filter(Boolean)[0]||"");
+ if(h==="youtube.com"||h==="music.youtube.com"){
+  const v=u.searchParams.get("v");
+  if(v)return v;
+  const s=u.pathname.split("/").filter(Boolean);
+  if(s[0]==="shorts"||s[0]==="embed"||s[0]==="live")return s[1]||"";
+ }
+ return "";
+}
+function ytCacheGet(id){
+ try{const all=JSON.parse(localStorage.getItem("cc_ytcache_v1")||"{}");const e=all[id];
+  if(e&&e.v&&Date.now()-e.t<2592000000)return e.v;return null;}catch(e){return null;}
+}
+function ytCachePut(id,v){
+ try{const all=JSON.parse(localStorage.getItem("cc_ytcache_v1")||"{}");
+  all[id]={t:Date.now(),v};
+  const ks=Object.keys(all);
+  if(ks.length>200)ks.slice(0,ks.length-200).forEach(k=>delete all[k]);
+  localStorage.setItem("cc_ytcache_v1",JSON.stringify(all));}catch(e){}
+}
 function buildLinkCard(raw){
  try{
   const u=new URL(raw);
   /* لينك صورة مباشر: مفيش كارت، الصورة نفسها هي المحتوى */
   if(/\.(png|jpe?g|gif|webp|svg|avif|bmp|ico)$/i.test(u.pathname))return null;
   const host=u.hostname.replace(/^www\./,"");
+  const vid=ytIdOf(u);
+  if(vid){
+   /* كارت يوتيوب زي واتس: صورة الفيديو، العنوان الحقيقي، واسم الموقع */
+   const yc=document.createElement("a");
+   yc.className="wa-card wa-card-yt";yc.href=raw;yc.target="_blank";yc.rel="noopener noreferrer";yc.dir="rtl";
+   const im=document.createElement("img");
+   im.src="https://i.ytimg.com/vi/"+vid+"/hqdefault.jpg";
+   im.alt="";im.loading="lazy";im.referrerPolicy="no-referrer";
+   im.onerror=()=>{im.style.display="none";};
+   const yb=document.createElement("span");yb.className="wa-card-body";
+   const yt=document.createElement("span");yt.className="wa-card-title";yt.textContent="";yt.hidden=true;
+   const ys=document.createElement("span");ys.className="wa-card-site";ys.textContent="YouTube";
+   yb.append(yt,ys);yc.append(im,yb);
+   const apply=o=>{
+    if(!o)return;
+    if(o.title){yt.textContent=o.title;yt.hidden=false;}
+    ys.textContent=o.author_name?("YouTube · "+o.author_name):"YouTube";
+   };
+   const cached=ytCacheGet(vid);
+   if(cached)apply(cached);
+   else fetch("https://www.youtube.com/oembed?url="+encodeURIComponent(raw)+"&format=json")
+    .then(r=>r.ok?r.json():null)
+    .then(o=>{if(o){ytCachePut(vid,{title:o.title,author_name:o.author_name});apply(o);}})
+    .catch(()=>{});
+   return yc;
+  }
   const segs=u.pathname.split("/").filter(Boolean);
   let title="";
   /* اسم الملف لوحده مش عنوان: لو المسار مجرد ملف بنعرض اسم الموقع بس */
