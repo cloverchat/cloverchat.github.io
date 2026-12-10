@@ -108,6 +108,7 @@ function showContactsPage(){
  setViewHash("#contacts");
  loadSavedContacts();
 }
+function dbg(v){try{document.documentElement.setAttribute("data-rv",(document.documentElement.getAttribute("data-rv")||"")+"|"+v);}catch(e){}}
 function setViewHash(hash){
  try{
   if(location.hash===hash)return;
@@ -127,6 +128,7 @@ function closeRoom(){
 }
 /* زر المحادثات بيرجّعك دايمًا لقائمة المحادثات، مش لآخر محادثة كنت فيها */
 function showChatsPage(){
+ dbg("showChats");
  closeRoom();
  $("contactsPage").hidden=true;
  $("app").classList.remove("contacts-mode","open");
@@ -136,8 +138,9 @@ function showChatsPage(){
 }
 /* بعد الريفريش: رجّع نفس الصفحة اللي كان عليها */
 function restoreView(){
+ dbg("restore:"+location.hash);
  const hash=String(location.hash||"").replace(/^#/,"");
- if(hash==="contacts"){showContactsPage();return;}
+ if(hash==="contacts"){showContactsPage();dbg("contacts-done");return;}
  if(hash.indexOf("chat/")===0){
   const uid=decodeURIComponent(hash.slice(5));
   if(!uid)return;
@@ -508,7 +511,7 @@ async function boot(){
  prof=s.val()||{};
  cache[uid]={uid,...prof};
  const avatar=$("meAv");if(avatar)avatar.src=prof.photo||NOAV;
- show("app");watchList();loadSavedContacts();icons();restoreView();
+ dbg("boot-end");show("app");watchList();loadSavedContacts();icons();restoreView();dbg("boot-returned");
 }
 function stopAll(){
  chatOpenToken++;listRenderToken++;
