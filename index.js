@@ -193,6 +193,11 @@ function requestGoogleContactsToken(){
       const pending=contactsTokenWaiter;
       contactsTokenWaiter=null;
       if(!pending)return;
+      const granted=String((response&&response.scope)||"");
+      if(response&&response.access_token&&granted&&granted.indexOf("contacts.readonly")<0){
+       pending.reject(new Error("ما وافقتش على صلاحية جهات الاتصال، فما اتعملتش مزامنة. جرّب تاني وعلّم على صلاحية جهات الاتصال"));
+       return;
+      }
       if(response&&response.access_token)pending.resolve(response.access_token);
       else pending.reject(new Error((response&&(response.error_description||response.error))||"لم نحصل على إذن الوصول لجهات الاتصال"));
      },
