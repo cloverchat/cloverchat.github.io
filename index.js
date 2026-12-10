@@ -6,6 +6,11 @@ firebase.initializeApp({
   projectId:"alamchat1",
   databaseURL:"https://alamchat1-default-rtdb.firebaseio.com"
 });
+/* أوفلاين: Firestore بيحفظ الرسايل على الجهاز، فالتطبيق بيفتح من غير نت ويعرض اللي متحفظ،
+   وأي رسالة تتكتب أوفلاين بتتقفل في طابور وتروح لوحدها أول ما النت يرجع. */
+try{
+  firebase.firestore().enablePersistence({synchronizeTabs:true}).catch(e=>console.warn("offline cache unavailable",e));
+}catch(e){console.warn("offline cache threw",e);}
 let phone="",telegramRequestId="",phoneLinkRequestId="";
 const auth=firebase.auth(),db=window.store,$=id=>document.getElementById(id);
 const WORKER="https://still-frost-fc39.eldinalam91.workers.dev";
@@ -651,6 +656,34 @@ async function openChat(uid){
    box.insertBefore(line,order[i]?order[i].el:null);
    order.splice(i,0,{key,time,el:line});
   }
+  /* فواصل الأيام زي واتساب: اليوم / أمس / التاريخ */
+  const dayKeys=Object.create(null);
+  function dayKeyOf(t){const d=new Date(t||Date.now());return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();}
+  function dayLabelOf(t){
+   const d=new Date(t||Date.now()),n=new Date();
+   const a=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+   const b=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
+   if(a===b)return "اليوم";
+   if(a===b-86400000)return "أمس";
+   return d.toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});
+  }
+  function ensureDaySep(time,line){
+   const k=dayKeyOf(time);
+   let sep=dayKeys[k];
+   if(!sep){
+    sep=document.createElement("div");
+    sep.className="date-sep";
+    sep.dataset.day=k;
+    const sp=document.createElement("span");
+    sp.textContent=dayLabelOf(time);
+    sep.append(sp);
+    dayKeys[k]=sep;
+    box.insertBefore(sep,line);
+    return;
+   }
+   if(!sep.isConnected){box.insertBefore(sep,line);return;}
+   if(sep.compareDocumentPosition(line)&Node.DOCUMENT_POSITION_PRECEDING){box.insertBefore(sep,line);}
+  }
   function onMsgErr(err){
    msgFailed=true;
    clearTimeout(msgStatusTimer);
@@ -782,7 +815,12 @@ if(mine)actions.append(deleteBtn);
 actions.append(replyBtn);
 line.append(av,d,actions);
 const mtime=msOfMsg(m);
+const stamp=document.createElement("span");
+stamp.className="msg-time";
+stamp.textContent=new Date(mtime||Date.now()).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"});
+d.append(stamp);
 insertMessageLine(line,mtime,s.key);
+ensureDaySep(mtime,line);
 if(initialDone&&pinned)box.scrollTop=box.scrollHeight;
   }
  }catch(e){if(openId===chatOpenToken){console.error(e);toast("تعذر فتح المحادثة");}}
