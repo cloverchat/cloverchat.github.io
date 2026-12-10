@@ -420,6 +420,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .wa-task{padding-inline-start:5px}
 .wa-task-box{color:#36e99e;font-family:monospace}
 .wa-task-done{opacity:.7;text-decoration:line-through}
+.wa-ul,.wa-ol{margin:4px 0;padding-inline-start:24px;direction:rtl;text-align:right}
+.wa-ul li,.wa-ol li{margin:2px 0}
+.wa-tasks{list-style:none;padding-inline-start:10px}
+.wa-ul .wa-ul,.wa-ul .wa-ol,.wa-ol .wa-ul,.wa-ol .wa-ol{margin:2px 0}
 .wa-table-wrap{overflow-x:auto;max-width:100%;margin:6px 0}
 .wa-table{border-collapse:collapse;font-size:.94em}
 .wa-table th,.wa-table td{border:1px solid rgba(255,255,255,.22);padding:4px 9px;text-align:start;vertical-align:top;white-space:nowrap}
