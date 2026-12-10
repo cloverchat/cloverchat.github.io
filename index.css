@@ -449,6 +449,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .wa-math{font-family:"Cambria Math","Latin Modern Math",Georgia,serif;background:rgba(0,0,0,.18);padding:1px 5px;border-radius:5px;direction:ltr;unicode-bidi:isolate}
 .wa-math-block{font-family:"Cambria Math","Latin Modern Math",Georgia,serif;display:block;text-align:center;background:rgba(0,0,0,.18);padding:8px 10px;border-radius:8px;margin:8px 0;direction:ltr;unicode-bidi:isolate;white-space:pre-wrap;overflow-x:auto}
 /* كارت معاينة اللينك زي واتس */
+.wa-card-yt{flex-direction:column;align-items:stretch;padding:0;gap:0;border-inline-start:0;overflow:hidden}
+.wa-card-yt img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:rgba(0,0,0,.3)}
+.wa-card-yt .wa-card-body{padding:8px 10px;gap:3px}
+.wa-card-yt .wa-card-title{font-weight:700;color:inherit;font-size:.97em;line-height:1.35}
+.wa-card-yt .wa-card-site{font-size:.82em;opacity:.72}
+
 .wa-card{display:flex;direction:rtl;gap:9px;align-items:center;margin-top:8px;padding:8px;border-radius:10px;background:rgba(0,0,0,.22);border-inline-start:3px solid #36e99e;text-decoration:none;color:inherit;max-width:100%;overflow:hidden;box-sizing:border-box}
 .wa-card-thumb{flex:0 0 42px;width:42px;height:42px;border-radius:8px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;overflow:hidden;color:#8ef0c4;font-weight:800;font-size:.9em}
 .wa-card-thumb img{width:26px;height:26px;object-fit:contain}
