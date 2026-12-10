@@ -125,6 +125,56 @@ function closeRoom(){
  if(room)room.hidden=true;
  if(empty)empty.hidden=false;
 }
+/* الرسائل الغير مقروءة: آخر وقت فتح لكل محادثة، محفوظ على الجهاز */
+function lastReadKey(){return "cloverchat:read:"+((me&&me.uid)||"guest");}
+function lastReadMap(){
+ try{const raw=localStorage.getItem(lastReadKey());const v=raw?JSON.parse(raw):null;return v&&typeof v==="object"?v:{};}catch(e){return {};}
+}
+function saveLastRead(map){try{localStorage.setItem(lastReadKey(),JSON.stringify(map));}catch(e){}}
+function touchChatRead(chatId){
+ if(!me||!chatId)return;
+ const map=lastReadMap();map[chatId]=Date.now();saveLastRead(map);
+}
+function setUnread(row,n){
+ if(!row)return;
+ const count=Math.max(0,Number(n)||0);
+ row.classList.toggle("unread",count>0);
+ let badge=row.querySelector(".unread-badge");
+ if(count>0){
+  if(!badge){badge=document.createElement("span");badge.className="unread-badge";row.append(badge);}
+  badge.textContent=count>99?"99+":String(count);
+ }else if(badge){badge.remove();}
+}
+function markChatRead(chatId){
+ if(!me||!chatId)return;
+ touchChatRead(chatId);
+ setUnread(document.querySelector('.row[data-chat-id="'+chatId+'"]'),0);
+}
+/* عدد الرسائل الجديدة اللي جت من غيري بعد آخر فتح */
+async function fillUnreadCounts(items,renderId){
+ if(!me)return;
+ const lr=lastReadMap();
+ for(const {item} of items){
+  const seen=lr[item.id]||0;
+  if((item.time||0)<=seen)continue;
+  try{
+   const snap=await db.ref("chats/"+item.id+"/messages").orderByChild("time").startAt(seen+1).once("value");
+   let n=0;snap.forEach(c=>{const m=c.val()||{};if((m.uid||"")!==me.uid)n++;});
+   if(renderId!==listRenderToken||!me)return;
+   setUnread(document.querySelector('.row[data-chat-id="'+item.id+'"]'),n);
+  }catch(e){console.warn("تعذر عدّ الرسائل الجديدة",e);}
+ }
+ const gseen=lr["__global"]||0;
+ try{
+  const last=await db.ref("chat").orderByChild("time").limitToLast(1).once("value");
+  let lastTime=0;last.forEach(c=>{const m=c.val()||{};lastTime=Math.max(lastTime,Number(m.time)||0);});
+  if(lastTime<=gseen)return;
+  const snap=await db.ref("chat").orderByChild("time").startAt(gseen+1).once("value");
+  let n=0;snap.forEach(c=>{const m=c.val()||{};if((m.uid||"")!==me.uid)n++;});
+  if(renderId!==listRenderToken||!me)return;
+  setUnread(document.querySelector('.row[data-chat-id="__global"]'),n);
+ }catch(e){console.warn("تعذر عدّ رسائل الشات العام",e);}
+}
 /* زر المحادثات بيرجّعك دايمًا لقائمة المحادثات، مش لآخر محادثة كنت فيها */
 function showChatsPage(){
  closeRoom();
@@ -545,7 +595,7 @@ function watchList(){
    ai.onclick=()=>openAIChat();
    ai.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openAIChat();}};
    fragment.append(ai);
-   const g=document.createElement("div");g.className="row"+(cur==="__global"?" on":"");
+   const g=document.createElement("div");g.className="row"+(cur==="__global"?" on":"");g.dataset.chatId="__global";
    const ga=document.createElement("img");ga.className="av";ga.src=LOGO;ga.alt="";
    const gt=document.createElement("div");gt.className="t";
    const gn=document.createElement("b");gn.textContent="🌍 الشات العام";
@@ -559,9 +609,11 @@ function watchList(){
     const last=document.createElement("div");last.className="l";last.textContent=item.last||"";
     const tm=document.createElement("small");tm.className="muted";tm.textContent=fmt(item.time);
     t.append(nm,last);row.append(av,t,tm);row.onclick=()=>openChat(user.uid||item.with);fragment.append(row);
+    if((item.time||0)>(lastReadMap()[item.id]||0))setUnread(row,1);
    }
    $("chatList").replaceChildren(fragment);
    icons();
+   fillUnreadCounts(resolved,renderId);
    console.debug("CloverChat: rendered conversations",resolved.length);
   }catch(e){console.error("Chat list render error:",e);toast("تعذر تحميل قائمة المحادثات");}
  });
@@ -701,6 +753,7 @@ async function openChat(uid){
   peer=nextPeer;
   cur=G?"__global":cid(me.uid,uid);
   setViewHash("#chat/"+encodeURIComponent(uid));
+  markChatRead(G?"__global":cur);
   $("empty").hidden=true;$("room").hidden=false;$("app").classList.add("open");$("app").classList.remove("contacts-mode");
   $("contactsPage").hidden=true;
   $("showChatsBtn").classList.add("active");
@@ -826,6 +879,7 @@ async function openChat(uid){
    if(openId!==chatOpenToken)return;
    const m=s.val();if(!m||!m.uid)return;
    const mine=m.uid===me.uid;
+   if(!mine)touchChatRead(cur);
    let sender={name:m.name||"مستخدم",photo:m.photo||""};
    try{
     watchMessageProfile(m.uid);
@@ -876,7 +930,7 @@ line.addEventListener("pointercancel",()=>{
    av.onerror=()=>{av.onerror=null;av.src=NOAV;};
    av.title="عرض الملف الشخصي";av.style.cursor="pointer";av.onclick=()=>showUserProfile(m.uid);
    const d=document.createElement("div");d.className="m "+(mine?"me":"");
-   if(G&&!mine){const n=document.createElement("b");n.className="sender-name";n.textContent=m.name||sender.name||"بدون اسم";n.style.cssText="display:block;color:var(--green-light);font-size:.8rem";d.append(n);}
+   if(G&&!mine){const n=document.createElement("b");n.className="sender-name";n.textContent=sender.name||m.name||"بدون اسم";n.style.cssText="display:block;color:var(--green-light);font-size:.8rem";d.append(n);}
    if(m.replyTo){
  const q=document.createElement("div");
  q.className="reply-quote";
