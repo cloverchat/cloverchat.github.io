@@ -725,7 +725,7 @@ function renderFormattedText(el,value){
  function inline(parent,str){
   /* الشرطة المائلة العكسية بتخلي العلامة تطلع زي ما هي: \* تطلع نجمة عادية */
   const escaped=String(str).replace(/\\([*_~`\\])/g,c=>ESCAPE_MAP[c[1]]||c);
-  const re=/!\[([^\]\n]*)\]\((https?:\/\/[^\s)]+)\)|\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|\\\(([^\n]+?)\\\)|\*\*\*([^*\n]+)\*\*\*|`([^`\n]+)`|__([^_\n]+)__|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|_([^_\n]+)_|~~([^~\n]+)~~|~([^~\n]+)~|(https?:\/\/[^\s<>"']+)/g;
+  const re=/!\[([^\]\n]*)\]\((https?:\/\/[^\s)]+)\)|\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|\\\(([^\n]+?)\\\)|\*\*\*([^*\n]+)\*\*\*|`([^`\n]+)`|__([^_\n]+)__|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|_([^_\n]+)_|~~([^~\n]+)~~|==([^=\n]+)==|\|\|([^|\n]+)\|\||(?<=[^\s~])~([^\s~]+)~(?![\s~])|~([^~\n]+)~|\^([^\s^]+)\^|(https?:\/\/[^\s<>"']+)/g;
   let last=0,m;
   while((m=re.exec(escaped))){
    parent.append(document.createTextNode(escaped.slice(last,m.index)));
@@ -740,23 +740,44 @@ function renderFormattedText(el,value){
    else if(m[10]!==undefined){node=document.createElement("strong");node.textContent=m[10];}
    else if(m[11]!==undefined){node=document.createElement("em");node.textContent=m[11];}
    else if(m[12]!==undefined){node=document.createElement("del");node.textContent=m[12];}
-   else if(m[13]!==undefined){node=document.createElement("del");node.textContent=m[13];}
-   else{node=document.createElement("a");node.href=m[14];node.textContent=m[14];node.target="_blank";node.rel="noopener noreferrer";}
+   /* ==تظليل== */
+   else if(m[13]!==undefined){node=document.createElement("mark");node.className="wa-mark";node.textContent=m[13];}
+   /* ||سبويلر|| */
+   else if(m[14]!==undefined){
+    node=document.createElement("span");node.className="wa-spoiler";node.textContent=m[14];
+    node.title="دوس تشوف";
+    node.onclick=()=>node.classList.toggle("wa-spoiler-on");
+   }
+   /* ~منخفض~ ملزوق في كلمة زي H~2~O */
+   else if(m[15]!==undefined){node=document.createElement("sub");node.textContent=m[15];}
+   else if(m[16]!==undefined){node=document.createElement("del");node.textContent=m[16];}
+   /* ^مرفوع^ */
+   else if(m[17]!==undefined){node=document.createElement("sup");node.textContent=m[17];}
+   else{node=document.createElement("a");node.href=m[18];node.textContent=m[18];node.target="_blank";node.rel="noopener noreferrer";}
    parent.append(node);
    last=re.lastIndex;
   }
   parent.append(document.createTextNode(escaped.slice(last)));
  }
  function splitRow(r){return r.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(c=>c.trim());}
- const ITEM_RE=/^(\s*)([-*]|\d{1,3}\.)\s+(.*)$/;
+ const ITEM_RE=/^(\s*)([-*]|\d{1,3}\.|[ivxlcdmIVXLCDM]{1,6}\.|[A-Za-z]\.)\s+(.*)$/;
+ function listType(mark){
+  if(/^\d+\.$/.test(mark))return "1";
+  if(/^[ivxlcdm]+\.$/.test(mark))return "i";
+  if(/^[IVXLCDM]+\.$/.test(mark))return "I";
+  if(/^[a-z]\.$/.test(mark))return "a";
+  if(/^[A-Z]\.$/.test(mark))return "A";
+  return null;
+ }
  /* قايمة حقيقية اتجاهها RTL: النقط والأرقام على اليمين والفرعي بيتزق جوه */
  function buildList(items,from,level){
   const first=items[from];
-  const list=document.createElement(first.ordered?"ol":"ul");
-  list.className=first.ordered?"wa-ol":"wa-ul";
+  const list=document.createElement(first.type?"ol":"ul");
+  list.className=first.type?"wa-ol":"wa-ul";
+  if(first.type&&first.type!=="1")list.type=first.type;
   list.dir="rtl";
   let idx=from;
-  while(idx<items.length && items[idx].indent===level && items[idx].ordered===first.ordered){
+  while(idx<items.length && items[idx].indent===level && items[idx].type===first.type){
    const it=items[idx];
    const li=document.createElement("li");
    if(it.task!==null){
@@ -795,15 +816,26 @@ function renderFormattedText(el,value){
    const div=document.createElement("div");div.className="wa-math-block";
    div.textContent=buf.replace(/\\\]\s*$/,"").trim();el.append(div);continue;
   }
+  /* كود بلوك ``` مع اسم اللغة وزرار نسخ */
   const fence=line.match(/^```\s*([\w+#.-]*)\s*$/);
   if(fence){
    const lang=fence[1];const buf=[];i++;
    while(i<lines.length && !/^```\s*$/.test(lines[i])){buf.push(lines[i]);i++;}
    i++;
+   const wrap=document.createElement("div");wrap.className="wa-code-wrap";
+   const bar=document.createElement("div");bar.className="wa-code-bar";
+   const tag=document.createElement("span");tag.className="wa-code-lang";tag.textContent=lang||"code";
+   const btn=document.createElement("button");btn.type="button";btn.className="wa-copy";btn.textContent="نسخ";
+   bar.append(tag,btn);
    const pre=document.createElement("pre");pre.className="wa-code-block";
-   if(lang){const tag=document.createElement("span");tag.className="wa-code-lang";tag.textContent=lang;pre.append(tag);}
-   const code=document.createElement("code");code.textContent=buf.join("\n");pre.append(code);
-   el.append(pre);continue;
+   const code=document.createElement("code");code.textContent=buf.join("\n");
+   pre.append(code);
+   btn.onclick=()=>{
+    const done=()=>{btn.textContent="تم النسخ";setTimeout(()=>{btn.textContent="نسخ";},1400);};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code.textContent).then(done).catch(()=>{});}
+    else{const ta=document.createElement("textarea");ta.value=code.textContent;document.body.append(ta);ta.select();try{document.execCommand("copy");done();}catch(e){}ta.remove();}
+   };
+   wrap.append(bar,pre);el.append(wrap);continue;
   }
   const head=line.match(/^(#{1,6})\s+(.+)$/);
   if(head){const node=document.createElement("div");node.className="wa-h wa-h"+head[1].length;inline(node,head[2]);el.append(node);i++;continue;}
@@ -821,7 +853,7 @@ function renderFormattedText(el,value){
    const wrap=document.createElement("div");wrap.className="wa-table-wrap";wrap.append(table);el.append(wrap);
    continue;
   }
-  /* قوايم: نقطية ومرقمة وتاسك، مع الفرعي المتزق */
+  /* قوايم: نقطية ومرقمة وحروف وروماني وتاسك، مع الفرعي المتزق */
   if(ITEM_RE.test(line)){
    const items=[];
    while(i<lines.length){
@@ -830,7 +862,7 @@ function renderFormattedText(el,value){
     const task=m[3].match(/^\[([ xX])\]\s+(.*)$/);
     items.push({
      indent:Math.min(4,Math.floor(m[1].length/2)),
-     ordered:/\d/.test(m[2]),
+     type:/^[-*]$/.test(m[2])?null:listType(m[2]),
      task:task?(task[1]!==" "):null,
      text:task?task[2]:m[3]
     });
@@ -844,9 +876,16 @@ function renderFormattedText(el,value){
    }
    continue;
   }
-  const quote=line.match(/^>\s?(.*)$/);
+  /* اقتباس، ومستوى تاني بـ >> */
+  const quote=line.match(/^(>+)\s?(.*)$/);
   if(quote){
-   const q=document.createElement("blockquote");q.className="wa-quote";inline(q,quote[1]);el.append(q);
+   const level=quote[1].length;
+   const q=document.createElement("blockquote");
+   q.className="wa-quote"+(level>1?" wa-quote-2":"");
+   inline(q,quote[2]);
+   const prev=el.lastElementChild;
+   if(level>1&&prev&&prev.classList&&prev.classList.contains("wa-quote")){prev.append(q);}
+   else{el.append(q);}
   }else if(line.trim()===""){el.append(document.createElement("br"));}
   else{const d=document.createElement("div");d.className="wa-line";inline(d,line);el.append(d);}
   i++;
