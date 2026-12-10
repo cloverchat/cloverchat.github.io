@@ -20,7 +20,7 @@ const TS=()=>Date.now();
 let me=null,prof=null,peer=null,cur=null,msgRef=null,listRef=null;
 const cache=Object.create(null),profileRefs=Object.create(null);
 let myPhone="",newPhoto=null,lp="",sending=false,bootUid=null;
-let aiMode=false,aiHistory=[],replyTarget=null;
+let aiMode=false,aiHistory=[],aiMsgs=[],replyTarget=null;
 function clearReply(){
  replyTarget=null;
  const preview=$("replyPreview");
@@ -1054,20 +1054,86 @@ function buildList(items,from,level){
  }
 }
 
-function renderAIMessage(text,mine=false){
- const box=$("msgs"),line=document.createElement("div");
+function renderAIMessage(rec){
+ const msg=rec||{},mine=msg.role==="user",box=$("msgs");
+ const line=document.createElement("div");
  line.className="message-line"+(mine?" mine":"");
+ if(msg.key)line.dataset.messageId=msg.key;
+ line.style.touchAction="pan-y";
  const av=document.createElement("img");
  av.className="message-avatar";
  av.src=mine?(prof?.photo||NOAV):LOGO;
  av.alt=mine?"أنت":"Clover AI";
  const d=document.createElement("div");
  d.className="m"+(mine?" me":"");
- renderFormattedText(d,text);
+ if(msg.replyTo){
+  const q=document.createElement("div");q.className="reply-quote";
+  const n=document.createElement("b");n.className="sender-name";n.textContent=msg.replyTo.name||"مستخدم";
+  const t=document.createElement("p");t.textContent=msg.replyTo.text||"رسالة";
+  q.append(n,t);d.append(q);
+ }
+ renderFormattedText(d,String(msg.content||""));
  const tm=document.createElement("i");
- tm.textContent=fmt(Date.now());
+ tm.textContent=fmt(msg.time||Date.now());
  d.append(tm);
- line.append(av,d);
+ const actions=document.createElement("div");
+ actions.className="message-actions";
+ const replyBtn=document.createElement("button");
+ replyBtn.type="button";
+ replyBtn.className="reply-btn";
+ replyBtn.textContent="↩";
+ replyBtn.title="الرد على الرسالة";
+ replyBtn.setAttribute("aria-label","الرد على الرسالة");
+ const pickReply=()=>{
+  replyTarget={id:msg.key||"",uid:mine?(me?.uid||""):"__ai",name:mine?(prof?.name||"أنت"):"Clover AI",text:String(msg.content||"")};
+  $("replyName").textContent=replyTarget.name;
+  $("replyText").textContent=replyTarget.text||"رسالة";
+  $("replyPreview").hidden=false;
+ };
+ replyBtn.onclick=pickReply;
+ if(msg.key){
+  const del=document.createElement("button");
+  del.type="button";
+  del.className="delete-btn";
+  del.textContent="🗑️";
+  del.title="حذف الرسالة";
+  del.onclick=()=>deleteMessage(msg.key,line);
+  actions.append(del);
+ }
+ actions.append(replyBtn);
+ /* سحب الرسالة لليمين = رد، زي الشات العادي */
+ let swipeStart=null,swiping=false;
+ line.addEventListener("pointerdown",e=>{
+  if(e.target.closest("a,button"))return;
+  swipeStart={x:e.clientX,y:e.clientY};
+  swiping=false;
+ });
+ line.addEventListener("pointermove",e=>{
+  if(!swipeStart)return;
+  const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;
+  if(Math.abs(dy)>Math.abs(dx)&&!swiping){swipeStart=null;return;}
+  if(dx>0&&Math.abs(dx)>5){
+   swiping=true;
+   line.style.transform=`translateX(${Math.min(dx,100)}px)`;
+   line.style.transition="none";
+  }
+ });
+ line.addEventListener("pointerup",e=>{
+  if(!swipeStart)return;
+  const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;
+  swipeStart=null;
+  line.style.transition="transform .2s ease";
+  line.style.transform="";
+  if(swiping&&dx>65&&Math.abs(dy)<55)pickReply();
+  swiping=false;
+ });
+ line.addEventListener("pointercancel",()=>{
+  swipeStart=null;
+  swiping=false;
+  line.style.transition="transform .2s ease";
+  line.style.transform="";
+ });
+ line.append(av,d,actions);
  box.append(line);
  box.scrollTop=box.scrollHeight;
 }
@@ -1093,15 +1159,17 @@ async function openAIChat(){
  try{
   const snap=await db.ref("aiChats/"+uid+"/messages").once("value");
   if(openId!==chatOpenToken||me?.uid!==uid)return;
-  aiHistory=[];
+  aiMsgs=[];
   snap.forEach(child=>{
    const m=child.val()||{};
    if((m.role==="user"||m.role==="assistant")&&typeof m.content==="string")
-    aiHistory.push({role:m.role,content:m.content});
+    aiMsgs.push({key:child.key,role:m.role,content:m.content,time:m.time||0,replyTo:m.replyTo||null});
   });
+  aiMsgs.sort((a,b)=>(a.time||0)-(b.time||0));
+  aiHistory=aiMsgs.map(m=>({role:m.role,content:m.content}));
   $("msgs").classList.remove("msgs-loading");$("msgs").replaceChildren();
-  if(!aiHistory.length)renderAIMessage("أهلًا بك! أنا Clover AI ☘\nإزاي أقدر أساعدك؟");
-  else aiHistory.forEach(m=>renderAIMessage(m.content,m.role==="user"));
+  if(!aiMsgs.length)renderAIMessage({role:"assistant",content:"أهلًا بك! أنا Clover AI ☘\nإزاي أقدر أساعدك؟"});
+  else aiMsgs.forEach(renderAIMessage);
  }catch(e){
   console.error(e);
   toast("تعذر تحميل محادثة Clover AI");
@@ -1111,11 +1179,16 @@ async function deleteMessage(id,line){
  if(!me||!id||!line)return;
  if(!confirm("هل تريد حذف هذه الرسالة نهائيًا؟"))return;
  const uid=me.uid,isGlobal=peer?.global,chatId=cur;
- const path=isGlobal?"chat/"+id:"chats/"+chatId+"/messages/"+id;
+ const path=aiMode?"aiChats/"+uid+"/messages/"+id:(isGlobal?"chat/"+id:"chats/"+chatId+"/messages/"+id);
  const btn=line.querySelector(".delete-btn");
  if(btn)btn.disabled=true;
  try{
   await db.ref(path).remove();
+  if(aiMode){
+   aiMsgs=aiMsgs.filter(m=>m.key!==id);
+   aiHistory=aiMsgs.map(m=>({role:m.role,content:m.content}));
+  }
+  line.remove();
   toast("تم حذف الرسالة");
  }catch(e){
   console.error("Delete message error:",e);
@@ -1426,10 +1499,16 @@ if(aiMode){
  const uid=me.uid,openId=chatOpenToken;
  const userMessage={role:"user",content:text};
  const history=[...aiHistory,userMessage];
- await db.ref("aiChats/"+uid+"/messages").push().set({...userMessage,time:TS()});aiUserSaved=true;
+ const quote=replyTarget?{id:replyTarget.id,uid:replyTarget.uid,name:replyTarget.name,text:String(replyTarget.text||"").slice(0,200)}:null;
+ const userRecord={...userMessage,time:TS()};
+ if(quote)userRecord.replyTo=quote;
+ const userRef=await db.ref("aiChats/"+uid+"/messages").push();
+ await userRef.set(userRecord);aiUserSaved=true;
  if(aiMode&&cur==="__ai"&&chatOpenToken===openId){
   aiHistory=history;
-  renderAIMessage(text,true);
+  aiMsgs.push({key:userRef.key,role:"user",content:text,time:userRecord.time,replyTo:quote});
+  renderAIMessage({key:userRef.key,role:"user",content:text,time:userRecord.time,replyTo:quote});
+  clearReply();
  }
  const d=await api("/ai/chat",{
   idToken:await me.getIdToken(),
@@ -1437,10 +1516,13 @@ if(aiMode){
  });
  if(typeof d.reply!=="string")throw new Error("Invalid AI response");
  const assistantMessage={role:"assistant",content:d.reply};
- await db.ref("aiChats/"+uid+"/messages").push().set({...assistantMessage,time:TS()});
+ const asstRecord={...assistantMessage,time:TS()};
+ const asstRef=await db.ref("aiChats/"+uid+"/messages").push();
+ await asstRef.set(asstRecord);
  if(aiMode&&cur==="__ai"&&chatOpenToken===openId){
   aiHistory=[...history,assistantMessage];
-  renderAIMessage(d.reply,false);
+  aiMsgs.push({key:asstRef.key,role:"assistant",content:d.reply,time:asstRecord.time,replyTo:null});
+  renderAIMessage({key:asstRef.key,role:"assistant",content:d.reply,time:asstRecord.time,replyTo:null});
  }
 }else{
 
