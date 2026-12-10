@@ -821,16 +821,38 @@ function renderFormattedText(el,value){
   return null;
  }
  /* قايمة حقيقية اتجاهها RTL: النقط والأرقام على اليمين والفرعي بيتزق جوه */
- function buildList(items,from,level){
+ /* أرقام رومانية وحروف للقوايم */
+function romanOf(n){
+ const map=[[1000,"m"],[900,"cm"],[500,"d"],[400,"cd"],[100,"c"],[90,"xc"],[50,"l"],[40,"xl"],[10,"x"],[9,"ix"],[5,"v"],[4,"iv"],[1,"i"]];
+ let out="",x=n;
+ for(const pair of map){const v=pair[0],sym=pair[1];while(x>=v){out+=sym;x-=v;}}
+ return out;
+}
+function letterOf(n){
+ let x=n,out="";
+ while(x>0){const r=(x-1)%26;out=String.fromCharCode(97+r)+out;x=Math.floor((x-1)/26);}
+ return out;
+}
+function buildList(items,from,level){
   const first=items[from];
   const list=document.createElement(first.type?"ol":"ul");
   list.className=first.type?"wa-ol":"wa-ul";
-  if(first.type&&first.type!=="1")list.type=first.type;
+  const manual=!!first.type&&first.type!=="1";
+  if(manual)list.classList.add("wa-ol-plain");
+  else if(first.type)list.type=first.type;
+  let counter=0;
   list.dir="rtl";
   let idx=from;
   while(idx<items.length && items[idx].indent===level && items[idx].type===first.type){
    const it=items[idx];
    const li=document.createElement("li");
+   counter++;
+   if(manual){
+    const mk=document.createElement("span");
+    mk.className="wa-marker";mk.dir="rtl";
+    mk.textContent=first.type==="i"?romanOf(counter)+".":first.type==="I"?romanOf(counter).toUpperCase()+".":first.type==="A"?letterOf(counter).toUpperCase()+".":letterOf(counter)+".";
+    li.append(mk);
+   }
    if(it.task!==null){
     list.classList.add("wa-tasks");
     const box=document.createElement("span");box.className="wa-task-box";box.textContent=it.task?"\u2611":"\u2610";
