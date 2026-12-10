@@ -410,6 +410,20 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .ai-chat-row .l{font-size:12px;color:var(--muted)}
 
 .m a{color:#4da3ff;text-decoration:underline;overflow-wrap:anywhere}
+.wa-line{display:block}
+.wa-h{margin:6px 0;font-weight:800;line-height:1.35}
+.wa-h1{font-size:1.28em}
+.wa-h2{font-size:1.15em}
+.wa-h3{font-size:1.05em}
+.wa-hr{border:0;border-top:1px solid rgba(255,255,255,.25);margin:9px 0}
+.wa-code-lang{display:block;font-size:.7em;letter-spacing:.05em;text-transform:uppercase;color:#36e99e;opacity:.85;margin-bottom:4px}
+.wa-task{padding-inline-start:5px}
+.wa-task-box{color:#36e99e;font-family:monospace}
+.wa-task-done{opacity:.7;text-decoration:line-through}
+.wa-table-wrap{overflow-x:auto;max-width:100%;margin:6px 0}
+.wa-table{border-collapse:collapse;font-size:.94em}
+.wa-table th,.wa-table td{border:1px solid rgba(255,255,255,.22);padding:4px 9px;text-align:start;vertical-align:top;white-space:nowrap}
+.wa-table th{background:rgba(54,233,158,.13);font-weight:700}
 
 #msgs{
  background-color:#0d1916;
