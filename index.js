@@ -786,7 +786,7 @@ function renderFormattedText(el,value){
    else if(m[5]!==undefined){node=document.createElement("span");node.className="wa-math";node.textContent=m[5];}
    else if(m[6]!==undefined){node=document.createElement("strong");node.style.fontStyle="italic";node.textContent=m[6];}
    else if(m[7]!==undefined){node=document.createElement("code");node.className="wa-inline-code";node.textContent=m[7];}
-   else if(m[8]!==undefined){node=document.createElement("u");node.textContent=m[8];}
+   else if(m[8]!==undefined){node=document.createElement("strong");node.textContent=m[8];}
    else if(m[9]!==undefined){node=document.createElement("strong");node.textContent=m[9];}
    else if(m[10]!==undefined){node=document.createElement("strong");node.textContent=m[10];}
    else if(m[11]!==undefined){node=document.createElement("em");node.textContent=m[11];}
@@ -811,7 +811,7 @@ function renderFormattedText(el,value){
   parent.append(document.createTextNode(escaped.slice(last)));
  }
  function splitRow(r){return r.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(c=>c.trim());}
- const ITEM_RE=/^(\s*)([-*]|\d{1,3}\.|[ivxlcdmIVXLCDM]{1,6}\.|[A-Za-z]\.)\s+(.*)$/;
+ const ITEM_RE=/^(\s*)([-*+]|\d{1,3}\.|[ivxlcdmIVXLCDM]{1,6}\.|[A-Za-z]\.)\s+(.*)$/;
  function listType(mark){
   if(/^\d+\.$/.test(mark))return "1";
   if(/^[ivxlcdm]+\.$/.test(mark))return "i";
@@ -839,7 +839,11 @@ function buildList(items,from,level){
   list.className=first.type?"wa-ol":"wa-ul";
   const manual=!!first.type&&first.type!=="1";
   if(manual)list.classList.add("wa-ol-plain");
-  else if(first.type)list.type=first.type;
+  else if(first.type){
+   list.type=first.type;
+   /* الترقيم يبدأ من الرقم اللي كتبه، زي 3. */
+   if(first.start&&first.start>1)list.start=first.start;
+  }
   let counter=0;
   list.dir="rtl";
   let idx=from;
@@ -935,7 +939,8 @@ function buildList(items,from,level){
     const task=m[3].match(/^\[([ xX])\]\s+(.*)$/);
     items.push({
      indent:Math.min(4,Math.floor(m[1].length/2)),
-     type:/^[-*]$/.test(m[2])?null:listType(m[2]),
+     type:/^[-*+]$/.test(m[2])?null:listType(m[2]),
+     start:/^\d{1,3}\.$/.test(m[2])?parseInt(m[2],10):null,
      task:task?(task[1]!==" "):null,
      text:task?task[2]:m[3]
     });
