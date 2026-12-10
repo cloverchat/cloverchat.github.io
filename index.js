@@ -98,27 +98,51 @@ function loadSavedContacts(){
  renderContacts(users,users.length?`جهات اتصالك المحفوظة: ${users.length} حساب.`:"لم تتم مزامنة جهات الاتصال بعد.");
 }
 function showContactsPage(){
+ closeRoom();
  $("contactsPage").hidden=false;
  $("empty").hidden=true;
  $("room").hidden=true;
  $("showContactsBtn").classList.add("active");
  $("showChatsBtn").classList.remove("active");
  $("app").classList.add("open","contacts-mode");
+ setViewHash("#contacts");
  loadSavedContacts();
 }
+function setViewHash(hash){
+ try{
+  if(location.hash===hash)return;
+  if(history&&history.replaceState)history.replaceState(null,"",location.pathname+location.search+hash);
+  else location.hash=hash;
+ }catch(e){}
+}
+function closeRoom(){
+ chatOpenToken++;
+ if(msgRef){msgRef.off();msgRef=null;}
+ clearMessageProfileWatches();
+ aiMode=false;replyTarget=null;
+ cur=peer=null;
+ const room=$("room"),empty=$("empty");
+ if(room)room.hidden=true;
+ if(empty)empty.hidden=false;
+}
+/* زر المحادثات بيرجّعك دايمًا لقائمة المحادثات، مش لآخر محادثة كنت فيها */
 function showChatsPage(){
+ closeRoom();
  $("contactsPage").hidden=true;
- $("app").classList.remove("contacts-mode");
+ $("app").classList.remove("contacts-mode","open");
  $("showChatsBtn").classList.add("active");
  $("showContactsBtn").classList.remove("active");
- if(cur){
-  $("empty").hidden=true;
-  $("room").hidden=false;
-  $("app").classList.add("open");
- }else{
-  $("empty").hidden=false;
-  $("room").hidden=true;
-  $("app").classList.remove("open");
+ setViewHash("#chats");
+}
+/* بعد الريفريش: رجّع نفس الصفحة اللي كان عليها */
+function restoreView(){
+ const hash=String(location.hash||"").replace(/^#/,"");
+ if(hash==="contacts"){showContactsPage();return;}
+ if(hash.indexOf("chat/")===0){
+  const uid=decodeURIComponent(hash.slice(5));
+  if(!uid)return;
+  if(uid==="__ai"){openAIChat().catch(()=>showChatsPage());return;}
+  openChat(uid).catch(()=>showChatsPage());
  }
 }
 $("showContactsBtn").onclick=showContactsPage;
@@ -484,7 +508,7 @@ async function boot(){
  prof=s.val()||{};
  cache[uid]={uid,...prof};
  const avatar=$("meAv");if(avatar)avatar.src=prof.photo||NOAV;
- show("app");watchList();loadSavedContacts();icons();
+ show("app");watchList();loadSavedContacts();icons();restoreView();
 }
 function stopAll(){
  chatOpenToken++;listRenderToken++;
@@ -624,6 +648,7 @@ async function openAIChat(){
  msgRef=null;
  peer={uid:"__ai",name:"Clover AI",photo:LOGO};
  cur="__ai";
+ setViewHash("#chat/__ai");
  $("empty").hidden=true;$("room").hidden=false;$("app").classList.add("open");$("app").classList.remove("contacts-mode");
  $("contactsPage").hidden=true;
  $("showChatsBtn").classList.add("active");
@@ -675,6 +700,7 @@ async function openChat(uid){
   if(openId!==chatOpenToken||!me)return;
   peer=nextPeer;
   cur=G?"__global":cid(me.uid,uid);
+  setViewHash("#chat/"+encodeURIComponent(uid));
   $("empty").hidden=true;$("room").hidden=false;$("app").classList.add("open");$("app").classList.remove("contacts-mode");
   $("contactsPage").hidden=true;
   $("showChatsBtn").classList.add("active");
@@ -903,7 +929,7 @@ if(initialDone&&pinned)box.scrollTop=box.scrollHeight;
   }
  }catch(e){if(openId===chatOpenToken){console.error(e);toast("تعذر فتح المحادثة");}}
 }
-$("backBtn").onclick=()=>$("app").classList.remove("open");
+$("backBtn").onclick=showChatsPage;
 async function push(m){
  if(!cur||!peer||!me||!prof)throw new Error("افتح محادثة صالحة أولًا");
  const targetPeer=peer,targetChat=cur,sender=me,senderProfile=prof;
