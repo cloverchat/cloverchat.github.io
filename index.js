@@ -154,6 +154,25 @@ function lastReadMap(){
  try{const raw=localStorage.getItem(lastReadKey());const v=raw?JSON.parse(raw):null;return v&&typeof v==="object"?v:{};}catch(e){return {};}
 }
 function saveLastRead(map){try{localStorage.setItem(lastReadKey(),JSON.stringify(map));}catch(e){}}
+
+/* ===== كاش الرسائل: كل حساب لوحده، بيتشال مع تسجيل الخروج ===== */
+const MSG_CACHE_PREFIX="cc_msgcache_v1_";
+function msgCacheKey(){return (me&&me.uid)?MSG_CACHE_PREFIX+me.uid:null;}
+function msgCacheAll(){
+ const k=msgCacheKey();if(!k)return {};
+ try{const raw=localStorage.getItem(k);const v=raw?JSON.parse(raw):null;return (v&&typeof v==="object")?v:{};}catch(e){return {};}
+}
+function msgCacheRoom(roomId){const all=msgCacheAll();const r=all[roomId];return (r&&Array.isArray(r.m))?r:null;}
+function msgCachePut(roomId,entries){
+ const k=msgCacheKey();if(!k)return;
+ const all=msgCacheAll();
+ all[roomId]={t:Date.now(),m:entries.slice(-200)};
+ const ids=Object.keys(all).sort((a,b)=>((all[b]&&all[b].t)||0)-((all[a]&&all[a].t)||0)).slice(0,12);
+ const out={};ids.forEach(id=>{out[id]=all[id];});
+ try{localStorage.setItem(k,JSON.stringify(out));}
+ catch(e){try{localStorage.removeItem(k);}catch(_){} }
+}
+function msgCacheClear(){const k=msgCacheKey();if(!k)return;try{localStorage.removeItem(k);}catch(e){}}
 function touchChatRead(chatId){
  if(!me||!chatId)return;
  const map=lastReadMap();map[chatId]=Date.now();saveLastRead(map);
@@ -542,7 +561,7 @@ $("codeBtn").onclick=async()=>{
  finally{b.disabled=false;}
 };
 
-$("suOut").onclick=$("pOut").onclick=async()=>{const b=$("pOut");if(b)b.disabled=true;try{await auth.signOut();$("modal").hidden=true;show("login");}catch(e){toast(e.message||"تعذر تسجيل الخروج");}finally{if(b)b.disabled=false;}};
+$("suOut").onclick=$("pOut").onclick=async()=>{const b=$("pOut");if(b)b.disabled=true;try{msgCacheClear();await auth.signOut();$("modal").hidden=true;show("login");}catch(e){toast(e.message||"تعذر تسجيل الخروج");}finally{if(b)b.disabled=false;}};
 $("suBtn").onclick=async()=>{
  const u=$("suUser").value.trim().toLowerCase().replace(/^@/,"");
  if(!/^[a-z0-9_]{3,20}$/.test(u))return toast("اليوزر 3-20 حرف: إنجليزي وأرقام و _");
@@ -724,16 +743,18 @@ function restoreEscapes(root){
 function buildLinkCard(raw){
  try{
   const u=new URL(raw);
+  /* لينك صورة مباشر: مفيش كارت، الصورة نفسها هي المحتوى */
+  if(/\.(png|jpe?g|gif|webp|svg|avif|bmp|ico)$/i.test(u.pathname))return null;
   const host=u.hostname.replace(/^www\./,"");
   const segs=u.pathname.split("/").filter(Boolean);
   let title="";
-  if(segs.length){
+  /* اسم الملف لوحده مش عنوان: لو المسار مجرد ملف بنعرض اسم الموقع بس */
+  if(segs.length>1){
    try{title=decodeURIComponent(segs[segs.length-1]);}catch(e){title=segs[segs.length-1];}
    title=title.replace(/\.(html?|php|aspx?|jsp)$/i,"").replace(/[-_+]/g," ").trim();
   }
-  if(!title)title=host;
   const card=document.createElement("a");
-  card.className="wa-card";card.href=raw;card.target="_blank";card.rel="noopener noreferrer";
+  card.className="wa-card";card.href=raw;card.target="_blank";card.rel="noopener noreferrer";card.dir="rtl";
   const thumb=document.createElement("span");thumb.className="wa-card-thumb";
   const icon=document.createElement("img");icon.alt="";icon.loading="lazy";icon.referrerPolicy="no-referrer";
   icon.src=u.origin+"/favicon.ico";
@@ -741,8 +762,11 @@ function buildLinkCard(raw){
   thumb.append(icon);
   const body=document.createElement("span");body.className="wa-card-body";
   const site=document.createElement("span");site.className="wa-card-site";site.textContent=host;
-  const ttl=document.createElement("span");ttl.className="wa-card-title";ttl.textContent=title;
-  body.append(site,ttl);
+  body.append(site);
+  if(title){
+   const ttl=document.createElement("span");ttl.className="wa-card-title";ttl.textContent=title;
+   body.append(ttl);
+  }
   card.append(thumb,body);
   return card;
  }catch(e){return null;}
@@ -1033,6 +1057,31 @@ async function openChat(uid){
      والترتيب بالوقت هنا في الصفحة، والعرض بيقف على آخر رسالة. */
   let renderQueue=Promise.resolve(),pinned=true,initialDone=false,initialTimer=null,pinFrame=0;
   const seen=new Set(),order=[];
+  /* الكاش: رسائل المحادثة دي اللي محفوظة من آخر مرة، بتتعرض فورًا قبل أي شبكة */
+  const roomKey=G?"__global":cur;
+  const cachedRoom=msgCacheRoom(roomKey);
+  const liveEntries=cachedRoom?cachedRoom.m.slice():[];
+  if(liveEntries.length){
+   clearTimeout(msgStatusTimer);
+   if(msgStatus.isConnected)msgStatus.remove();
+   for(const e of liveEntries){
+    if(!e||!e.k||!e.v||seen.has(e.k))continue;
+    seen.add(e.k);
+    renderQueue=renderQueue.then(()=>renderChatMessage({key:e.k,val:()=>e.v})).catch(()=>{});
+   }
+   finishInitial();
+  }
+  let cacheSaveTimer=0;
+  function scheduleCacheSave(){
+   if(cacheSaveTimer)return;
+   cacheSaveTimer=setTimeout(()=>{cacheSaveTimer=0;msgCachePut(roomKey,liveEntries);},600);
+  }
+  function cacheRemember(key,val){
+   if(!key||!val)return;
+   const at=liveEntries.findIndex(x=>x.k===key);
+   if(at>=0)liveEntries[at]={k:key,v:val};else liveEntries.push({k:key,v:val});
+   scheduleCacheSave();
+  }
   if(box._ccScroll)box.removeEventListener("scroll",box._ccScroll);
   box._ccScroll=()=>{
    if(pinFrame)return;
@@ -1110,6 +1159,7 @@ async function openChat(uid){
    msgRef.on("child_added",s=>{
     if(seen.has(s.key))return;
     seen.add(s.key);
+    cacheRemember(s.key,s.val());
     gotMessage=true;
     clearTimeout(msgStatusTimer);
     if(msgStatus.isConnected)msgStatus.remove();
@@ -1121,6 +1171,8 @@ async function openChat(uid){
    },onMsgErr);
    msgRef.on("child_removed",s=>{
     if(openId!==chatOpenToken)return;
+    const ci=liveEntries.findIndex(x=>x.k===s.key);
+    if(ci>=0){liveEntries.splice(ci,1);scheduleCacheSave();}
     seen.delete(s.key);
     const i=order.findIndex(x=>x.key===s.key);
     if(i>=0){order[i].el.remove();order.splice(i,1);}
