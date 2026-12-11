@@ -29,15 +29,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./index.css?v=20261210-43">
+<link rel="stylesheet" href="./index.css?v=20261210-44">
 <script defer src="https://unpkg.com/lucide@1.82.0"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-<script defer src="./store.js?v=20261210-43"></script>
-<script defer src="./index.js?v=20261210-43"></script>
+<script defer src="./store.js?v=20261210-44"></script>
+<script defer src="./index.js?v=20261210-44"></script>
 </head>
 <body>
 <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -201,6 +201,8 @@
 <input id="pUserIn" dir="ltr" maxlength="20" placeholder="username" autocomplete="username" autocapitalize="none" spellcheck="false">
 <label class="field-label" for="pBio">نبذة عنك</label>
 <textarea id="pBio" maxlength="120" rows="3" placeholder="اكتب نبذة قصيرة عنك..."></textarea>
+<div class="linked-title">الإشعارات</div>
+<button id="notifyToggle" class="btn ghost" type="button">تشغيل إشعارات الرسايل</button>
 <div class="linked-title">الحسابات المرتبطة</div>
 <div id="linked"></div>
 <button id="pSave" class="btn primary-btn" type="button"><i data-lucide="save" aria-hidden="true"></i>حفظ التغييرات</button>
@@ -214,7 +216,7 @@
 <script>
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("./sw.js?v=20261210-43").catch(e=>console.warn("sw failed",e));
+    navigator.serviceWorker.register("./sw.js?v=20261210-44").catch(e=>console.warn("sw failed",e));
   });
 }
 </script>
