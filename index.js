@@ -663,6 +663,60 @@ function stopAll(){
 }
 
 
+/* ===== إشعارات الرسايل الجديدة ===== */
+const Notify={
+ key:"cc_notify_times",
+ on(){return localStorage.getItem("cc_notify")==="1"&&("Notification" in window)&&Notification.permission==="granted";},
+ times(){try{return JSON.parse(localStorage.getItem(this.key)||"{}")}catch(e){return {}}},
+ save(t){try{localStorage.setItem(this.key,JSON.stringify(t))}catch(e){}},
+ label(){const b=$("notifyToggle");if(b)b.textContent=this.on()?"الإشعارات شغالة — اقفلها":"تشغيل إشعارات الرسايل";},
+ async toggle(){
+  if(this.on()){localStorage.setItem("cc_notify","0");this.label();return;}
+  if(!("Notification" in window)){toast("المتصفح ده مش بيدعم الإشعارات");return;}
+  let p=Notification.permission;
+  if(p==="default"){try{p=await Notification.requestPermission();}catch(e){}}
+  if(p!=="granted"){toast("الإشعارات مش مسموحة من المتصفح");this.label();return;}
+  localStorage.setItem("cc_notify","1");this.label();
+  this.save({});
+ },
+ show(chatId,title,body,peer){
+  try{
+   const n=new Notification(title,{body:body,icon:LOGO,tag:chatId,data:{chatId:chatId,peer:peer}});
+   n.onclick=()=>{window.focus();openChat(peer||(chatId==="__global"?"__global":""));n.close();};
+  }catch(e){}
+ },
+ async check(items){
+  if(!this.on()||!me)return;
+  const times=this.times();let changed=false;
+  for(const item of items){
+   const id=item.id||"";
+   if(!id)continue;
+   const t=item.time||0;
+   const prev=times[id];
+   if(t<=(prev||0))continue;
+   times[id]=t;changed=true;
+   if(prev===undefined)continue;      /* أول مرة: بنسجّل الوقت بس */
+   if(cur===id)continue;              /* المحادثة مفتوحة على الشاشة */
+   try{
+    const path=id==="__global"?"chat":("chats/"+id+"/messages");
+    const snap=await db.ref(path).orderByChild("time").limitToLast(1).once("value");
+    let msg=null;snap.forEach(c=>{msg=c.val();});
+    if(!msg||msg.uid===me.uid)continue;
+    const title=msg.name||item.last||"رسالة جديدة";
+    const body=msg.text?String(msg.text).slice(0,80):(msg.image?"📷 صورة":"رسالة جديدة");
+    this.show(id,title,body,id==="__global"?"__global":(item.with||""));
+   }catch(e){}
+  }
+  if(changed)this.save(times);
+ }
+};
+if($("notifyToggle"))$("notifyToggle").addEventListener("click",()=>Notify.toggle());
+Notify.label();
+if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("message",e=>{
+ const d=e.data||{};
+ if(d.type==="open-chat"&&d.chatId)openChat(d.chatId==="__global"?"__global":d.chatId);
+});}
+
 function watchList(){
  if(listRef)listRef.off();
  listRef=db.ref("userChats/"+me.uid);
@@ -675,6 +729,7 @@ function watchList(){
     const v=c.val()||{};
     if(v.with)items.push({id:c.key,...v});
    });
+   Notify.check(items);
    const resolved=await Promise.all(items.map(async item=>{
     try{return {item,user:await getUser(item.with)};}
     catch(e){console.error("تعذر تحميل المستخدم:",item.with,e);return {item,user:{uid:item.with,name:"مستخدم",photo:"",username:""}};}
