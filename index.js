@@ -1198,6 +1198,9 @@ async function openChat(uid){
   $("peerAv").src=peer.photo||NOAV;$("peerAv").onerror=()=>{$("peerAv").src=NOAV;};
   $("peerAv").style.cursor=G?"default":"pointer";$("peerName").style.cursor=G?"default":"pointer";
   $("peerAv").onclick=()=>{if(!G)showUserProfile(peer.uid);};$("peerName").onclick=()=>{if(!G)showUserProfile(peer.uid);};
+  $("chatMenuBtn").onclick=(e)=>{e.stopPropagation();const m=$("chatMenu");if(m)m.hidden=!m.hidden;};
+  $("chatInfoBtn").onclick=()=>{const m=$("chatMenu");if(m)m.hidden=true;if(!G)showUserProfile(peer.uid);};
+  if(!window.__chatMenuOutside){window.__chatMenuOutside=true;document.addEventListener("click",()=>{const m=$("chatMenu");if(m)m.hidden=true;});}
   if(msgRef)msgRef.off();
   clearMessageProfileWatches();
   const box=$("msgs");box.replaceChildren();box.classList.add("msgs-loading");
