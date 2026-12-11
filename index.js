@@ -21,6 +21,10 @@ let me=null,prof=null,peer=null,cur=null,msgRef=null,listRef=null;
 const cache=Object.create(null),profileRefs=Object.create(null);
 let myPhone="",newPhoto=null,lp="",sending=false,bootUid=null;
 let aiMode=false,aiHistory=[],aiMsgs=[],replyTarget=null;
+/* محادثة الـ AI محفوظة على الجهاز: بتترسم من التخزين على طول، والتحديث في الخلفية */
+function aiCacheKey(){return me&&me.uid?("cc_ai_v1_"+me.uid):"";}
+function aiCacheSave(){try{const k=aiCacheKey();if(k)localStorage.setItem(k,JSON.stringify(aiMsgs.slice(-300)));}catch(e){}}
+function aiCacheLoad(){try{const k=aiCacheKey();if(!k)return[];const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[];}catch(e){return[];}}
 function clearReply(){
  replyTarget=null;
  const preview=$("replyPreview");
@@ -1124,6 +1128,13 @@ async function openAIChat(){
  $("peerAv").src=LOGO;$("peerAv").style.cursor="default";$("peerName").style.cursor="default";
  $("peerAv").onclick=null;$("peerName").onclick=null;
  $("msgs").classList.remove("msgs-loading");$("msgs").replaceChildren();$("imgBtn").hidden=true;
+ /* اللي محفوظ على الجهاز بيتعرض فورًا، وبعدين بنحدّث من الشبكة في الخلفية */
+ const cachedAi=aiCacheLoad();
+ if(cachedAi.length){
+  aiMsgs=cachedAi;
+  aiHistory=aiMsgs.map(m=>({role:m.role,content:m.content}));
+  aiMsgs.forEach(renderAIMessage);
+ }
  try{
   const snap=await db.ref("aiChats/"+uid+"/messages").once("value");
   if(openId!==chatOpenToken||me?.uid!==uid)return;
@@ -1135,6 +1146,7 @@ async function openAIChat(){
   });
   aiMsgs.sort((a,b)=>(a.time||0)-(b.time||0));
   aiHistory=aiMsgs.map(m=>({role:m.role,content:m.content}));
+  aiCacheSave();
   $("msgs").classList.remove("msgs-loading");$("msgs").replaceChildren();
   if(!aiMsgs.length)renderAIMessage({role:"assistant",content:"أهلًا بك! أنا Clover AI ☘\nإزاي أقدر أساعدك؟"});
   else aiMsgs.forEach(renderAIMessage);
@@ -1155,6 +1167,7 @@ async function deleteMessage(id,line){
   if(aiMode){
    aiMsgs=aiMsgs.filter(m=>m.key!==id);
    aiHistory=aiMsgs.map(m=>({role:m.role,content:m.content}));
+   aiCacheSave();
   }
   line.remove();
   toast("تم حذف الرسالة");
@@ -1475,6 +1488,7 @@ if(aiMode){
  if(aiMode&&cur==="__ai"&&chatOpenToken===openId){
   aiHistory=history;
   aiMsgs.push({key:userRef.key,role:"user",content:text,time:userRecord.time,replyTo:quote});
+  aiCacheSave();
   renderAIMessage({key:userRef.key,role:"user",content:text,time:userRecord.time,replyTo:quote});
   clearReply();
  }
@@ -1490,6 +1504,7 @@ if(aiMode){
  if(aiMode&&cur==="__ai"&&chatOpenToken===openId){
   aiHistory=[...history,assistantMessage];
   aiMsgs.push({key:asstRef.key,role:"assistant",content:d.reply,time:asstRecord.time,replyTo:null});
+  aiCacheSave();
   renderAIMessage({key:asstRef.key,role:"assistant",content:d.reply,time:asstRecord.time,replyTo:null});
  }
 }else{
