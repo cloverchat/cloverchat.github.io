@@ -1,16 +1,37 @@
 /* CloverChat service worker: بيخلي الموقع يفتح من غير نت */
-const CACHE="cloverchat-20261210-41";
-const SHELL=["./","./index.html","./index.css?v=20261210-41","./index.js?v=20261210-41","./store.js?v=20261210-41","./assets/images/cloverchat.webp"];
+const CACHE="cloverchat-20261210-42";
+/* كاش صور منفصل وثابت الإصدار: صورة نزلت مرة مش بتتنزّل تاني، والكاش محدود العدد */
+const IMG_CACHE="cloverchat-img-v1";
+const IMG_MAX=160;
+const SHELL=["./","./index.html","./index.css?v=20261210-42","./index.js?v=20261210-42","./store.js?v=20261210-42","./assets/images/cloverchat.webp"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>null)))).then(()=>self.skipWaiting()));
 });
 self.addEventListener("activate",e=>{
   e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 });
+function trimImages(){
+  caches.open(IMG_CACHE).then(c=>c.keys().then(keys=>{
+    if(keys.length<=IMG_MAX)return;
+    return Promise.all(keys.slice(0,keys.length-IMG_MAX).map(k=>c.delete(k)));
+  })).catch(()=>null);
+}
 self.addEventListener("fetch",e=>{
   const req=e.request;
   if(req.method!=="GET")return;
   const url=new URL(req.url);
+  /* أي صورة، من أي موقع: من الكاش الأول، والشبكة بس لو مش موجودة */
+  const looksImage=req.destination==="image"||/\.(png|jpe?g|webp|gif|avif|svg)$/i.test(url.pathname);
+  if(looksImage){
+    e.respondWith(caches.open(IMG_CACHE).then(c=>c.match(req).then(hit=>{
+      if(hit)return hit;
+      return fetch(req).then(res=>{
+        if(res&&(res.ok||res.type==="opaque")){const copy=res.clone();c.put(req,copy).then(trimImages).catch(()=>null);}
+        return res;
+      });
+    })).catch(()=>fetch(req)));
+    return;
+  }
   if(url.origin!==location.origin)return;
   const isDoc=req.mode==="navigate"||(req.headers.get("accept")||"").includes("text/html");
   if(isDoc){
