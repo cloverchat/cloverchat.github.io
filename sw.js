@@ -1,9 +1,9 @@
 /* CloverChat service worker: بيخلي الموقع يفتح من غير نت */
-const CACHE="cloverchat-20261210-43";
+const CACHE="cloverchat-20261210-44";
 /* كاش صور منفصل وثابت الإصدار: صورة نزلت مرة مش بتتنزّل تاني، والكاش محدود العدد */
 const IMG_CACHE="cloverchat-img-v1";
 const IMG_MAX=160;
-const SHELL=["./","./index.html","./index.css?v=20261210-43","./index.js?v=20261210-43","./store.js?v=20261210-43","./assets/images/cloverchat.webp"];
+const SHELL=["./","./index.html","./index.css?v=20261210-44","./index.js?v=20261210-44","./store.js?v=20261210-44","./assets/images/cloverchat.webp"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>null)))).then(()=>self.skipWaiting()));
 });
@@ -40,4 +40,19 @@ self.addEventListener("fetch",e=>{
   }
   /* مطابقة بالظبط بالـ?v= بتاعها، عشان النسخة الجديدة ما تتسابش من الكاش القديم */
   e.respondWith(caches.match(req).then(hit=>hit||fetch(req).then(res=>{const c=res.clone();caches.open(CACHE).then(x=>x.put(req,c));return res;})));
+});
+/* ضغط على الإشعار: بنفتح المحادثة اللي جواه */
+self.addEventListener("notificationclick",e=>{
+  e.notification.close();
+  const chatId=(e.notification.data&&e.notification.data.chatId)||"";
+  const target="./"+(chatId?("#chat/"+encodeURIComponent(chatId)):"");
+  e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{
+    for(const client of list){
+      if(client.url.indexOf(location.origin)===0){
+        client.postMessage({type:"open-chat",chatId:chatId});
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(target);
+  }));
 });
