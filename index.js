@@ -701,16 +701,24 @@ const Notify={
  },
  /* تسجيل الجهاز عند فايربيز عشان الإشعار يوصل والبريد مقفول */
  async register(){
+  const s=$("notifyState");
+  const say=(t,ok)=>{if(s){s.textContent=t;s.style.color=ok?"#7BD88F":"#FF9999";}};
   try{
-   if(!me||!("serviceWorker" in navigator)||!firebase.messaging)return;
-   const reg=await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+   if(!me){say("لازم تسجّل الدخول الأول",false);return;}
+   if(!("serviceWorker" in navigator)){say("المتصفح ده مش بيدعم الخدمة اللي بتوصل الإشعارات",false);return;}
+   if(!firebase.messaging){say("مكتبة الإشعارات مش محمّلة — حدّث الصفحة وجرّب",false);return;}
+   say("بنسجّل المتصفح…",true);
+   await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+   /* أندرويد مش بيقبل التوكن غير لما الخدمة تبقى شغّالة فعلاً */
+   const reg=await navigator.serviceWorker.ready;
    const token=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});
-   if(!token)return;
+   if(!token){say("المتصفح رفض إنه يدّينا توكن — اقفل الإشعارات وافتحها تاني",false);return;}
    const key=token.slice(-24).replace(/[^A-Za-z0-9_-]/g,"");
    await db.ref("pushTokens/"+me.uid+"/web_"+key).set({token:token,platform:"web",at:Date.now()});
+   say("المتصفح متسجّل — هتوصلك إشعارات الرسايل",true);
   }catch(e){
    console.warn("push registration failed",e);
-   const s=$("notifyState");if(s){s.textContent="تعذّر تسجيل المتصفح — اتأكد إنك سمحت بالإشعارات وجرّب تاني";s.style.color="#FF9999";}
+   say("تعذّر تسجيل المتصفح: "+((e&&e.message)||"خطأ")+" — اتأكد إنك سمحت بالإشعارات وجرّب تاني",false);
   }
  },
  unregister(){
