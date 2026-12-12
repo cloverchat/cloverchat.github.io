@@ -21,6 +21,7 @@ const LOGO="https://cloverchat.github.io/assets/images/cloverchat.webp";
 const TS=()=>Date.now();
 let me=null,prof=null,peer=null,cur=null,msgRef=null,listRef=null;
 const VAPID="BEkX4N0YIdb_AlzQr1ped8Vk1a2bs4jMbUjEUJwFjnxJv4c3x7P8128WjieKDrkn73QKj_V7QRxslkcFo4ya4TU";
+const PUSH_BASE="https://cloverchat-push.eldinalam91.workers.dev";
 const cache=Object.create(null),profileRefs=Object.create(null);
 let myPhone="",newPhoto=null,lp="",sending=false,bootUid=null;
 let aiMode=false,aiHistory=[],aiMsgs=[],replyTarget=null;
@@ -672,7 +673,16 @@ const Notify={
  on(){return localStorage.getItem("cc_notify")==="1"&&("Notification" in window)&&Notification.permission==="granted";},
  times(){try{return JSON.parse(localStorage.getItem(this.key)||"{}")}catch(e){return {}}},
  save(t){try{localStorage.setItem(this.key,JSON.stringify(t))}catch(e){}},
- label(){const b=$("notifyToggle");if(b)b.textContent=this.on()?"الإشعارات شغالة — اقفلها":"تشغيل إشعارات الرسايل";},
+ label(){
+  const b=$("notifyToggle");if(b)b.textContent=this.on()?"الإشعارات شغالة — اقفلها":"تشغيل إشعارات الرسايل";
+  const s=$("notifyState");
+  if(s){
+   if(!("Notification" in window)){s.textContent="المتصفح ده مش بيدعم الإشعارات";s.style.color="#FF9999";}
+   else if(Notification.permission==="denied"){s.textContent="الإشعارات ممنوعة من إعدادات المتصفح — اسمح بها وجرّب تاني";s.style.color="#FF9999";}
+   else if(this.on()){s.textContent="المتصفح متسجّل — هتوصلك إشعارات الرسايل";s.style.color="#7BD88F";}
+   else {s.textContent="الإشعارات مقفولة";s.style.color="";}
+  }
+ },
  /* التبديل بيحكي الحقيقة: لو الإذن مش موجود يبقى مقفول، ومهما كان المحفوظ */
  sync(){
   if(!("Notification" in window))return;
@@ -698,13 +708,16 @@ const Notify={
    if(!token)return;
    const key=token.slice(-24).replace(/[^A-Za-z0-9_-]/g,"");
    await db.ref("pushTokens/"+me.uid+"/web_"+key).set({token:token,platform:"web",at:Date.now()});
-  }catch(e){console.warn("push registration failed",e);}
+  }catch(e){
+   console.warn("push registration failed",e);
+   const s=$("notifyState");if(s){s.textContent="تعذّر تسجيل المتصفح — اتأكد إنك سمحت بالإشعارات وجرّب تاني";s.style.color="#FF9999";}
+  }
  },
  unregister(){
   try{
    if(!me||!firebase.messaging)return;
-   const t=firebase.messaging().getToken&&null;
-   db.ref("pushTokens/"+me.uid).remove().catch(()=>{});
+   const mine=db.ref("pushTokens/"+me.uid);
+   mine.once("value").then(s=>{const v=s.val()||{};Object.keys(v).forEach(k=>{if(k.indexOf("web_")===0)mine.child(k).remove().catch(()=>{});});}).catch(()=>{});
    if(firebase.messaging().deleteToken)firebase.messaging().deleteToken().catch(()=>{});
   }catch(e){}
  },
@@ -1552,12 +1565,20 @@ $("backBtn").onclick=showChatsPage;
 async function push(m){
  if(!cur||!peer||!me||!prof)throw new Error("افتح محادثة صالحة أولًا");
  const targetPeer=peer,targetChat=cur,sender=me,senderProfile=prof;
- if(targetPeer.global)return db.ref("chat").push({uid:sender.uid,name:senderProfile.name||"مستخدم",photo:senderProfile.photo||"",...m,time:TS()});
+ if(targetPeer.global){const r=db.ref("chat").push({uid:sender.uid,name:senderProfile.name||"مستخدم",photo:senderProfile.photo||"",...m,time:TS()});notifyNow("");return r;}
  const up={},last=m.text||"📷 صورة",id=db.ref().push().key;
  up["chats/"+targetChat+"/messages/"+id]={uid:sender.uid,name:senderProfile.name||"مستخدم",photo:senderProfile.photo||"",...m,time:TS()};
  up["userChats/"+sender.uid+"/"+targetChat]={with:targetPeer.uid,last,time:TS()};
  up["userChats/"+targetPeer.uid+"/"+targetChat]={with:sender.uid,last,time:TS()};
  await db.ref().update(up);
+ notifyNow(targetPeer.uid);
+}
+/* نداء مباشر للمُرسل بعد الإرسال، عشان الإشعار يوصل في نفس اللحظة */
+async function notifyNow(peerUid){
+ try{
+  const idToken=await me.getIdToken();
+  await fetch(PUSH_BASE+"/notify",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({idToken:idToken,peer:peerUid||""})});
+ }catch(e){console.warn("notify failed",e);}
 }
 $("cancelReply").onclick=()=>{
  replyTarget=null;
