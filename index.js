@@ -1577,7 +1577,8 @@ async function push(m){
 async function notifyNow(peerUid){
  try{
   const idToken=await me.getIdToken();
-  await fetch(PUSH_BASE+"/notify",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({idToken:idToken,peer:peerUid||""})});
+  /* text/plain عن قصد: مفيش preflight، والمُرسل بيقرا الجسم كـ JSON زي ما هو */
+  await fetch(PUSH_BASE+"/notify",{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({idToken:idToken,peer:peerUid||""})});
  }catch(e){console.warn("notify failed",e);}
 }
 $("cancelReply").onclick=()=>{
