@@ -673,12 +673,18 @@ const Notify={
  times(){try{return JSON.parse(localStorage.getItem(this.key)||"{}")}catch(e){return {}}},
  save(t){try{localStorage.setItem(this.key,JSON.stringify(t))}catch(e){}},
  label(){const b=$("notifyToggle");if(b)b.textContent=this.on()?"الإشعارات شغالة — اقفلها":"تشغيل إشعارات الرسايل";},
+ /* التبديل بيحكي الحقيقة: لو الإذن مش موجود يبقى مقفول، ومهما كان المحفوظ */
+ sync(){
+  if(!("Notification" in window))return;
+  if(Notification.permission!=="granted"&&localStorage.getItem("cc_notify")==="1"){localStorage.setItem("cc_notify","0");this.unregister();}
+  this.label();
+ },
  async toggle(){
   if(this.on()){localStorage.setItem("cc_notify","0");this.label();this.unregister();return;}
   if(!("Notification" in window)){toast("المتصفح ده مش بيدعم الإشعارات");return;}
   let p=Notification.permission;
   if(p==="default"){try{p=await Notification.requestPermission();}catch(e){}}
-  if(p!=="granted"){toast("الإشعارات مش مسموحة من المتصفح");this.label();return;}
+  if(p!=="granted"){localStorage.setItem("cc_notify","0");this.label();this.unregister();toast("الإشعارات مش مسموحة من المتصفح");return;}
   localStorage.setItem("cc_notify","1");this.label();
   this.save({});
   await this.register();
@@ -743,6 +749,8 @@ if("serviceWorker" in navigator&&firebase.messaging){
  });}catch(e){}
 }
 if($("notifyToggle"))$("notifyToggle").addEventListener("click",()=>Notify.toggle());
+Notify.sync();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)Notify.sync();});
 Notify.label();
 if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("message",e=>{
  const d=e.data||{};
