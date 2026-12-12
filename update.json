@@ -1,8 +1,1 @@
-{
-  "version": 129,
-  "versionName": "4.9",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v129.apk",
-  "size": 2848804,
-  "md5": "fd0435d3941ac9a8814dc77a1672d2be",
-  "note": "إصلاح التحقق من التحديث: بقى بيقرأ الملف ده من الموقع مباشرة"
-}
+{"version": 130, "versionName": "4.10", "apk": "https://cloverchat.github.io/downloads/CloverChat-v130.apk", "size": 2848804, "md5": "86eb9dfa12f851078d5429acda32df35", "note": "التحديث بقى بيقرأ من صفحة الإصدارات العامة على GitHub، والموقع بديل لو مفيش اتصال"}
