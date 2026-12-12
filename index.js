@@ -185,6 +185,51 @@ function touchChatRead(chatId){
  if(!me||!chatId)return;
  const map=lastReadMap();map[chatId]=Date.now();saveLastRead(map);
 }
+/* إقرارات التسليم والقراءة: نفس أسماء حقول التطبيق (dlv / rd) وبنفس قيمة epoch بالملي ثانية،
+   عشان التطبيق يقراها من نفس المستند ويرسم الصح الأزرق. بنكتب الحقلين بس، مفيش أي حقل تاني. */
+const receiptSent=new Set();
+function markReceipt(chatId,msgId,fields){
+ if(!me||!chatId||!msgId||!fields)return;
+ const keys=Object.keys(fields);
+ if(!keys.length)return;
+ const sig=chatId+"/"+msgId+"/"+keys.slice().sort().join(",");
+ if(receiptSent.has(sig))return;
+ receiptSent.add(sig);
+ try{
+  db.ref("chats/"+chatId+"/messages/"+msgId).update(fields).catch(e=>{
+   receiptSent.delete(sig);
+   console.warn("receipt write failed",chatId,msgId,e);
+  });
+ }catch(e){receiptSent.delete(sig);console.warn("receipt write threw",chatId,msgId,e);}
+}
+/* محادثة مش مفتوحة: أول ما يوصل فيها كلام جديد، علّم إنه اتسلّم */
+let listSeenTimes=null;
+function markListReceipts(items){
+ const now=Date.now();
+ if(listSeenTimes===null){
+  listSeenTimes={};
+  for(const it of items)listSeenTimes[it.id]=it.time||0;
+  return;
+ }
+ for(const it of items){
+  const prev=listSeenTimes[it.id]||0;
+  listSeenTimes[it.id]=it.time||0;
+  if(!it.time||it.time<=prev)continue;
+  if(it.id===cur)continue;
+  if(now-(it.time||0)>15*60*1000)continue;
+  try{
+   db.ref("chats/"+it.id+"/messages").limitToLast(3).once("value").then(snap=>{
+    if(!snap||!snap.forEach)return;
+    snap.forEach(child=>{
+     const m=child.val()||{};
+     if(!m.uid||m.uid===me.uid)return;
+     if(m.dlv)return;
+     markReceipt(it.id,child.key,{dlv:Date.now()});
+    });
+   }).catch(()=>{});
+  }catch(e){console.warn("receipt list scan",it.id,e);}
+ }
+}
 function setUnread(row,n){
  if(!row)return;
  const count=Math.max(0,Number(n)||0);
@@ -791,6 +836,7 @@ function watchList(){
     if(v.with)items.push({id:c.key,...v});
    });
    Notify.check(items);
+   try{markListReceipts(items);}catch(e){console.warn("receipts list",e);}
    const resolved=await Promise.all(items.map(async item=>{
     try{return {item,user:await getUser(item.with)};}
     catch(e){console.error("تعذر تحميل المستخدم:",item.with,e);return {item,user:{uid:item.with,name:"مستخدم",photo:"",username:""}};}
@@ -1462,7 +1508,16 @@ async function openChat(uid){
    const fromCache=!!(opts&&opts.cache);
    const m=s.val();if(!m||!m.uid)return;
    const mine=m.uid===me.uid;
-   if(!mine)touchChatRead(cur);
+   if(!mine){
+    touchChatRead(cur);
+    /* المحادثة مفتوحة: الرسالة اتسلّمت واتقرأت دلوقتي */
+    if(!fromCache&&m.uid&&(m.time||0)>Date.now()-7*24*3600*1000){
+     const rc={};
+     if(!m.dlv)rc.dlv=Date.now();
+     if(!m.rd)rc.rd=Date.now();
+     if(Object.keys(rc).length)markReceipt(cur,s.key,rc);
+    }
+   }
    let sender={name:m.name||"مستخدم",photo:m.photo||""};
    /* من الكاش: بنستخدم الاسم والصورة المحفوظين مع الرسالة نفسها، من غير أي طلب شبكة */
    if(!fromCache){
