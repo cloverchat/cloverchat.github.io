@@ -4,7 +4,9 @@ firebase.initializeApp({
   apiKey:"AIzaSyABGafeXJFbW3ARrU6MJ7MNhsfj4ML-k-Y",
   authDomain:"alamchat1.firebaseapp.com",
   projectId:"alamchat1",
-  databaseURL:"https://alamchat1-default-rtdb.firebaseio.com"
+  databaseURL:"https://alamchat1-default-rtdb.firebaseio.com",
+  messagingSenderId:"165465387126",
+  appId:"1:165465387126:web:74f4e993aad07bae8f2f57"
 });
 /* أوفلاين: Firestore بيحفظ الرسايل على الجهاز، فالتطبيق بيفتح من غير نت ويعرض اللي متحفظ،
    وأي رسالة تتكتب أوفلاين بتتقفل في طابور وتروح لوحدها أول ما النت يرجع. */
@@ -18,6 +20,7 @@ const NOAV="https://i.imgur.com/HeIi0wU.png";
 const LOGO="https://cloverchat.github.io/assets/images/cloverchat.webp";
 const TS=()=>Date.now();
 let me=null,prof=null,peer=null,cur=null,msgRef=null,listRef=null;
+const VAPID="BEkX4N0YIdb_AlzQr1ped8Vk1a2bs4jMbUjEUJwFjnxJv4c3x7P8128WjieKDrkn73QKj_V7QRxslkcFo4ya4TU";
 const cache=Object.create(null),profileRefs=Object.create(null);
 let myPhone="",newPhoto=null,lp="",sending=false,bootUid=null;
 let aiMode=false,aiHistory=[],aiMsgs=[],replyTarget=null;
@@ -671,13 +674,33 @@ const Notify={
  save(t){try{localStorage.setItem(this.key,JSON.stringify(t))}catch(e){}},
  label(){const b=$("notifyToggle");if(b)b.textContent=this.on()?"الإشعارات شغالة — اقفلها":"تشغيل إشعارات الرسايل";},
  async toggle(){
-  if(this.on()){localStorage.setItem("cc_notify","0");this.label();return;}
+  if(this.on()){localStorage.setItem("cc_notify","0");this.label();this.unregister();return;}
   if(!("Notification" in window)){toast("المتصفح ده مش بيدعم الإشعارات");return;}
   let p=Notification.permission;
   if(p==="default"){try{p=await Notification.requestPermission();}catch(e){}}
   if(p!=="granted"){toast("الإشعارات مش مسموحة من المتصفح");this.label();return;}
   localStorage.setItem("cc_notify","1");this.label();
   this.save({});
+  await this.register();
+ },
+ /* تسجيل الجهاز عند فايربيز عشان الإشعار يوصل والبريد مقفول */
+ async register(){
+  try{
+   if(!me||!("serviceWorker" in navigator)||!firebase.messaging)return;
+   const reg=await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+   const token=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});
+   if(!token)return;
+   const key=token.slice(-24).replace(/[^A-Za-z0-9_-]/g,"");
+   await db.ref("pushTokens/"+me.uid+"/web_"+key).set({token:token,platform:"web",at:Date.now()});
+  }catch(e){console.warn("push registration failed",e);}
+ },
+ unregister(){
+  try{
+   if(!me||!firebase.messaging)return;
+   const t=firebase.messaging().getToken&&null;
+   db.ref("pushTokens/"+me.uid).remove().catch(()=>{});
+   if(firebase.messaging().deleteToken)firebase.messaging().deleteToken().catch(()=>{});
+  }catch(e){}
  },
  show(chatId,title,body,peer){
   try{
@@ -710,6 +733,15 @@ const Notify={
   if(changed)this.save(times);
  }
 };
+if("serviceWorker" in navigator&&firebase.messaging){
+ try{firebase.messaging().onMessage(p=>{
+  const d=(p&&p.data)||{};
+  if(!Notify.on())return;
+  if(d.chatId&&cur===d.chatId)return;
+  const n=(p&&p.notification)||{};
+  Notify.show(d.chatId||"",n.title||"رسالة جديدة",n.body||"",d.peer||"");
+ });}catch(e){}
+}
 if($("notifyToggle"))$("notifyToggle").addEventListener("click",()=>Notify.toggle());
 Notify.label();
 if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("message",e=>{
