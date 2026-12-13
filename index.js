@@ -372,7 +372,13 @@ function pushRead(chatId,ts){
  readPushAt[chatId]=ts;
  const rt=rtdbHandle();
  if(!rt)return;
- try{rt.ref("reads/"+me.uid+"/"+chatId).set(ts).catch(()=>{});}catch(e){}
+ const write=()=>rt.ref("reads/"+me.uid+"/"+chatId).set(ts);
+ try{
+  write().catch(err=>{
+   console.warn("reads write failed",chatId,(err&&(err.code||err.message))||err);
+   writeAgain(write,"reads");
+  });
+ }catch(e){console.warn("reads write threw",chatId,e);}
 }
 async function pullReads(uid){
  const rt=rtdbHandle();
@@ -416,6 +422,16 @@ function touchChatRead(chatId){
 /* إقرارات التسليم والقراءة: نفس أسماء حقول التطبيق (dlv / rd) وبنفس قيمة epoch بالملي ثانية،
    عشان التطبيق يقراها من نفس المستند ويرسم الصح الأزرق. بنكتب الحقلين بس، مفيش أي حقل تاني. */
 const receiptSent=new Set();
+/* محاولة تانية لأي كتابة صغيرة: من غيرها الفشل اللحظي بيسيب الصح رمادي للأبد
+   أو يخلّي العدّاد غلط، ومحدش بيعرف إن فيه مشكلة */
+function writeAgain(run,tag){
+ setTimeout(()=>{
+  try{
+   const r=run();
+   if(r&&typeof r.catch==="function")r.catch(err=>console.warn(tag,"failed twice",(err&&(err.code||err.message))||err));
+  }catch(e){console.warn(tag,"failed twice",e);}
+ },2500);
+}
 function markReceipt(chatId,msgId,fields){
  if(!me||!chatId||!msgId||!fields)return;
  const keys=Object.keys(fields);
@@ -427,6 +443,7 @@ function markReceipt(chatId,msgId,fields){
   db.ref("chats/"+chatId+"/messages/"+msgId).update(fields).catch(e=>{
    receiptSent.delete(sig);
    console.warn("receipt write failed",chatId,msgId,e);
+   writeAgain(()=>{markReceipt(chatId,msgId,fields);return null;},"receipt");
   });
  }catch(e){receiptSent.delete(sig);console.warn("receipt write threw",chatId,msgId,e);}
 }
