@@ -1835,7 +1835,9 @@ async function openChat(uid){
    if(!msgStatus.isConnected)box.prepend(msgStatus);
   }
   function attachMessages(){
+   console.log("CCDBG attach", cur, msgRef&&msgRef.key);
    msgRef.on("child_added",s=>{
+    console.log("CCDBG child_added", s.key);
     if(seen.has(s.key)){
      /* الرسالة كانت معروضة من الكاش: بنستبدل نسختها بالحقيقية، وإلا العلامة
         تفضل ✓ واحدة للأبد لأن child_changed مش بييجي لرسالة اتقرأت قبل كده. */
@@ -1862,6 +1864,7 @@ async function openChat(uid){
     });
    },onMsgErr);
    msgRef.on("child_changed",s=>{
+    console.log("CCDBG child_changed", s.key);
     if(!stillOpen())return;
     const m=s.val();
     const line=messageLine(s.key);
