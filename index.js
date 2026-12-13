@@ -206,6 +206,34 @@ function lastReadMap(){
  try{const raw=localStorage.getItem(lastReadKey());const v=raw?JSON.parse(raw):null;return v&&typeof v==="object"?v:{};}catch(e){return {};}
 }
 function saveLastRead(map){try{localStorage.setItem(lastReadKey(),JSON.stringify(map));}catch(e){}}
+/* حالة القراءة بتتزامن مع الحساب زي التطبيق (Reads.kt): reads/<uid>/<chatId> في نفس قاعدة الوقت الحقيقي،
+   فالعدّاد بيفضل صح لو فتحت من جهاز تاني */
+function rtdbHandle(){try{return firebase.database?firebase.database():null;}catch(e){return null;}}
+const readPushAt=Object.create(null);
+function pushRead(chatId,ts){
+ if(!me||!chatId)return;
+ /* مش بنكتب مع كل رسالة واردة: مرة كل ١٠ ثواني للمحادثة الواحدة */
+ if(readPushAt[chatId]&&ts-readPushAt[chatId]<10000)return;
+ readPushAt[chatId]=ts;
+ const rt=rtdbHandle();
+ if(!rt)return;
+ try{rt.ref("reads/"+me.uid+"/"+chatId).set(ts).catch(()=>{});}catch(e){}
+}
+async function pullReads(uid){
+ const rt=rtdbHandle();
+ if(!rt||!uid)return;
+ try{
+  const snap=await rt.ref("reads/"+uid).once("value");
+  const v=snap.val()||{};
+  const map=lastReadMap();
+  let changed=false;
+  for(const k of Object.keys(v)){
+   const t=Number(v[k])||0;
+   if(t>(Number(map[k])||0)){map[k]=t;changed=true;}
+  }
+  if(changed)saveLastRead(map);
+ }catch(e){console.warn("تعذر قراءة حالة القراءة",e);}
+}
 
 /* ===== كاش الرسائل: كل حساب لوحده، بيتشال مع تسجيل الخروج ===== */
 const MSG_CACHE_PREFIX="cc_msgcache_v1_";
@@ -228,6 +256,7 @@ function msgCacheClear(){const k=msgCacheKey();if(!k)return;try{localStorage.rem
 function touchChatRead(chatId){
  if(!me||!chatId)return;
  const map=lastReadMap();map[chatId]=Date.now();saveLastRead(map);
+ pushRead(chatId,map[chatId]);
 }
 /* إقرارات التسليم والقراءة: نفس أسماء حقول التطبيق (dlv / rd) وبنفس قيمة epoch بالملي ثانية،
    عشان التطبيق يقراها من نفس المستند ويرسم الصح الأزرق. بنكتب الحقلين بس، مفيش أي حقل تاني. */
@@ -785,7 +814,7 @@ async function boot(){
  prof=s.val()||{};
  cache[uid]={uid,...prof};
  const avatar=$("meAv");if(avatar)avatar.src=prof.photo||NOAV;
- show("app");watchList();loadSavedContacts();icons();restoreView();
+ show("app");await pullReads(uid);watchList();loadSavedContacts();icons();restoreView();
 }
 function stopAll(){
  chatOpenToken++;listRenderToken++;

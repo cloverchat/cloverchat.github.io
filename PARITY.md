@@ -133,7 +133,7 @@ Status legend: **SAME** · **MISSING** (app has it, site doesn't) · **DIFFERENT
 
 | # | Feature | App | Site | Status |
 | --- | --- | --- | --- | --- |
-| 62 | Last-read per chat | local prefs **and** `reads/<uid>/<chatId>` | local storage only | DIFFERENT (read state doesn't follow the account to another device) |
+| 62 | Last-read per chat | local prefs **and** `reads/<uid>/<chatId>` | local storage **and** `reads/<uid>/<chatId>`, pulled on sign-in and written on every read | SAME |
 | 63 | Search a person by username or by phone number | yes | yes (worker `/phone/find`) | SAME |
 | 64 | Open with no network and show cached chats | yes | yes (service worker + Firestore cache) | SAME |
 | 65 | Offline/online feedback | ⏳ on the message, retries | toasts | DIFFERENT |
