@@ -1,8 +1,8 @@
 {
-  "version": 157,
-  "versionName": "4.37",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v157.apk",
+  "version": 158,
+  "versionName": "4.38",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v158.apk",
   "size": 2926915,
-  "md5": "81aab0120463bb5d1976110541105d72",
-  "note": "القايمة رجعت تشتغل زي 153: Clover AI والشات العام والمحادثات ظاهرين تاني • سطر صغير تحت القايمة مؤقت لمعرفة سبب المشكلة، بيتشال في النسخة الجاية"
+  "md5": "24d5802946dc80e7917fae8bce843550",
+  "note": "القايمة بتظهر أول ما تفتح التطبيق على طول، مش محتاجة تروح لجهة الاتصال أو الإعدادات وترجع • شيلنا سطر التشخيص اللي كان تحت القايمة"
 }
