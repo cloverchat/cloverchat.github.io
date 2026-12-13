@@ -75,14 +75,14 @@ Status legend: **SAME** · **MISSING** (app has it, site doesn't) · **DIFFERENT
 
 | # | Feature | App | Site | Status |
 | --- | --- | --- | --- | --- |
-| 25 | Notification when the app is closed | FCM push → one notification | FCM push, but only after the browser has been registered in Settings; a tab left open also raises local notifications | DIFFERENT |
-| 26 | One notification per message, no grouping | yes (v127, tag `c<chatId>#<time>-<seq>`) | `tag: chatId`, so a new message replaces the previous one for that chat | DIFFERENT |
+| 25 | Notification when the app is closed | FCM push → one notification | FCM push. Fixed here: the site used to register `firebase-messaging-sw.js` on the same scope as `sw.js`, so each registration replaced the other and the push token was never attached to a worker that stayed alive. There is now one worker for offline and push. Whether the push worker delivers to web tokens is still unverified (needs a live test) | DIFFERENT (being verified) |
+| 26 | One notification per message, no grouping | yes (v127, tag `c<chatId>#<time>-<seq>`) | tag is now `<chatId>#<messageId>`, so every message gets its own notification | SAME |
 | 27 | Title = sender name, body = text or 📷 صورة | yes | yes | SAME |
-| 28 | Sender's photo as the large icon | yes | app logo as `icon`; no large icon | DIFFERENT |
-| 29 | WhatsApp-green accent | yes (v115) | not set | DIFFERENT |
-| 30 | "رد" button inside the notification | yes (`ReplyReceiver` → outbox) | not possible | APP-ONLY |
-| 31 | "تمييز كمقروءة" button inside the notification | yes (`ReadReceiver` → `Reads.markRead` + clear that chat's notifications) | not possible on Android Chrome; desktop Chrome could show a button | APP-ONLY |
-| 32 | Tapping a notification opens that chat and clears that chat's notifications | yes | opens the chat; clears nothing | DIFFERENT |
+| 28 | Sender's photo on the notification | yes, as the large icon | the sender's photo is passed as the notification `icon` when the payload carries it; the web has no large icon | DIFFERENT (closest the web allows) |
+| 29 | WhatsApp-green accent | yes (v115) | the Web Notifications API has no colour; the accent comes from the OS theme | APP-ONLY |
+| 30 | "رد" button inside the notification | yes (`ReplyReceiver` → outbox) | a browser cannot collect text from a notification | APP-ONLY |
+| 31 | "تمييز كمقروءة" button inside the notification | yes (`ReadReceiver` → `Reads.markRead` + clear that chat's notifications) | the notification now carries a "تمييز كمقروءة" action, which desktop Chrome shows and Android Chrome ignores; it marks the chat read and clears its notifications | DIFFERENT (partial) |
+| 32 | Tapping a notification opens that chat and clears that chat's notifications | yes | yes, both workers now close every notification whose tag starts with that chat id before focusing the tab | SAME |
 | 33 | Notifications toggle in settings that shows the real permission state | yes | yes | SAME |
 | 34 | Persistent silent keep-alive row ("شغال في الخلفية…") | yes (`KeepAliveService`, re-posted if dismissed) | nothing to keep alive | APP-ONLY |
 | 35 | Samsung "no sleep / unrestricted battery" dialogs, shown once | yes | no such thing | APP-ONLY |

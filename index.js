@@ -783,7 +783,10 @@ const Notify={
    if(!("serviceWorker" in navigator)){say("المتصفح ده مش بيدعم الخدمة اللي بتوصل الإشعارات",false);return;}
    if(!firebase.messaging){say("مكتبة الإشعارات مش محمّلة — حدّث الصفحة وجرّب",false);return;}
    say("بنسجّل المتصفح…",true);
-   await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+   /* نفس الخدمة اللي بتشغّل الموقع أوفلاين هي اللي بتستقبل الإشعارات.
+      قبل كده كنا بنسجّل firebase-messaging-sw.js على نفس النطاق، فكانت بتشيل sw.js
+      والموقع يفقد الأوفلاين، وأول ما الصفحة تتعمل refresh بترجع sw.js وتشيل الإشعارات. */
+   await navigator.serviceWorker.register("./sw.js");
    /* أندرويد مش بيقبل التوكن غير لما الخدمة تبقى شغّالة فعلاً */
    const reg=await navigator.serviceWorker.ready;
    const token=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});
@@ -804,9 +807,21 @@ const Notify={
    if(firebase.messaging().deleteToken)firebase.messaging().deleteToken().catch(()=>{});
   }catch(e){}
  },
- show(chatId,title,body,peer){
+ /* زي التطبيق: كل رسالة إشعار لوحده (tag مختلف لكل رسالة)، وصورة اللي بعت هي الأيقونة،
+    والضغط بيقفل إشعارات المحادثة دي كلها ويفتحها */
+ show(chatId,title,body,peer,photo,mid){
+  const tag=(chatId||"cloverchat")+"#"+(mid||Date.now());
+  /* نفس الرسالة ممكن توصل من الفحص ومن الدفع: منعرضهاش مرتين */
+  const seen=this._seen||(this._seen={});
+  if(seen[tag]&&Date.now()-seen[tag]<60000)return;
+  seen[tag]=Date.now();
+  const opts={body:body,icon:photo||LOGO,badge:LOGO,tag:tag,data:{chatId:chatId,peer:peer},actions:[{action:"read",title:"تمييز كمقروءة"}]};
   try{
-   const n=new Notification(title,{body:body,icon:LOGO,tag:chatId,data:{chatId:chatId,peer:peer}});
+   if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+    navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,opts)).catch(()=>{});
+    return;
+   }
+   const n=new Notification(title,opts);
    n.onclick=()=>{window.focus();openChat(peer||(chatId==="__global"?"__global":""));n.close();};
   }catch(e){}
  },
@@ -829,7 +844,7 @@ const Notify={
     if(!msg||msg.uid===me.uid)continue;
     const title=msg.name||item.last||"رسالة جديدة";
     const body=msg.text?String(msg.text).slice(0,80):(msg.image?"📷 صورة":"رسالة جديدة");
-    this.show(id,title,body,id==="__global"?"__global":(item.with||""));
+    this.show(id,title,body,id==="__global"?"__global":(item.with||""),msg.photo||"",msg.key||"");
    }catch(e){}
   }
   if(changed)this.save(times);
@@ -841,7 +856,7 @@ if("serviceWorker" in navigator&&firebase.messaging){
   if(!Notify.on())return;
   if(d.chatId&&cur===d.chatId)return;
   const n=(p&&p.notification)||{};
-  Notify.show(d.chatId||"",n.title||"رسالة جديدة",n.body||"",d.peer||"");
+  Notify.show(d.chatId||"",n.title||"رسالة جديدة",n.body||"",d.peer||"",d.photo||"",d.mid||"");
  });}catch(e){}
 }
 if($("notifyToggle"))$("notifyToggle").addEventListener("click",()=>Notify.toggle());
@@ -851,7 +866,24 @@ Notify.label();
 if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("message",e=>{
  const d=e.data||{};
  if(d.type==="open-chat"&&d.chatId)openChat(d.chatId==="__global"?"__global":d.chatId);
+ if(d.type==="mark-read"&&d.chatId){markChatRead(d.chatId);clearChatNotifications(d.chatId);}
 });}
+/* فتح المحادثة بيقفل إشعاراتها كلها، زي التطبيق */
+function clearChatNotifications(chatId){
+ if(!chatId)return;
+ try{
+  if(!navigator.serviceWorker||!navigator.serviceWorker.ready)return;
+  navigator.serviceWorker.ready.then(reg=>{
+   if(!reg.getNotifications)return null;
+   return reg.getNotifications().then(list=>{
+    for(const n of list){
+     const t=String((n&&n.tag)||"");
+     if(t===chatId||t.indexOf(chatId+"#")===0)n.close();
+    }
+   });
+  }).catch(()=>{});
+ }catch(e){}
+}
 
 function watchList(){
  if(listRef)listRef.off();
@@ -1381,6 +1413,7 @@ async function openChat(uid){
   cur=G?"__global":cid(me.uid,uid);
   setViewHash("#chat/"+encodeURIComponent(uid));
   markChatRead(G?"__global":cur);
+  clearChatNotifications(G?"__global":cur);
   $("empty").hidden=true;$("room").hidden=false;$("app").classList.add("open");$("app").classList.remove("contacts-mode");
   $("contactsPage").hidden=true;
   $("showChatsBtn").classList.add("active");

@@ -1,9 +1,16 @@
 /* CloverChat service worker: بيخلي الموقع يفتح من غير نت */
-const CACHE="cloverchat-20261213-53";
+/* نفس الخدمة بتحمّل مكتبة الإشعارات: توكن الدفع بيتعلّق بالخدمة دي، فلو سجّلنا
+   عامل تاني على نفس النطاق كان بيشيل الموقع من الأوفلاين والعكس. */
+try{
+  importScripts("https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js","https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js");
+}catch(e){}
+
+const CACHE="cloverchat-20261213-54";
 /* كاش صور منفصل وثابت الإصدار: صورة نزلت مرة مش بتتنزّل تاني، والكاش محدود العدد */
 const IMG_CACHE="cloverchat-img-v1";
 const IMG_MAX=160;
-const SHELL=["./","./index.html","./index.css?v=20261213-53","./index.js?v=20261213-53","./store.js?v=20261213-53","./assets/images/cloverchat.webp","./assets/fonts/Tajawal-Regular.ttf","./assets/fonts/Tajawal-Bold.ttf","./assets/fonts/Tajawal-ExtraBold.ttf"];
+const LOGO="https://cloverchat.github.io/assets/images/cloverchat.webp";
+const SHELL=["./","./index.html","./index.css?v=20261213-54","./index.js?v=20261213-54","./store.js?v=20261213-54","./assets/images/cloverchat.webp","./assets/fonts/Tajawal-Regular.ttf","./assets/fonts/Tajawal-Bold.ttf","./assets/fonts/Tajawal-ExtraBold.ttf"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>null)))).then(()=>self.skipWaiting()));
 });
@@ -45,14 +52,49 @@ self.addEventListener("fetch",e=>{
 self.addEventListener("notificationclick",e=>{
   e.notification.close();
   const chatId=(e.notification.data&&e.notification.data.chatId)||"";
+  const action=e.action||"";
   const target="./"+(chatId?("#chat/"+encodeURIComponent(chatId)):"");
-  e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{
+  /* الضغط بيقفل كل إشعارات المحادثة دي، زي التطبيق */
+  e.waitUntil((async()=>{
+    try{
+      if(self.registration&&self.registration.getNotifications){
+        const list=await self.registration.getNotifications();
+        list.forEach(n=>{const t=String((n&&n.tag)||"");if(t===chatId||t.indexOf(chatId+"#")===0)n.close();});
+      }
+    }catch(err){}
+    const list=await self.clients.matchAll({type:"window",includeUncontrolled:true});
     for(const client of list){
       if(client.url.indexOf(location.origin)===0){
-        client.postMessage({type:"open-chat",chatId:chatId});
-        return client.focus();
+        client.postMessage({type:action==="read"?"mark-read":"open-chat",chatId:chatId});
+        return action==="read"?undefined:client.focus();
       }
     }
-    return self.clients.openWindow(target);
-  }));
+    return action==="read"?undefined:self.clients.openWindow(target);
+  })());
 });
+
+/* ===== إشعارات فايربيز والبريد مقفول ===== */
+try{
+  if(self.firebase&&firebase.messaging){
+    firebase.initializeApp({
+      apiKey:"AIzaSyCMkymWe_AEfY9X09UC-jnCN85zfCLU2h0",
+      authDomain:"alamchat1.firebaseapp.com",
+      databaseURL:"https://alamchat1-default-rtdb.firebaseio.com",
+      projectId:"alamchat1",
+      messagingSenderId:"165465387126",
+      appId:"1:165465387126:web:74f4e993aad07bae8f2f57"
+    });
+    firebase.messaging().onBackgroundMessage(payload=>{
+      const n=(payload&&payload.notification)||{};
+      const d=(payload&&payload.data)||{};
+      self.registration.showNotification(n.title||"رسالة جديدة",{
+        body:n.body||"",
+        icon:d.photo||LOGO,
+        badge:LOGO,
+        tag:(d.chatId||"cloverchat")+"#"+(d.mid||Date.now()),
+        data:{chatId:d.chatId||"",peer:d.peer||""},
+        actions:[{action:"read",title:"تمييز كمقروءة"}]
+      });
+    });
+  }
+}catch(e){}
