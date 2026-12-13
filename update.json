@@ -1,8 +1,8 @@
 {
-  "version": 170,
-  "versionName": "4.50",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v170.apk",
+  "version": 171,
+  "versionName": "4.51",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v171.apk",
   "size": 2939567,
-  "md5": "64e830eeb0c4cf9f6a09015c46896469",
-  "note": "أسماء الخانات في الشريط السفلي بقت تظهر كاملة، مفيش \"الملف الشخصـ…\" ولا \"جهات الاتصـ…\""
+  "md5": "d36513d4a28a201c45da8eb2c75db164",
+  "note": "الإشعارات وتحديث التطبيق وتسجيل الخروج بقوا في الإعدادات بس، والبروفايل بقى لبيانات البروفايل"
 }
