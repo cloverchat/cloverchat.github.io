@@ -128,6 +128,8 @@ Status legend: **SAME** · **MISSING** (app has it, site doesn't) · **DIFFERENT
 | 59 | Contacts page with sync and matched accounts | yes (READ_CONTACTS) | yes (Google People API, else the device contact picker) | SAME |
 | 60 | User profile card: photo, name, @username, bio, "إرسال رسالة" | yes | yes | SAME |
 | 61 | Chat menu → conversation info | yes | yes | SAME |
+| 61b | Sender's photo in the chat header, next to their name | yes — photo, and a green circle with the name's first letter when there is no photo | yes — photo, but the fallback is a generic placeholder image | DIFFERENT (fallback only) |
+| 61c | "الجديد في هذا التحديث" after a new build, once per version | yes (`seen_ver`) | same dialog, once per deploy (`cc_seen_ver`), plus a "فيه تحديث جديد — اضغط للتحديث" row when a new worker is waiting | SAME |
 
 ## 9. Read state, search, offline
 

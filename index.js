@@ -47,9 +47,26 @@ function ccDialog(opts){
   card.className="cc-dialog";
   card.setAttribute("role","dialog");
   card.setAttribute("aria-modal","true");
+  if(o.title){
+   const t=document.createElement("b");
+   t.className="cc-dialog-title";
+   t.textContent=o.title;
+   card.append(t);
+  }
+  if(Array.isArray(o.lines)&&o.lines.length){
+   const ul=document.createElement("ul");
+   ul.className="cc-dialog-list";
+   o.lines.forEach(line=>{
+    const li=document.createElement("li");
+    li.textContent=String(line||"");
+    ul.append(li);
+   });
+   card.append(ul);
+  }
   const msg=document.createElement("p");
   msg.className="cc-dialog-text";
   msg.textContent=o.text||"";
+  if(!o.text)msg.hidden=true;
   const actions=document.createElement("div");
   actions.className="cc-dialog-actions";
   let closed=false;
@@ -74,6 +91,7 @@ function ccDialog(opts){
   document.addEventListener("keydown",onKey,true);
   overlay.addEventListener("click",e=>{if(e.target===overlay)done(false);});
   actions.append(cancel,ok);
+  if(o.cancel===false)cancel.hidden=true;
   card.append(msg,actions);
   overlay.append(card);
   document.body.append(overlay);
@@ -150,6 +168,40 @@ async function showMsgActions(m,key,line,isAi){
  }else if(pick==="delete"&&key){
   deleteMessage(key,line);
  }
+}
+/* إصدار الموقع = رقم الـcache-buster اللي في index.html */
+const SITE_VER="20261213-58";
+const SITE_NOTES=[
+ "العلامات بقت زي التطبيق: ✓ اتبعتت، ✓✓ وصلت، ✓✓ زرقا لما تتقرأ، و⏳ وهي بتتبعت",
+ "خط Tajawal بقى هو خط الموقع كله",
+ "نوافذ الحذف والخروج بقت بنفس ستايل التطبيق",
+ "حالة القراءة بقت بتتزامن مع حسابك، فالعدّاد بيفضل صح من أي جهاز",
+ "ضغط مطوّل على الرسالة بيفتح رد / حذف"
+];
+function maybeShowUpdate(){
+ try{
+  const seen=localStorage.getItem("cc_seen_ver")||"";
+  if(seen===SITE_VER)return;
+  localStorage.setItem("cc_seen_ver",SITE_VER);
+  setTimeout(()=>{ccDialog({title:"الجديد في هذا التحديث",lines:SITE_NOTES,confirm:"تمام",cancel:false}).catch(()=>{});},600);
+ }catch(e){}
+}
+/* صف التحديث زي التطبيق: أول ما تتنزّل نسخة جديدة من الموقع نقوله يحدّث */
+function watchServiceWorkerUpdate(){
+ if(!("serviceWorker" in navigator))return;
+ const hadController=!!navigator.serviceWorker.controller;
+ let shown=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{
+  if(!hadController||shown)return;
+  shown=true;
+  const row=document.createElement("button");
+  row.type="button";
+  row.id="updateRow";
+  row.className="update-row";
+  row.textContent="فيه تحديث جديد — اضغط للتحديث";
+  row.onclick=()=>{try{location.reload();}catch(e){}};
+  document.body.append(row);
+ });
 }
 function icons(){
  if(window.lucide?.createIcons)window.lucide.createIcons();
@@ -886,6 +938,8 @@ async function boot(){
  cache[uid]={uid,...prof};
  const avatar=$("meAv");if(avatar)avatar.src=prof.photo||NOAV;
  show("app");await pullReads(uid);watchList();loadSavedContacts();icons();restoreView();
+ watchServiceWorkerUpdate();
+ maybeShowUpdate();
 }
 function stopAll(){
  chatOpenToken++;listRenderToken++;
