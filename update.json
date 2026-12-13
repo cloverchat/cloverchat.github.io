@@ -1,8 +1,8 @@
 {
-  "version": 172,
-  "versionName": "4.52",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v172.apk",
-  "size": 2939567,
-  "md5": "267b08af9a0606604e4048910f8000bc",
-  "note": "التنقل بين خانات الشريط بقى فوري: الشاشة اللي زرتها بترجع زي ما هي، ومفيش تحميل شبكة على الفتح"
+  "version": 173,
+  "versionName": "4.53",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v173.apk",
+  "size": 2943663,
+  "md5": "7c96015646066fcd340ecab8448a9fc9",
+  "note": "الإعدادات بقت فيها نفس صفوف الملف الشخصي زي ما هي — الإشعارات والتحديث والخروج — وشريط تقدم حقيقي أثناء تنزيل التحديث"
 }
