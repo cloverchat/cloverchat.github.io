@@ -1,8 +1,8 @@
 {
-  "version": 197,
-  "versionName": "4.77",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v197.apk",
+  "version": 198,
+  "versionName": "4.78",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v198.apk",
   "size": 2956176,
-  "md5": "04d9149bbe45b53e79b91c1d83f97ef9",
-  "note": "المحادثة اللي طرفها التاني حسابك بقت تظهر في القايمة زي أي محادثة، ورسالة فشل الجلب بقت أسكت."
+  "md5": "3eb0318ae80ba31bc77ad5ec93469199",
+  "note": "نبذة صاحب المحادثة بقت تحت اسمه في هيدر الشات، ورسالة فشل جلب الرسائل اختفت خلاص."
 }
