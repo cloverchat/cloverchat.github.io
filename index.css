@@ -529,7 +529,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 }
 .reply-btn:active{transform:scale(.92)}
 
-.message-actions{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;align-self:center;flex:none}
+/* أزرار الرسالة مخفية تمامًا لحد الضغط المطوّل: display:none عشان متنفعش تتلمس
+   أو تتقري بقارئ الشاشة، وأول ما تظهر بتقعد جنب فقاعتها هي بس. */
+.message-actions{display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;align-self:center;flex:none}
+.message-line.show-actions .message-actions{display:flex}
+.message-line.show-actions .m{outline:2px solid rgba(32,216,135,.35);outline-offset:2px}
 .delete-btn{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(255,85,85,.1);border:1px solid rgba(255,100,100,.2);color:#ff9999;font-size:17px;cursor:pointer}
 .delete-btn:hover{background:rgba(255,85,85,.22)}
 .delete-btn:disabled{opacity:.5;cursor:wait}

@@ -159,7 +159,19 @@ function bindLongPress(el,handler){
  el.addEventListener("pointerup",stop);
  el.addEventListener("pointercancel",stop);
 }
-/* إجراءات الرسالة: رد دايمًا، وحذف لرسايلي أنا (أو لرسايل Clover AI) */
+/* أزرار الرسالة بتظهر للرسالة اللي اتعمل عليها ضغط مطوّل بس */
+function showActionsFor(line){
+ if(!line)return;
+ document.querySelectorAll(".message-line.show-actions").forEach(l=>{if(l!==line)l.classList.remove("show-actions");});
+ line.classList.add("show-actions");
+}
+function hideAllActions(){
+ document.querySelectorAll(".message-line.show-actions").forEach(l=>l.classList.remove("show-actions"));
+}
+document.addEventListener("pointerdown",e=>{
+ if(!e.target.closest(".message-line.show-actions"))hideAllActions();
+},true);
+/* إجراء الرسالة: رد دايمًا، وحذف لرسايلي أنا (أو لرسايل Clover AI) */
 async function showMsgActions(m,key,line,isAi){
  if(!m)return;
  const mine=!!(me&&m.uid===me.uid);
@@ -1748,7 +1760,20 @@ async function openChat(uid){
   }
   function attachMessages(){
    msgRef.on("child_added",s=>{
-    if(seen.has(s.key))return;
+    if(seen.has(s.key)){
+     /* الرسالة كانت معروضة من الكاش: بنستبدل نسختها بالحقيقية، وإلا العلامة
+        تفضل ✓ واحدة للأبد لأن child_changed مش بييجي لرسالة اتقرأت قبل كده. */
+     const live=s.val();
+     const line=messageLine(s.key);
+     if(live&&line){
+      line._ccMsg=live;
+      const ci=liveEntries.findIndex(x=>x.k===s.key);
+      if(ci>=0)liveEntries[ci]={k:s.key,v:live};else liveEntries.push({k:s.key,v:live});
+      scheduleCacheSave();
+      refreshStamp(s.key);
+     }
+     return;
+    }
     seen.add(s.key);
     cacheRemember(s.key,s.val());
     gotMessage=true;
@@ -1811,7 +1836,7 @@ async function openChat(uid){
 line.className="message-line"+(mine?" mine":"");
 line.dataset.messageId=s.key;
 line.style.touchAction="pan-y";
-bindLongPress(line,()=>showMsgActions(m,s.key,line,false));
+bindLongPress(line,()=>showActionsFor(line));
 let swipeStart=null,swiping=false;
 line.addEventListener("pointerdown",e=>{
  if(e.target.closest("a,button"))return;
