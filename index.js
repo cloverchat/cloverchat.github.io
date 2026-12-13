@@ -17,6 +17,13 @@ let phone="",telegramRequestId="",phoneLinkRequestId="";
 const auth=firebase.auth(),db=window.store,$=id=>document.getElementById(id);
 const WORKER="https://still-frost-fc39.eldinalam91.workers.dev";
 const NOAV="https://i.imgur.com/HeIi0wU.png";
+/* زي التطبيق (UiKt.initialsOf + Avatars.letter): لو مفيش صورة، دايرة خضرا فيها أول حرف من الاسم */
+function initialAvatar(name,size){
+ const ch=(String(name||"").trim()[0]||"م");
+ const px=Math.max(24,Number(size)||64);
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+px+'" height="'+px+'"><rect width="100%" height="100%" rx="50%" fill="#1f6b52"/><text x="50%" y="50%" dy=".35em" font-size="'+Math.round(px*0.44)+'" font-family="Tajawal,Arial,sans-serif" font-weight="700" fill="#d9ffe9" text-anchor="middle">'+ch.replace(/[<&>]/g,"")+'</text></svg>';
+ return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
 const LOGO="https://cloverchat.github.io/assets/images/cloverchat.webp";
 const TS=()=>Date.now();
 let me=null,prof=null,peer=null,cur=null,msgRef=null,listRef=null;
@@ -251,9 +258,9 @@ function renderContacts(users,message){
   row.setAttribute("role","listitem");
   const avatar=document.createElement("img");
   avatar.className="av";
-  avatar.src=user.photo||NOAV;
+  avatar.src=user.photo||initialAvatar(user.name,64);
   avatar.alt="";
-  avatar.onerror=()=>{avatar.src=NOAV;};
+  avatar.onerror=()=>{avatar.src=initialAvatar(user.name,64);};
   const info=document.createElement("div");
   info.className="t";
   const name=document.createElement("b");
@@ -730,7 +737,7 @@ async function showUserProfile(uid){
    userViewModal.innerHTML='<section class="user-view-card" role="dialog" aria-modal="true" aria-labelledby="userViewName"><button class="user-view-close" type="button" aria-label="إغلاق">×</button><img class="user-view-photo" alt="الصورة الشخصية"><h2 id="userViewName"></h2><div class="user-view-username"></div><p class="user-view-bio"></p><button class="user-view-chat" type="button">إرسال رسالة</button></section>';
    document.body.append(userViewModal);userViewModal.addEventListener("click",e=>{if(e.target===userViewModal||e.target.closest(".user-view-close"))userViewModal.hidden=true;});
   }
-  const photo=userViewModal.querySelector(".user-view-photo");photo.src=u.photo||NOAV;photo.onerror=e=>{e.currentTarget.src=NOAV;};
+  const photo=userViewModal.querySelector(".user-view-photo");photo.src=u.photo||initialAvatar(u.name,104);photo.onerror=e=>{e.currentTarget.src=initialAvatar(u.name,104);};
   userViewModal.querySelector("#userViewName").textContent=u.name||"مستخدم";
   userViewModal.querySelector(".user-view-username").textContent=u.username?"@"+u.username:"";
   userViewModal.querySelector(".user-view-bio").textContent=u.bio||"لا توجد نبذة شخصية";
@@ -936,7 +943,7 @@ async function boot(){
  }
  prof=s.val()||{};
  cache[uid]={uid,...prof};
- const avatar=$("meAv");if(avatar)avatar.src=prof.photo||NOAV;
+ const avatar=$("meAv");if(avatar)avatar.src=prof.photo||initialAvatar(prof.name,64);
  show("app");await pullReads(uid);watchList();loadSavedContacts();icons();restoreView();
  watchServiceWorkerUpdate();
  maybeShowUpdate();
@@ -1129,7 +1136,7 @@ function watchList(){
    gt.append(gn,gl);g.append(ga,gt);g.onclick=()=>openChat("__global");fragment.append(g);
    for(const {item,user} of resolved){
     const row=document.createElement("div");row.className="row"+(item.id===cur?" on":"");row.dataset.chatId=item.id;
-    const av=document.createElement("img");av.className="av";av.src=user.photo||NOAV;av.alt="";av.onerror=()=>av.src=NOAV;
+    const av=document.createElement("img");av.className="av";av.src=user.photo||initialAvatar(user.name,44);av.alt="";av.onerror=()=>av.src=initialAvatar(user.name,44);
     const t=document.createElement("div");t.className="t";
     const nm=document.createElement("b");nm.textContent=user.name||user.username||"مستخدم";
     const last=document.createElement("div");last.className="l";last.textContent=item.last||"";
@@ -1499,7 +1506,7 @@ function renderAIMessage(rec){
  line.style.touchAction="pan-y";
  const av=document.createElement("img");
  av.className="message-avatar";
- av.src=mine?(prof?.photo||NOAV):LOGO;
+ av.src=mine?(prof?.photo||initialAvatar(prof?.name,64)):LOGO;
  av.alt=mine?"أنت":"Clover AI";
  const d=document.createElement("div");
  d.className="m"+(mine?" me":"");
@@ -1606,7 +1613,7 @@ async function openChat(uid){
   $("showContactsBtn").classList.remove("active");
   $("peerName").textContent=peer.name||"مستخدم";
   $("peerUser").textContent=G?"مجموعة عامة":(peer.username?"@"+peer.username:"");
-  $("peerAv").src=peer.photo||NOAV;$("peerAv").onerror=()=>{$("peerAv").src=NOAV;};
+  $("peerAv").src=peer.photo||initialAvatar(peer.name,90);$("peerAv").onerror=()=>{$("peerAv").src=initialAvatar(peer.name,90);};
   $("peerAv").style.cursor=G?"default":"pointer";$("peerName").style.cursor=G?"default":"pointer";
   $("peerAv").onclick=()=>{if(!G)showUserProfile(peer.uid);};$("peerName").onclick=()=>{if(!G)showUserProfile(peer.uid);};
   $("chatMenuBtn").onclick=(e)=>{e.stopPropagation();const m=$("chatMenu");if(m)m.hidden=!m.hidden;};
@@ -1828,8 +1835,8 @@ line.addEventListener("pointercancel",()=>{
  line.style.transition="transform .2s ease";
  line.style.transform="";
 });
-   const av=document.createElement("img");av.className="message-avatar";av.dataset.avatarUid=m.uid;av.dataset.fallbackPhoto=m.photo||"";av.src=realPhoto(sender)||m.photo||NOAV;av.alt=sender.name||"صورة المستخدم";av.loading="lazy";
-   av.onerror=()=>{av.onerror=null;av.src=NOAV;};
+   const av=document.createElement("img");av.className="message-avatar";av.dataset.avatarUid=m.uid;av.dataset.fallbackPhoto=m.photo||"";av.src=realPhoto(sender)||m.photo||initialAvatar(sender.name||m.name,64);av.alt=sender.name||"صورة المستخدم";av.loading="lazy";
+   av.onerror=()=>{av.onerror=null;av.src=initialAvatar(sender.name||m.name,64);};
    av.title="عرض الملف الشخصي";av.style.cursor="pointer";av.onclick=()=>showUserProfile(m.uid);
    const d=document.createElement("div");d.className="m "+(mine?"me":"");
    if(G&&!mine){const n=document.createElement("b");n.className="sender-name";n.textContent=realName(sender)||m.name||sender.name||"بدون اسم";n.style.cssText="display:block;color:var(--green-light);font-size:.8rem";d.append(n);}
@@ -2048,7 +2055,7 @@ async function renderLinked(){
  icons();
 }
 $("profBtn").onclick=()=>{
- newPhoto=null;$("pAv").src=prof.photo||NOAV;$("pName").value=prof.name||"";
+ newPhoto=null;$("pAv").src=prof.photo||initialAvatar(prof.name,104);$("pName").value=prof.name||"";
  $("pBio").value=prof.bio||"";$("pUserIn").value=prof.username||"";
  renderLinked();$("modal").hidden=false;
 };
@@ -2075,7 +2082,7 @@ $("pSave").onclick=async()=>{
   await db.ref("users/"+me.uid).update(up);
   if(up.username&&old)await db.ref("usernames/"+old).remove();
   prof={...prof,...up};cache[me.uid]={uid:me.uid,...prof};
-  const avatar=$("meAv");if(avatar)avatar.src=prof.photo||NOAV;
+  const avatar=$("meAv");if(avatar)avatar.src=prof.photo||initialAvatar(prof.name,64);
   $("modal").hidden=true;toast("تم الحفظ ✅");
  }catch(e){
   if(claimedUsername)await db.ref("usernames/"+nu).transaction(v=>v===me?.uid?null:v).catch(()=>{});
