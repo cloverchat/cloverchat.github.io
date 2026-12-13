@@ -1060,3 +1060,21 @@ body{background:var(--bg)}
 .chooser-row{width:100%;border:0;background:transparent;font-family:inherit;color:inherit;text-align:right;font-size:1rem}
 .chooser-row:last-child{border-bottom:0}
 .acct-dead{color:#ffb27a;font-size:.7rem;font-weight:700;margin-top:3px}
+
+/* شريط التابات زي التطبيق (v193): أيقونة فوق الاسم، النشط أخضر، من غير كبسولة.
+   على الموبايل بس؛ على الشاشة الكبيرة الشريط الجانبي هو التنقل. */
+.tabbar{display:none}
+.tabbar .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:0;padding:0;color:var(--muted);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tabbar .tab-ic{width:30px;height:24px;display:flex;align-items:center;justify-content:center}
+.tabbar .tab-ic svg{width:22px;height:22px;display:block}
+.tabbar .tab-lb{font-size:10px;font-weight:700;line-height:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabbar .tab.active{color:var(--green-light)}
+.tabbar .tab-av{width:24px;height:24px;border-radius:50%;background:#20373d;border:1px solid rgba(180,224,210,.17);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--green-light)}
+@media(max-width:760px){
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#192b31;border-top:1px solid rgba(180,224,210,.17)}
+  .app.open:not(.contacts-mode) .tabbar{display:none}
+  .sidebar-nav{display:none}
+  .sidebar-bottom{display:none}
+  .side{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+  .app.open.contacts-mode .pane{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+}

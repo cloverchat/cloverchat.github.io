@@ -345,6 +345,7 @@ function loadSavedContacts(){
  renderContacts(users,users.length?`جهات اتصالك المحفوظة: ${users.length} حساب.`:"لم تتم مزامنة جهات الاتصال بعد.");
 }
 function showContactsPage(){
+ try{setTab("tabContacts");}catch(e){}
  closeRoom();
  $("contactsPage").hidden=false;
  $("empty").hidden=true;
@@ -572,6 +573,7 @@ async function fillUnreadCounts(items,renderId){
 }
 /* زر المحادثات بيرجّعك دايمًا لقائمة المحادثات، مش لآخر محادثة كنت فيها */
 function showChatsPage(){
+ try{setTab("tabChats");}catch(e){}
  closeRoom();
  $("contactsPage").hidden=true;
  $("app").classList.remove("contacts-mode","open");
@@ -1484,6 +1486,7 @@ async function boot(){
   return show("setup");
  }
  prof=s.val()||{};
+ try{tabAvatar();}catch(e){}
  cache[uid]={uid,...prof};
  const avatar=$("meAv");if(avatar)avatar.src=prof.photo||initialAvatar(prof.name,64);
  show("app");await pullReads(uid);watchList();loadSavedContacts();icons();restoreView();
@@ -2654,6 +2657,21 @@ function closeProfile(fromPop){
   if(!fromPop){try{history.back();}catch(e){}}
  }
 }
+/* شريط التابات (الموبايل): نفس ترتيب التطبيق — المحادثات، جهات الاتصال، الإعدادات، الملف الشخصي */
+function setTab(id){
+ ["tabChats","tabContacts","tabSettings","tabProfile"].forEach(function(k){
+  const b=$(k);if(b)b.classList.toggle("active",k===id);
+ });
+}
+function tabAvatar(){
+ const el=$("tabAv");if(!el)return;
+ const nm=(prof&&prof.name)||(me&&me.displayName)||"";
+ el.textContent=(String(nm).trim()[0]||"م");
+}
+$("tabChats").onclick=()=>{showChatsPage();setTab("tabChats");};
+$("tabContacts").onclick=()=>{showContactsPage();setTab("tabContacts");};
+$("tabSettings").onclick=()=>{setTab("tabSettings");openProfile();};
+$("tabProfile").onclick=()=>{setTab("tabProfile");openProfile();};
 $("profBtn").onclick=openProfile;
 $("pClose").onclick=e=>{
  if(e){e.preventDefault();e.stopPropagation();}
