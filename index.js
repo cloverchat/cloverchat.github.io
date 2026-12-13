@@ -1702,6 +1702,9 @@ async function openChat(uid){
   if(openId!==chatOpenToken||!me)return;
   peer=nextPeer;
   cur=G?"__global":cid(me.uid,uid);
+  /* المحادثة دي بقت هي المعروضة: الحراس بيتكلموا عن كده مش عن توكن ممكن يتغيّر */
+  const roomChat=cur;
+  const stillOpen=()=>cur===roomChat;
   setViewHash("#chat/"+encodeURIComponent(uid));
   markChatRead(G?"__global":cur);
   clearChatNotifications(G?"__global":cur);
@@ -1763,7 +1766,7 @@ async function openChat(uid){
    if(pinFrame)return;
    pinFrame=requestAnimationFrame(()=>{
     pinFrame=0;
-    if(openId!==chatOpenToken)return;
+    if(!stillOpen())return;
     pinned=box.scrollHeight-box.scrollTop-box.clientHeight<120;
    });
   };
@@ -1771,7 +1774,7 @@ async function openChat(uid){
   function finishInitial(){
    if(initialDone)return;
    renderQueue.then(()=>{
-    if(openId!==chatOpenToken)return;
+    if(!stillOpen())return;
     initialDone=true;
     box.scrollTop=box.scrollHeight;
     box.classList.remove("msgs-loading");
@@ -1823,7 +1826,7 @@ async function openChat(uid){
   function onMsgErr(err){
    msgFailed=true;
    clearTimeout(msgStatusTimer);
-   if(openId!==chatOpenToken)return;
+   if(!stillOpen())return;
    console.error("تعذر تحميل الرسائل:",err);
    const code=(err&&err.code)||"";
    msgStatus.textContent=code==="PERMISSION_DENIED"
@@ -1859,7 +1862,7 @@ async function openChat(uid){
     });
    },onMsgErr);
    msgRef.on("child_changed",s=>{
-    if(openId!==chatOpenToken)return;
+    if(!stillOpen())return;
     const m=s.val();
     const line=messageLine(s.key);
     if(!m||!line)return;
@@ -1870,7 +1873,7 @@ async function openChat(uid){
     refreshStamp(s.key);
    },()=>{});
    msgRef.on("child_removed",s=>{
-    if(openId!==chatOpenToken)return;
+    if(!stillOpen())return;
     const ci=liveEntries.findIndex(x=>x.k===s.key);
     if(ci>=0){liveEntries.splice(ci,1);scheduleCacheSave();}
     seen.delete(s.key);
@@ -1882,7 +1885,7 @@ async function openChat(uid){
   attachMessages();
   setTimeout(finishInitial,1500);
   async function renderChatMessage(s,opts){
-   if(openId!==chatOpenToken)return;
+   if(!stillOpen())return;
    const fromCache=!!(opts&&opts.cache);
    const m=s.val();if(!m||!m.uid)return;
    const mine=m.uid===me.uid;
@@ -1904,7 +1907,7 @@ async function openChat(uid){
      sender={...sender,...(mine?(prof||{}):await getUser(m.uid))};
     }catch(err){console.warn("تعذر تحميل ملف مرسل الرسالة",err);}
    }
-   if(openId!==chatOpenToken)return;
+   if(!stillOpen())return;
    const line=document.createElement("div");
 line.className="message-line"+(mine?" mine":"");
 line.dataset.messageId=s.key;
