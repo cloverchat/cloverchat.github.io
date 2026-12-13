@@ -1028,8 +1028,13 @@ const Notify={
       قبل كده كنا بنسجّل firebase-messaging-sw.js على نفس النطاق، فكانت بتشيل sw.js
       والموقع يفقد الأوفلاين، وأول ما الصفحة تتعمل refresh بترجع sw.js وتشيل الإشعارات. */
    await navigator.serviceWorker.register("./sw.js");
-   /* أندرويد مش بيقبل التوكن غير لما الخدمة تبقى شغّالة فعلاً */
-   const reg=await navigator.serviceWorker.ready;
+   /* أندرويد مش بيقبل التوكن غير لما الخدمة تبقى شغّالة فعلاً.
+      لو الخدمة ما اشتغلتش (متصفح قديم، أو التسجيل فشل) الـready بيفضل معلّق للأبد،
+      فبنستنى ١٥ ثانية وبعدها بنقول للمستخدم بدل ما يفضل على «بنسجّل المتصفح…» */
+   const reg=await Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error("خدمة الإشعارات ما اشتغلتش في المتصفح ده — حدّث الصفحة وجرّب تاني")),15000))
+   ]);
    const token=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});
    if(!token){say("المتصفح رفض إنه يدّينا توكن — اقفل الإشعارات وافتحها تاني",false);return;}
    const key=token.slice(-24).replace(/[^A-Za-z0-9_-]/g,"");
