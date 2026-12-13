@@ -27,6 +27,15 @@ function mirrorDelete(path){
 }
 
 function parts(path){return String(path||"").split("/").filter(Boolean);}
+/* pushTokens lives only in the Realtime Database (the app writes it there), so these paths
+   bypass the Firestore facade entirely. Without this the site threw "unknown path" and no
+   browser could ever register a web push token. */
+function rtRef(path){
+ const s=parts(path);
+ if(!s.length||s[0]!=="pushTokens")return null;
+ const rt=rtdb();
+ return rt?rt.ref(path):null;
+}
 function isObj(v){return v&&typeof v==="object"&&!Array.isArray(v);}
 function unwrap(data){
  if(!data)return null;
@@ -99,6 +108,12 @@ Ref.prototype._query=function(){
 };
 Ref.prototype.on=function(event,cb,cancel){
  const self=this;
+ const rt0=rtRef(this.path);
+ if(rt0){
+  rt0.on(event,cb,e=>{if(typeof cancel==="function"){try{cancel(e);}catch(x){}}});
+  this._subs.push({event,cb,un:()=>rt0.off(event,cb)});
+  return cb;
+ }
  const onErr=err=>{
   if(typeof cancel==="function"){try{cancel(err);}catch(e){console.error(e);}}
   console.error("store on "+event,self.path,err);
@@ -143,6 +158,11 @@ Ref.prototype.off=function(event,cb){
  });
 };
 Ref.prototype.once=async function(){
+ const rt0=rtRef(this.path);
+ if(rt0){
+  const sn=await rt0.once("value");
+  return {key:String(this.path||"").split("/").pop(),val:()=>sn.val(),exists:()=>sn.exists()};
+ }
  const col=collectionRef(this.path);
  if(col){
   const s=await (this._query()||col).get();
@@ -155,6 +175,8 @@ Ref.prototype.once=async function(){
  return snapOf(await d.get());
 };
 Ref.prototype.set=async function(value){
+ const rt0=rtRef(this.path);
+ if(rt0)return rt0.set(value);
  const d=docRef(this.path);
  if(!d)throw new Error("store: unknown path "+this.path);
  const res=await d.set(wrap(value));
@@ -162,6 +184,8 @@ Ref.prototype.set=async function(value){
  return res;
 };
 Ref.prototype.update=async function(value){
+ const rt0=rtRef(this.path);
+ if(rt0)return rt0.update(value);
  if(!this.path){
   const map=value||{};
   const batch=fs().batch();
@@ -181,6 +205,8 @@ Ref.prototype.update=async function(value){
  return res;
 };
 Ref.prototype.remove=async function(){
+ const rt0=rtRef(this.path);
+ if(rt0)return rt0.remove();
  const d=docRef(this.path);
  if(!d)throw new Error("store: unknown path "+this.path);
  const res=await d.delete();
