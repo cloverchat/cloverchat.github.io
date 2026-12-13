@@ -1,8 +1,8 @@
 {
-  "version": 195,
-  "versionName": "4.75",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v195.apk",
+  "version": 196,
+  "versionName": "4.76",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v196.apk",
   "size": 2956176,
-  "md5": "fe6bedf6335d346a3232f9dffd29ca05",
-  "note": "رسالة فشل جلب الرسائل بقت بتظهر بس لو الرسائل نفسها ماجتش، وصندوق البحث مابقاش يفتح الكيبورد لوحده، وصورتك ظاهرة في الشريط، والحلقة بعيدة عن العنوان."
+  "md5": "443a0d6d2561d93b7d95ef71b8fa1f07",
+  "note": "رسالة فشل جلب الرسائل بقت تظهر بس لو الشات نفسه قدامك وفاضي، مش من شات اتقفل."
 }
