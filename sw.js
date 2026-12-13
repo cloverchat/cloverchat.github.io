@@ -1,9 +1,9 @@
 /* CloverChat service worker: بيخلي الموقع يفتح من غير نت */
-const CACHE="cloverchat-20261213-52";
+const CACHE="cloverchat-20261213-53";
 /* كاش صور منفصل وثابت الإصدار: صورة نزلت مرة مش بتتنزّل تاني، والكاش محدود العدد */
 const IMG_CACHE="cloverchat-img-v1";
 const IMG_MAX=160;
-const SHELL=["./","./index.html","./index.css?v=20261213-52","./index.js?v=20261213-52","./store.js?v=20261213-52","./assets/images/cloverchat.webp","./assets/fonts/Tajawal-Regular.ttf","./assets/fonts/Tajawal-Bold.ttf","./assets/fonts/Tajawal-ExtraBold.ttf"];
+const SHELL=["./","./index.html","./index.css?v=20261213-53","./index.js?v=20261213-53","./store.js?v=20261213-53","./assets/images/cloverchat.webp","./assets/fonts/Tajawal-Regular.ttf","./assets/fonts/Tajawal-Bold.ttf","./assets/fonts/Tajawal-ExtraBold.ttf"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>null)))).then(()=>self.skipWaiting()));
 });

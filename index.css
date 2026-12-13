@@ -955,7 +955,7 @@ min-height:52px;
 .sender-name{display:block;text-align:left}
 
 /* ===== واتساب: ساعة جوه الفقاعة + فواصل الأيام ===== */
-.msg-time{display:block;font-size:.63rem;line-height:1;margin-top:6px;text-align:left;opacity:.72;color:#cfe9de;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.msg-time{display:block;font-size:.63rem;line-height:1;margin-top:6px;text-align:left;opacity:.72;color:#cfe9de;font-variant-numeric:tabular-nums;direction:rtl;unicode-bidi:isolate}
 /* علامات التسليم زي التطبيق: الأزرق لما تتقرأ، والباقي بلون الوقت */
 .tick{letter-spacing:-1px;font-size:.95em}
 .tick-read{color:#4da3ff;opacity:1}

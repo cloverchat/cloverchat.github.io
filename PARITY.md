@@ -58,7 +58,8 @@ Status legend: **SAME** · **MISSING** (app has it, site doesn't) · **DIFFERENT
 | 16 | Delete someone else's message | not offered | not offered | SAME |
 | 17 | Edit a sent message | does not exist | does not exist | SAME (no gap) |
 | 18 | Copy message text | does not exist | does not exist | SAME (no gap) |
-| 19 | Long-press opens the action row | yes | no long-press; buttons are always visible | DIFFERENT |
+| 19 | Every message carries its own buttons (reply on every bubble, delete on your own) | yes — a reply arrow on every bubble, a trash above it on your own | yes, same buttons in the same places | SAME |
+| 19b | Long-press also opens an action row (رد / حذف) | yes, on top of the buttons | no long-press | DIFFERENT (minor) |
 | 20 | Markdown/formatting in messages | same formatter (bold, italic, strike, code, tables, lists, quotes, spoiler, math) | same formatter | SAME |
 | 21 | Link previews | YouTube card (title + thumbnail, cached) | YouTube card + a generic card (favicon + path title) for other links | DIFFERENT (site has more) |
 
@@ -117,6 +118,7 @@ Status legend: **SAME** · **MISSING** (app has it, site doesn't) · **DIFFERENT
 | 50 | Tajawal font | bundled in `res/font` and applied (v131) | Tajawal is loaded from Google Fonts, but `index.css` sets `font-family: system-ui…`, so the page renders in the system font | DIFFERENT |
 | 51 | Dark-green patterned wallpaper inside chats only; portrait on a phone, landscape on a wide screen | `bg_portrait` / `bg_landscape` | same two images, by aspect ratio; removed on the contacts page | SAME |
 | 52 | Bubble shapes, own-bubble square corner, sender name in the global chat | yes | yes | SAME |
+| 52b | Stamp arrangement: avatar outside the bubble on the sender's side, time inside at the bottom-left, ticks to the **right** of the time | yes (checked against a device screenshot of v131) | same arrangement after the fix in commit 3 | SAME |
 | 53 | Day separators اليوم / أمس / date | yes | yes | SAME |
 | 54 | Time inside the bubble, Arabic-Indic digits with ص/م | yes (`%02d:%02d` → ٠-٩) | yes (`toLocaleTimeString("ar-EG")`) | SAME |
 | 55 | Dialogs: dark card, rounded, Tajawal | one dark style for every dialog (v131) | browser-native `confirm()` / `alert()` | DIFFERENT (v131) |
