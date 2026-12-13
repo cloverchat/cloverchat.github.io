@@ -1,9 +1,8 @@
 {
-  "version": 203,
-  "versionName": "4.83",
-  "apk": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v203.apk",
+  "version": 204,
+  "versionName": "4.84",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v204.apk",
   "size": 2960424,
-  "md5": "ab3d86d502d3381dc49e7d1676f03f97",
-  "note": "لو جلب المحادثات فشل، السطر بقى بيوري أول ٨ حروف من الحساب وطول التوكن ونص الخطأ نفسه.",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v203.apk"
+  "md5": "f2a0f4082e6d90f2206c9e73c42bc57c",
+  "note": "التحديث بقى بينزل من سيرفر Cloudflare (أسرع من مصر)، ولو العنوان ده فشل بيكمل من نسخة الموقع تلقائي."
 }
