@@ -1,8 +1,8 @@
 {
-  "version": 179,
-  "versionName": "4.59",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v179.apk",
+  "version": 180,
+  "versionName": "4.60",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v180.apk",
   "size": 2947833,
-  "md5": "6a50465b4f0f1e6bac226197b64bcf99",
-  "note": "الـkeep-alive بيرجع سريع طول ما التطبيق مفتوح، وبطيء في الخلفية"
+  "md5": "1cfa4795494d5cfe8408caa0c25a9a51",
+  "note": "زر تبديل الحسابات اتشال من الملف الشخصي — الحسابات بقت في الإعدادات بس"
 }
