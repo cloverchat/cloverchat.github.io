@@ -1,9 +1,9 @@
 {
-  "version": 209,
-  "versionName": "4.89",
-  "apk": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v209.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v209.apk",
-  "size": 2964520,
-  "md5": "6d80b66f4342e690c59ed15c3c5f9af7",
-  "note": "صف التحديث بقى سطر واحد: نسختك الحالية، وزرار واحد. لو الجهاز مش سامح للتطبيق يثبّت، هيقولك ويفتحلك شاشة السماح."
+  "version": 210,
+  "versionName": "4.90",
+  "apk": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v210.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v210.apk",
+  "size": 2968616,
+  "md5": "9be82f458af04a6b8a9f37ead328497d",
+  "note": "زرار التحديث قصير وواضح، والرسايل الجديدة بتظهر أول ما الإشعار يوصل."
 }
