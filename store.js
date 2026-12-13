@@ -128,6 +128,8 @@ Ref.prototype.on=function(event,cb,cancel){
    const child={key:ch.doc.id,val:()=>unwrap(ch.doc.data())};
    if(ch.type==="added"&&event==="child_added")cb(child);
    if(ch.type==="removed"&&event==="child_removed")cb(child);
+   /* العلامات بتتغير بعد الإرسال: لازم child_changed عشان الصح يتحوّل أزرق */
+   if(ch.type==="modified"&&event==="child_changed")cb(child);
   });
  },onErr);
  this._subs.push({event,cb,un});

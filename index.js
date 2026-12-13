@@ -545,6 +545,36 @@ const fmt=t=>t?new Date(t).toLocaleTimeString("ar-EG",{
  hour:"2-digit",
  minute:"2-digit"
 }):"";
+/* العلامات زي التطبيق بالظبط: ✓ اتبعتت، ✓✓ وصلت، ✓✓ زرقا اتقرأت، و⏳ وهي بتتبعت.
+   نفس حقول التطبيق dlv / rd ونفس لونه الأزرق #4DA3FF. */
+const pendingMsgs=new Set();
+const stampTime=t=>new Date(t||Date.now()).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"});
+function buildStamp(m,time,pending){
+ const stamp=document.createElement("span");
+ stamp.className="msg-time";
+ const mine=!!(me&&m&&m.uid===me.uid);
+ if(mine&&!pending){
+  const rd=Number(m.rd)||0,dlv=Number(m.dlv)||0;
+  const tk=document.createElement("span");
+  tk.className="tick"+(rd>0?" tick-read":(dlv>0?" tick-dlv":" tick-sent"));
+  tk.textContent=(rd>0||dlv>0)?"\u2713\u2713":"\u2713";
+  stamp.append(tk,document.createTextNode(" "));
+ }
+ stamp.append(document.createTextNode(stampTime(time)));
+ if(pending)stamp.append(document.createTextNode("  \u23f3"));
+ return stamp;
+}
+function messageLine(key){
+ return document.querySelector('.message-line[data-message-id="'+String(key).replace(/"/g,'')+'"]');
+}
+/* التطبيق بيحدّث العلامة وهي على الشاشة أول ما الطرف التاني يقرا */
+function refreshStamp(key){
+ const line=messageLine(key);
+ if(!line||!line._ccMsg)return;
+ const old=line.querySelector(".msg-time");
+ if(!old)return;
+ old.replaceWith(buildStamp(line._ccMsg,line._ccTime,pendingMsgs.has(key)));
+}
 const GOOGLE_CLIENT_ID="755088097212-p2ldkdoo1mknmkvuib09lja1ne6ha4bh.apps.googleusercontent.com";
 let googleOneTapInitialized=false;
 async function handleGoogleOneTap(response){
@@ -1491,6 +1521,17 @@ async function openChat(uid){
      if(openId===chatOpenToken)toast("تعذر تحميل الرسائل");
     });
    },onMsgErr);
+   msgRef.on("child_changed",s=>{
+    if(openId!==chatOpenToken)return;
+    const m=s.val();
+    const line=messageLine(s.key);
+    if(!m||!line)return;
+    line._ccMsg=m;
+    const ci=liveEntries.findIndex(x=>x.k===s.key);
+    if(ci>=0)liveEntries[ci]={k:s.key,v:m};else liveEntries.push({k:s.key,v:m});
+    scheduleCacheSave();
+    refreshStamp(s.key);
+   },()=>{});
    msgRef.on("child_removed",s=>{
     if(openId!==chatOpenToken)return;
     const ci=liveEntries.findIndex(x=>x.k===s.key);
@@ -1614,10 +1655,8 @@ if(mine)actions.append(deleteBtn);
 actions.append(replyBtn);
 line.append(av,d,actions);
 const mtime=msOfMsg(m);
-const stamp=document.createElement("span");
-stamp.className="msg-time";
-stamp.textContent=new Date(mtime||Date.now()).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"});
-d.append(stamp);
+line._ccMsg=m;line._ccTime=mtime;
+d.append(buildStamp(m,mtime,pendingMsgs.has(s.key)));
 insertMessageLine(line,mtime,s.key);
 ensureDaySep(mtime,line);
 if(initialDone&&pinned)box.scrollTop=box.scrollHeight;
@@ -1628,12 +1667,25 @@ $("backBtn").onclick=showChatsPage;
 async function push(m){
  if(!cur||!peer||!me||!prof)throw new Error("افتح محادثة صالحة أولًا");
  const targetPeer=peer,targetChat=cur,sender=me,senderProfile=prof;
- if(targetPeer.global){const r=db.ref("chat").push({uid:sender.uid,name:senderProfile.name||"مستخدم",photo:senderProfile.photo||"",...m,time:TS()});notifyNow("");return r;}
+ if(targetPeer.global){
+  const r=db.ref("chat").push({uid:sender.uid,name:senderProfile.name||"مستخدم",photo:senderProfile.photo||"",...m,time:TS()});
+  if(r&&r.key){
+   pendingMsgs.add(r.key);
+   Promise.resolve(r).then(()=>{pendingMsgs.delete(r.key);refreshStamp(r.key);},()=>{pendingMsgs.delete(r.key);refreshStamp(r.key);});
+  }
+  notifyNow("");return r;
+ }
  const up={},last=m.text||"📷 صورة",id=db.ref().push().key;
+ pendingMsgs.add(id);
  up["chats/"+targetChat+"/messages/"+id]={uid:sender.uid,name:senderProfile.name||"مستخدم",photo:senderProfile.photo||"",...m,time:TS()};
  up["userChats/"+sender.uid+"/"+targetChat]={with:targetPeer.uid,last,time:TS()};
  up["userChats/"+targetPeer.uid+"/"+targetChat]={with:sender.uid,last,time:TS()};
- await db.ref().update(up);
+ try{
+  await db.ref().update(up);
+ }finally{
+  pendingMsgs.delete(id);
+  refreshStamp(id);
+ }
  notifyNow(targetPeer.uid);
 }
 /* نداء مباشر للمُرسل بعد الإرسال، عشان الإشعار يوصل في نفس اللحظة */
