@@ -937,11 +937,22 @@ function initGoogleOneTap(){
  });
  google.accounts.id.prompt();
 }
+/* البوب-أب بيتقفل في متصفح التطبيق (Custom Tab / WebView) فمابيحصلش حاجة. لو المتصفح
+   رفض النافذة بنكمل بالتحويل، والنتيجة بترجع لوحدها عن طريق getRedirectResult عند التحميل. */
+function signInWithFallback(inst,provider){
+ return inst.signInWithPopup(provider).catch(e=>{
+  const code=(e&&e.code)||"";
+  if(code==="auth/popup-blocked"||code==="auth/operation-not-supported-in-this-environment"||code==="auth/web-storage-unsupported"){
+   return inst.signInWithRedirect(provider);
+  }
+  throw e;
+ });
+}
 function social(provider){
  /* signInWithPopup لازم يتنادى في نفس لحظة الضغط: من غير await قبله */
  let p;
  try{
-  p=auth.signInWithPopup(provider);
+  p=signInWithFallback(auth,provider);
  }catch(e){
   toast((e&&e.message)||"فشل تسجيل الدخول");
   return;
@@ -1294,6 +1305,13 @@ function acctReady(uid){
  return false;
 }
 function chooserNeeded(){
+ /* التطبيق بيفتح الموقع بـ?app=1 عشان يسجّل الدخول: شاشة الاختيار بتوقّفه في النص،
+    فبندخله على طول لو فيه حساب شغّال، ولو مفيش بنوريه شاشة الدخول نفسها */
+ if(APP_HANDOFF){
+  const act=acctActive();
+  if(act&&acctLive(act)){acctSetEntered(act);return false;}
+  return false;
+ }
  const st=acctState();
  if(!st.slots.length)return false;
  const entered=acctEntered();
@@ -1352,7 +1370,7 @@ function acctPickDead(uid){
  const inst=pick.auth;
  let p;
  try{
-  p=inst.signInWithPopup(googleProvider(slot.email));
+  p=signInWithFallback(inst,googleProvider(slot.email));
  }catch(e){
   return toast((e&&e.message)||"فشل تسجيل الدخول");
  }
@@ -1416,11 +1434,14 @@ function acctAuthChanged(user,inst){
  if(inst!==ACTIVE_INST)return;
  if(!user){
   if(chooserNeeded()){renderChooser();show("chooser");return;}
-  if(!acctActive()){me=null;prof=null;myPhone="";stopAll();show("login");initGoogleOneTap();}
+  /* في دخول التطبيق الحساب المتسجّل ممكن تكون جلسته ميتة: بنوريه شاشة الدخول بدل شاشة فاضية */
+  if(!acctActive()||APP_HANDOFF){me=null;prof=null;myPhone="";stopAll();show("login");initGoogleOneTap();}
   return;
  }
  /* لو شاشة الاختيار لازمة، مفيش بوت تلقائي: بنحدّث الشاشة بس */
  if(chooserNeeded()){renderChooser();return;}
+ /* في دخول التطبيق اللي دخل دلوقتي هو الحساب اللي بيتبعت للتطبيق، حتى لو فيه حساب تاني متسجّل */
+ if(APP_HANDOFF){const a0=acctActive();if(a0!==user.uid){acctUpsert({uid:user.uid,inst:inst,email:user.email||""});acctSetActive(user.uid);acctSetEntered(user.uid);}}
  const act=acctActive();
  /* me ما بيتغيّرش غير للحساب النشط، وهو نفسه الحساب اللي على تطبيق فايربيز الشغال */
  if(act&&act!==user.uid)return;
@@ -1436,6 +1457,9 @@ const OTHER_INST=ACTIVE_INST==="alt"?"default":"alt";
 auth.onAuthStateChanged(user=>{acctMarkSeen(ACTIVE_INST);acctAuthChanged(user,ACTIVE_INST);});
 try{const _oa=authOfInst(OTHER_INST);if(_oa)_oa.onAuthStateChanged(()=>acctMarkSeen(OTHER_INST));}catch(e){console.warn("other auth listener",e);}
 setTimeout(()=>{acctMarkSeen("default");acctMarkSeen("alt");},2500);
+/* لو الدخول اتعمل بالتحويل (متصفح التطبيق) النتيجة بترجع هنا */
+try{auth.getRedirectResult().catch(()=>{});}catch(e){}
+try{const _ra=authOfInst(OTHER_INST);if(_ra&&_ra!==auth)_ra.getRedirectResult().catch(()=>{});}catch(e){}
 /* سجل المستخدم بيتكتب من رسايله هو: كل واحد بيكتب سجله بنفسه، مفيش كتابة على حساب حد تاني */
 async function healOwnRecord(uid){
  try{
