@@ -1,8 +1,8 @@
 {
-  "version": 184,
-  "versionName": "4.64",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v184.apk",
-  "size": 2947984,
-  "md5": "999e5cb4cd590e838e8dd40ad1d1e406",
-  "note": "رجوع لآخر نسخة مستقرة"
+  "version": 185,
+  "versionName": "4.65",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v185.apk",
+  "size": 2952080,
+  "md5": "9ea9252a405f20755dd8932a920579b2",
+  "note": "إصلاح الكراش: التطبيق كان بيقفل أول ما يفتح. وزرار إلغاء لتنزيل التحديث، وفحص التحديث أول ما تفتح التطبيق مع نقطة على تاب الإعدادات، واسم حسابك تحت اسم التطبيق."
 }
