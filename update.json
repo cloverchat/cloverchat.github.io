@@ -1,8 +1,8 @@
 {
-  "version": 191,
-  "versionName": "4.71",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v191.apk",
+  "version": 192,
+  "versionName": "4.72",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v192.apk",
   "size": 2956176,
-  "md5": "ed2494c01d84d6687e159010df6bd079",
-  "note": "إصلاح رابط الدخول: كل محاولة بتاخد رابط جديد، والرابط المستعمل مبيتعادش."
+  "md5": "99d030921577e050c7c2b28859da6dd1",
+  "note": "التطبيق بقى بحساب واحد بس: شيلنا إضافة حساب تاني وتبديل الحسابات. الدخول وتسجيل الخروج زي ما هما."
 }
