@@ -29,6 +29,8 @@ const TS=()=>Date.now();
 let me=null,prof=null,peer=null,cur=null,msgRef=null,listRef=null;
 const VAPID="BEkX4N0YIdb_AlzQr1ped8Vk1a2bs4jMbUjEUJwFjnxJv4c3x7P8128WjieKDrkn73QKj_V7QRxslkcFo4ya4TU";
 const PUSH_BASE="https://cloverchat-push.eldinalam91.workers.dev";
+/* وركر الهاندأوف لوحده: ده اللي بيصدر الكود مرة واحدة، ومش نفس وركر الإشعارات */
+const HANDOFF_BASE="https://cloverchat-handoff.eldinalam91.workers.dev";
 const cache=Object.create(null),profileRefs=Object.create(null);
 let myPhone="",newPhoto=null,lp="",sending=false,bootUid=null;
 let aiMode=false,aiHistory=[],aiMsgs=[],replyTarget=null;
@@ -975,7 +977,7 @@ function appHandoff(user){
   sessionStorage.setItem(APP_HANDOFF_KEY,"1");
  }catch(e){return;}
  /* الرابط مابقهوش توكن: كود بيستخدم مرة واحدة وبيموت بعد ٦٠ ثانية، والتطبيق بيستبدله بجلسته */
- user.getIdToken().then(idToken=>fetch(PUSH_BASE+"/handoff",{
+ user.getIdToken().then(idToken=>fetch(HANDOFF_BASE+"/handoff",{
   method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({idToken:idToken})
  })).then(r=>r.json()).then(d=>{
   if(!d||!d.nonce)throw new Error((d&&(d.err||d.error))||"handoff");
