@@ -1,9 +1,9 @@
 {
-  "version": 210,
-  "versionName": "4.90",
-  "apk": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v210.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v210.apk",
+  "version": 211,
+  "versionName": "4.91",
+  "apk": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v211.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v211.apk",
   "size": 2968616,
-  "md5": "9be82f458af04a6b8a9f37ead328497d",
-  "note": "زرار التحديث قصير وواضح، والرسايل الجديدة بتظهر أول ما الإشعار يوصل."
+  "md5": "e1a9220dd53d1585a445744fe0607db7",
+  "note": "زرار التحديث بيقرا آخر إصدار لحظة الدوس، ولو فيه أحدث من اللي نزل بينزّل الجديد بدل ما يثبّت القديم."
 }
