@@ -1,8 +1,8 @@
 {
-  "version": 181,
-  "versionName": "4.61",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v181.apk",
+  "version": 182,
+  "versionName": "4.62",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v182.apk",
   "size": 2947984,
-  "md5": "72464d60a6c746c795189c72bb07eaf5",
-  "note": "علامة Clover AI بقت النجمة الخضراء اللي انت بعتها، والشات العام بقى أيقونة محادثة — الاتنين مرسومين في التطبيق ومش صور بتحمل من النت"
+  "md5": "d1a48b3efc0e8bc59cd9ee7b2d773371",
+  "note": "إصلاح: الملف الشخصي رجع يفتح عادي من غير كراش"
 }
