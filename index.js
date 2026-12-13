@@ -176,8 +176,21 @@ async function showMsgActions(m,key,line,isAi){
   deleteMessage(key,line);
  }
 }
-/* إصدار الموقع = رقم الـcache-buster اللي في index.html */
-const SITE_VER="20261213-58";
+/* إصدار الموقع = رقم الـcache-buster اللي الصفحة حمّلت بيه index.js نفسه.
+   قبل كده كان ثابت في الكود، فأول ما الـbuster يتغيّر الرقم بيفضل قديم والناس
+   اللي قفلت النافذة مش بتشوف إشعار التحديث تاني. دلوقتي مستحيل يختلف عن المنشور. */
+const SITE_VER=(function(){
+ try{
+  const cur=document.currentScript&&document.currentScript.src;
+  if(cur){const m=/[?&]v=([^&]+)/.exec(cur);if(m)return m[1];}
+  const list=document.getElementsByTagName("script");
+  for(let i=0;i<list.length;i++){
+   const src=list[i].src||"";
+   if(src.indexOf("index.js")>=0){const m=/[?&]v=([^&]+)/.exec(src);if(m)return m[1];}
+  }
+ }catch(e){}
+ return "0";
+})();
 const SITE_NOTES=[
  "العلامات بقت زي التطبيق: ✓ اتبعتت، ✓✓ وصلت، ✓✓ زرقا لما تتقرأ، و⏳ وهي بتتبعت",
  "خط Tajawal بقى هو خط الموقع كله",
