@@ -810,7 +810,10 @@ function showSendFailure(id,chatId,m,err){
  const line=messageLine(id);
  if(!line)return;
  if(line.nextElementSibling&&line.nextElementSibling.classList&&line.nextElementSibling.classList.contains("fail-row"))return;
- const auth=/permission-denied|unauthenticated|auth\/|invalid-credential|token/i.test(String((err&&(err.code||err.message))||""));
+ /* permission-denied معناها إن القواعد رفضت الرسالة نفسها، مش إن الجلسة خلصت.
+    الجلسة بس هي اللي بتودّي لشاشة تسجيل الدخول. */
+ const raw=String((err&&(err.code||err.message))||"");
+ const auth=/unauthenticated|auth\/invalid|invalid-credential|user-token-expired|auth\/user-token|token-expired/i.test(raw);
  const row=document.createElement("div");
  row.className="fail-row";
  const t=document.createElement("span");
