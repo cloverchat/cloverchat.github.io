@@ -271,5 +271,16 @@ const root={
 
 return root;
 };
-window.store=window.storeFor(firebase.app());
-window.db=window.store;
+/* الملف ده بيتحمّل قبل index.js اللي بيعمل initializeApp، فممنوع نطلب firebase.app() هنا:
+   بنحلّ التطبيق الافتراضي أول استخدام، وبنكاش النتيجة بعد كده */
+var _defaultStore=null;
+function resolveStore(){
+ if(_defaultStore)return _defaultStore;
+ if(!firebase.apps||!firebase.apps.length)throw new Error("store: Firebase app not ready");
+ _defaultStore=window.storeFor(firebase.app());
+ return _defaultStore;
+}
+/* بروكسي: القراءة نفسها مابتلمسش فايربيز، وأول استخدام بيحلّ التطبيق الافتراضي وقتها */
+var _lazyStore=new Proxy({},{get:function(t,k){return resolveStore()[k];}});
+window.store=_lazyStore;
+window.db=_lazyStore;

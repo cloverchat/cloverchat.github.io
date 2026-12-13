@@ -1090,7 +1090,7 @@ function acctPhone(s){
 function acctSwitch(uid){
  if(uid===acctActive())return;
  const a=authFor(uid);
- if(!a||!a.currentUser)return acctPick(uid);
+ if(acctDead[uid]||!a||!a.currentUser)return acctPick(uid);
  setActiveInst(instFor(uid)||"default");acctSetActive(uid);location.reload();
 }
 /* الشيل بيعدّي بالحساب اللي بيتشال نفسه: القواعد بتسمح لكل حساب بمساره هو بس،
@@ -1122,6 +1122,13 @@ async function acctFinishRemove(uid){
    await a.signOut();
   } else { res="nosession"; }
  }catch(e){res="err:"+((e&&e.message)||e);console.warn("acct remove token",e);}
+ /* الحساب اللي بيتشال ميفضلوش جلسة على أي تطبيق */
+ for(const inst of ["default","alt"]){
+  try{
+   const a2=authOfInst(inst);
+   if(a2&&a2.currentUser&&a2.currentUser.uid===uid)await a2.signOut();
+  }catch(e){console.warn("acct remove signout",inst,e);}
+ }
  try{localStorage.setItem("cc_last_remove",res);}catch(e){}
  const st=acctState();
  st.slots=st.slots.filter(x=>x.uid!==uid);
@@ -1145,18 +1152,20 @@ function acctFreeInstance(){
  const def=firebase.auth();
  const alt=altAuth();
  const saved=new Set(acctState().slots.map(x=>x.uid));
+ /* تطبيق فاضي الأول، وبعده تطبيق فيه جلسة مش محفوظة (يعني قديمة)، وممنوع نسجّل
+    دخول على تطبيق شايل جلسة حساب محفوظ — كده كنا بنضيّع جلسة حد */
  if(!def.currentUser)return {auth:def,inst:"default"};
  if(alt&&!alt.currentUser)return {auth:alt,inst:"alt"};
- if(!saved.has(def.currentUser.uid))return {auth:def,inst:"default"};
+ if(def.currentUser&&!saved.has(def.currentUser.uid))return {auth:def,inst:"default"};
  if(alt&&alt.currentUser&&!saved.has(alt.currentUser.uid))return {auth:alt,inst:"alt"};
- return {auth:alt,inst:"alt"};
+ return null;
 }
 function acctAdd(){
  const st=acctState();
  if(st.slots.length>=2)return toast("الحد حسابين على المتصفح");
  const pick=acctFreeInstance();
+ if(!pick)return toast("مفيش مكان لحساب تاني في المتصفح ده");
  const alt=pick.auth;
- if(!alt)return toast("مش قادر أجهّز الحساب التاني في المتصفح ده");
  /* signInWithPopup لازم يتنادى قبل أي await، وإلا المتصفح بيعتبر إن ضغطة المستخدم خلصت
     ويمنع النافذة، والنتيجة إن مفيش حاجة بتحصل خالص */
  let p;
@@ -1169,7 +1178,7 @@ function acctAdd(){
   try{alt.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
   const u=alt.currentUser;
   if(!u)return toast("الحساب التاني ما اتسجّلش");
-  if(u.uid===acctActive())return toast("ده نفس الحساب الشغال");
+  if(u.uid===acctActive()){try{alt.signOut();}catch(e){}return toast("ده نفس الحساب الشغال");}
   acctUpsert({uid:u.uid,inst:pick.inst,email:u.email||"",name:u.displayName||"",photo:u.photoURL||"",phone:""});
   setActiveInst(pick.inst);acctSetEntered(u.uid);acctSetActive(u.uid);location.reload();
  }).catch(e=>{
@@ -1246,6 +1255,37 @@ function acctSettled(uid){
  return acctSeen.default&&acctSeen.alt;
 }
 function acctLive(uid){const a=authFor(uid);return !!(a&&a.currentUser&&a.currentUser.uid===uid);}
+/* الجلسة اللي التوكن بتاعها مش بيتجدّد مش جلسة: لازم تتحسب "محتاج تسجيل دخول" قبل ما
+   الضغط يوديه لتطبيق كل قراءة فيه هتفشل */
+const acctChecked=Object.create(null),acctDead=Object.create(null),acctChecking=Object.create(null);
+function refreshChooser(){const c=$("chooser");if(c&&!c.hidden)renderChooser();}
+function acctCheck(uid){
+ if(acctChecked[uid]||acctChecking[uid])return acctChecking[uid]||Promise.resolve(acctDead[uid]===true);
+ const a=acctLive(uid)?authFor(uid):null;
+ if(!a){acctChecked[uid]=true;return Promise.resolve(true);}
+ let p;
+ try{p=a.currentUser.getIdToken(true);}catch(e){p=Promise.reject(e);}
+ acctChecking[uid]=p.then(()=>false).catch(e=>{
+  const code=(e&&e.code)||"";
+  /* النت مقطوع مش عطل في الجلسة: مبنحكمش عليها من غير اتصال */
+  if(code==="auth/network-request-failed"||navigator.onLine===false)return false;
+  acctDead[uid]=true;return true;
+ }).then(dead=>{
+  delete acctChecking[uid];
+  acctChecked[uid]=true;
+  refreshChooser();
+  return dead;
+ });
+ return acctChecking[uid];
+}
+function acctReady(uid){
+ if(!acctSettled(uid))return false;
+ if(acctChecked[uid])return true;
+ if(!acctLive(uid)){acctChecked[uid]=true;return true;}
+ acctCheck(uid);
+ setTimeout(()=>{if(!acctChecked[uid]){acctChecked[uid]=true;refreshChooser();}},3000);
+ return false;
+}
 function chooserNeeded(){
  const st=acctState();
  if(!st.slots.length)return false;
@@ -1269,8 +1309,8 @@ function renderChooser(){
   const ph=document.createElement("div");ph.className="acct-ph";
   const phv=acctPhone(s);
   if(phv){const b=document.createElement("bdi");b.textContent=phv;ph.append(b);}
-  const ready=acctSettled(s.uid);
-  const dead=ready&&!acctLive(s.uid);
+  const ready=acctReady(s.uid);
+  const dead=!!acctChecked[s.uid]&&(!!acctDead[s.uid]||!acctLive(s.uid));
   tx.append(nm,ph);
   if(dead){
    const t=document.createElement("div");t.className="acct-dead";t.textContent="محتاج تسجيل دخول";
@@ -1288,16 +1328,21 @@ function renderChooser(){
  if(add)add.hidden=st.slots.length>=2;
 }
 function acctPick(uid){
- /* الجلسة موجودة: بنفتح على تطبيق الحساب ده نفسه، من غير أي تسجيل دخول */
- const live=instFor(uid);
- if(live){setActiveInst(live);acctSetEntered(uid);acctSetActive(uid);location.reload();return;}
+ /* الجلسة موجودة والتوكن بيتجدّد: بنفتح على تطبيق الحساب ده نفسه، من غير أي تسجيل دخول */
+ if(!acctDead[uid]){
+  const live=instFor(uid);
+  if(live){setActiveInst(live);acctSetEntered(uid);acctSetActive(uid);location.reload();return;}
+ }
+ acctPickDead(uid);
+}
+function acctPickDead(uid){
  /* جلسة ميتة أو مش موجودة: تسجيل دخول جوجل بنفس الحساب المحفوظ، مش بأي حساب تاني.
     signInWithPopup لازم يتنادى في نفس لحظة الضغط، فمفيش أي await قبله */
  const slot=acctSlot(uid)||{};
  /* التطبيق الفاضي: مش بنسجّل دخول على تطبيق فيه جلسة حساب تاني، عشان ما نضيّعش جلسة حد */
  const pick=acctFreeInstance();
+ if(!pick)return toast("مفيش مكان لحساب تاني في المتصفح ده");
  const inst=pick.auth;
- if(!inst)return toast("مش قادر أفتح تسجيل الدخول");
  let p;
  try{
   p=inst.signInWithPopup(googleProvider(slot.email));
@@ -1313,6 +1358,7 @@ function acctPick(uid){
    return toast("الحساب اللي دخلت بيه مش «"+acctLabel(slot)+"» — جرّب تاني");
   }
   acctUpsert({uid:uid,inst:pick.inst,email:u.email||slot.email||"",name:u.displayName||slot.name||"",photo:u.photoURL||slot.photo||""});
+  acctChecked[uid]=true;delete acctDead[uid];
   setActiveInst(pick.inst);acctSetEntered(uid);acctSetActive(uid);location.reload();
  }).catch(e=>{
   const code=(e&&e.code)||"";
@@ -1325,8 +1371,8 @@ function acctChooseAnother(){
  const st=acctState();
  if(st.slots.length>=2)return toast("الحد حسابين على المتصفح");
  const pick=acctFreeInstance();
+ if(!pick)return toast("مفيش مكان لحساب تاني في المتصفح ده");
  const a=pick.auth;
- if(!a)return toast("مش قادر أجهّز الحساب التاني في المتصفح ده");
  a.signInWithPopup(googleProvider(""))
   .then(()=>{
    const u=a.currentUser;
@@ -1375,6 +1421,7 @@ function acctAuthChanged(user,inst){
  acctSetEntered(user.uid);
  me=user;bootUid=user.uid;stopAll();
  acctUpsert({uid:user.uid,inst:inst,email:user.email||""});
+ acctChecked[user.uid]=true;delete acctDead[user.uid];
  appHandoff(user);
  boot().catch(e=>{console.error(e);toast("تعذر تحميل الحساب. حاول تاني.");});
 }
@@ -2656,7 +2703,14 @@ document.addEventListener("DOMContentLoaded",icons);icons();
 
 /* ── Quality-of-life safeguards ───────────────────────────────────── */
 /* سطر واحد للاتصال: بيظهر وهو مقطوع وبيتشال أول ما يرجع */
+/* المؤشر تحت القايمة لازم يقول الحقيقة: أخضر "متصل بحسابك" بس لما يكون فيه نت */
+function netState(off){
+ const dot=$("netDot"),lbl=$("netState");
+ if(dot){dot.style.background=off?"#7a8b90":"#18cf79";dot.style.boxShadow=off?"none":"0 0 0 4px rgba(24,207,121,.08),0 0 13px rgba(24,207,121,.5)";}
+ if(lbl)lbl.textContent=off?"مش متصل":"متصل بحسابك";
+}
 function netLine(show,text){
+ netState(!!show);
  let el=document.getElementById("netLine");
  if(!show){if(el)el.remove();document.body.classList.remove("net-down");return;}
  if(!el){el=document.createElement("div");el.id="netLine";el.className="net-line";document.body.append(el);}
@@ -2665,6 +2719,7 @@ function netLine(show,text){
 }
 window.addEventListener("online",()=>netLine(false));
 window.addEventListener("offline",()=>netLine(true,"النت قطع — الرسائل هتتبعت لما يرجع"));
+try{netLine(!navigator.onLine,"النت قطع — الرسائل هتتبعت لما يرجع");}catch(e){}
 window.addEventListener("error",e=>{
  console.error("CloverChat runtime error:",e.error||e.message);
 });
