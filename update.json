@@ -1,8 +1,8 @@
 {
-  "version": 159,
-  "versionName": "4.39",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v159.apk",
+  "version": 160,
+  "versionName": "4.40",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v160.apk",
   "size": 2926915,
-  "md5": "a72f443eadc6601c9f1b41ae3a609cf8",
-  "note": "القايمة رجعت زي نسخة 153 اللي كانت شغالة • سطر التشخيص مش موجود"
+  "md5": "f69265f9526384974cff5c71245f7491",
+  "note": "القايمة بتظهر على طول أول ما تفتح التطبيق، من غير ما تروح لجهة الاتصال أو الإعدادات وترجع • سطر التشخيص مش موجود"
 }
