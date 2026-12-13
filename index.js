@@ -1193,9 +1193,12 @@ function renderChooser(){
   const ph=document.createElement("div");ph.className="acct-ph";
   const phv=acctPhone(s);
   if(phv){const b=document.createElement("bdi");b.textContent=phv;ph.append(b);}
-  else {ph.textContent="محتاج تسجيل دخول";}
-  if(phv&&!acctSettled(s.uid)){ph.textContent="";const b=document.createElement("bdi");b.textContent=phv;ph.append(b);const t=document.createElement("span");t.className="acct-dead";t.textContent=" — محتاج تسجيل دخول";ph.append(t);}
+  const dead=!!phv&&!acctSettled(s.uid);
   tx.append(nm,ph);
+  if(dead){
+   const t=document.createElement("div");t.className="acct-dead";t.textContent="محتاج تسجيل دخول";
+   tx.append(t);
+  }
   const chk=document.createElement("div");chk.className="acct-chk"+(s.uid===acctActive()?" on":"");
   if(s.uid===acctActive())chk.textContent="✓";
   row.append(av,tx,chk);
