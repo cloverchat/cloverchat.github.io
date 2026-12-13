@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="https://cloverchat.github.io/assets/images/cloverchat.webp">
 <link rel="preload" as="image" href="https://cloverchat.github.io/assets/images/cloverchat.webp" fetchpriority="high">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="stylesheet" href="./index.css?v=20261213-87">
+<link rel="stylesheet" href="./index.css?v=20261213-88">
 <script defer src="https://unpkg.com/lucide@1.82.0"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -34,8 +34,8 @@
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js"></script>
-<script defer src="./store.js?v=20261213-87"></script>
-<script defer src="./index.js?v=20261213-87"></script>
+<script defer src="./store.js?v=20261213-88"></script>
+<script defer src="./index.js?v=20261213-88"></script>
 </head>
 <body>
 <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -130,7 +130,6 @@
 <div class="search-wrap">
 <i data-lucide="search" aria-hidden="true"></i>
 <input id="findIn" dir="ltr" placeholder="ابحث عن مستخدم..." aria-label="البحث عن مستخدم" autocomplete="off" autocapitalize="none" spellcheck="false">
-<kbd aria-hidden="true">↵</kbd>
 </div>
 
 <div id="chatList" class="list" role="list" aria-label="المحادثات">
@@ -228,7 +227,7 @@
 <div class="card profile-card" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
 <div class="modal-heading">
 <div><h2 id="profileTitle">ملفك الشخصي</h2></div>
-<button id="pClose" class="icon-btn" type="button" aria-label="إغلاق"><i data-lucide="x" aria-hidden="true"></i></button>
+<button id="pClose" class="icon-btn" type="button" aria-label="رجوع"><i data-lucide="arrow-right" aria-hidden="true"></i></button>
 </div>
 <div class="profile-photo-wrap">
 <img id="pAv" class="logo round" alt="الصورة الشخصية" width="104" height="104">
@@ -253,7 +252,7 @@
 <script>
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("./sw.js?v=20261213-87").catch(e=>console.warn("sw failed",e));
+    navigator.serviceWorker.register("./sw.js?v=20261213-88").catch(e=>console.warn("sw failed",e));
   });
 }
 </script>

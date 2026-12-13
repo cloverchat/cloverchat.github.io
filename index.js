@@ -338,11 +338,12 @@ function renderContacts(users,message){
   row.onclick=()=>openChat(user.uid);
   box.append(row);
  });
- status.textContent=message||`تم العثور على ${users.length} حساب مطابق لجهات اتصالك.`;
+ /* سطر واحد زي التطبيق: مفيش عدّادات ولا رسايل نتيجة، والسطر بيظهر بس لما مفيش حاجة */
+ status.textContent=users.length?"":"لم تتم مزامنة جهات الاتصال بعد.";
 }
 function loadSavedContacts(){
  const users=savedContacts();
- renderContacts(users,users.length?`جهات اتصالك المحفوظة: ${users.length} حساب.`:"لم تتم مزامنة جهات الاتصال بعد.");
+ renderContacts(users);
 }
 /* شاشة الإعدادات: شاشة لوحدها زي التطبيق، بنفس طريقة صفحة جهات الاتصال */
 function siteVersion(){
@@ -664,7 +665,7 @@ async function syncContacts(phones){
  const merged=[...byUid.values()];
  localStorage.setItem(contactsKey(),JSON.stringify(merged));
  const added=clean.filter(user=>!before.some(old=>old.uid===user.uid)).length;
- renderContacts(merged,merged.length?`تمت المزامنة: ${merged.length} حساب مطابق${added?` (${added} جديد)`:""}.`:"تمت المزامنة. مفيش حسابات CloverChat مرتبطة بأرقام جهات اتصالك.");
+ renderContacts(merged);
 }
 /* مزامنة جهات اتصال Google (People API) + اختيار جهات الاتصال من الجهاز كبديل */
 const CONTACTS_SCOPE="https://www.googleapis.com/auth/contacts.readonly";
