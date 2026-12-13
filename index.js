@@ -45,6 +45,9 @@ function initialAvatar(name,size){
  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
 }
 const LOGO="https://cloverchat.github.io/assets/images/cloverchat.webp";
+/* العلامتين المرسومتين زي التطبيق: شرارة الذكاء وقلم الشات العام (نفس مسارات التطبيق) */
+const MARK_AI='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.4" fill="#1d4a34"/><path d="M12.4 6.2 C12.9 9.6 14.8 11.5 18.2 12 C14.8 12.5 12.9 14.4 12.4 17.8 C11.9 14.4 10 12.5 6.6 12 C10 11.5 11.9 9.6 12.4 6.2 Z" fill="none" stroke="#8fe9b9" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="7.1" cy="17.9" r="1.3" fill="none" stroke="#8fe9b9" stroke-width="1.2"/><path d="M17.4 6.6 L17.4 9.4 M16 8 L18.8 8" fill="none" stroke="#8fe9b9" stroke-width="1.2" stroke-linecap="round"/></svg>';
+const MARK_GENERAL='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.4" fill="#1d4a34"/><path d="M7 6.4 L17 6.4 A2.2 2.2 0 0 1 19.2 8.6 L19.2 14.2 A2.2 2.2 0 0 1 17 16.4 L11 16.4 L7.4 19.4 L7.4 16.4 A2.2 2.2 0 0 1 4.8 14.2 L4.8 8.6 A2.2 2.2 0 0 1 7 6.4 Z" fill="none" stroke="#8fe9b9" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><path d="M8.4 10.2 L15.6 10.2 M8.4 13 L13.4 13" fill="none" stroke="#8fe9b9" stroke-width="1.2" stroke-linecap="round"/></svg>';
 const TS=()=>Date.now();
 let me=null,prof=null,peer=null,cur=null,msgRef=null,listRef=null;
 const VAPID="BEkX4N0YIdb_AlzQr1ped8Vk1a2bs4jMbUjEUJwFjnxJv4c3x7P8128WjieKDrkn73QKj_V7QRxslkcFo4ya4TU";
@@ -225,37 +228,11 @@ const SITE_VER=(function(){
  }catch(e){}
  return "0";
 })();
-/* "الجديد في هذا التحديث" بيتقري من نفس مصدر معلومات التحديث اللي التطبيق بيقرا منه
-   (update.json)، فاللي بيتقال كل مرة هو آخر إصدار فعلاً. قبل كده كانت قايمة ثابتة
-   بتتقال مع كل نشر حتى لو مفيش جديد. ولو المصدر مش متاح منعرضش حاجة خالص بدل كلام قديم. */
-function loadLatestNotes(){
- return fetch("update.json?ts="+Date.now(),{cache:"no-store"})
-  .then(r=>r.ok?r.json():null)
-  .then(d=>{
-   if(!d)return [];
-   const out=[];
-   const note=String(d.note||"");
-   note.split("•").forEach(part=>{
-    const line=part.trim();
-    if(line)out.push(line);
-   });
-   const ver=d.versionName?("نسخة "+d.versionName):(d.version?"نسخة "+d.version:"");
-   if(ver)out.push(ver);
-   return out;
-  })
-  .catch(()=>[]);
-}
 function maybeShowUpdate(){
  try{
   const seen=localStorage.getItem("cc_seen_ver")||"";
   if(seen===SITE_VER)return;
   localStorage.setItem("cc_seen_ver",SITE_VER);
-  setTimeout(()=>{
-   loadLatestNotes().then(lines=>{
-    if(!lines.length)return;
-    ccDialog({title:"الجديد في هذا التحديث",lines:lines,confirm:"تمام",cancel:false}).catch(()=>{});
-   });
-  },600);
  }catch(e){}
 }
 /* صف التحديث زي التطبيق: أول ما تتنزّل نسخة جديدة من الموقع نقوله يحدّث */
@@ -1784,12 +1761,12 @@ function watchList(){
    const fragment=document.createDocumentFragment();
    const ai=document.createElement("div");
    ai.className="row ai-chat-row";ai.id="aiChatRow";ai.setAttribute("role","button");ai.tabIndex=0;
-   ai.innerHTML='<span class="ai-avatar"><i data-lucide="sparkles"></i></span><div class="t"><b>Clover AI</b><div class="l">مساعدك الذكي</div></div><span class="ai-tag">AI</span>';
+   ai.innerHTML='<span class="ai-avatar">'+MARK_AI+'</span><div class="t"><b>Clover AI</b><div class="l">مساعدك الذكي</div></div><span class="ai-tag">AI</span>';
    ai.onclick=()=>openAIChat();
    ai.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openAIChat();}};
    fragment.append(ai);
    const g=document.createElement("div");g.className="row"+(cur==="__global"?" on":"");g.dataset.chatId="__global";
-   const ga=document.createElement("img");ga.className="av";ga.src=LOGO;ga.alt="";
+   const ga=document.createElement("span");ga.className="av-mark";ga.innerHTML=MARK_GENERAL;
    const gt=document.createElement("div");gt.className="t";
    const gn=document.createElement("b");gn.textContent="🌍 الشات العام";
    const gl=document.createElement("div");gl.className="l";gl.textContent="📌 مجموعة مثبتة للجميع";
