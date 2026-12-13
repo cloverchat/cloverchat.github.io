@@ -974,11 +974,12 @@ function appHandoff(user){
   if(sessionStorage.getItem(APP_HANDOFF_KEY)==="1")return;
   sessionStorage.setItem(APP_HANDOFF_KEY,"1");
  }catch(e){return;}
- user.getIdToken().then(idToken=>{
-  const refresh=user.refreshToken||(user.stsTokenManager&&user.stsTokenManager.refreshToken)||"";
-  location.href="alamchat://auth#id_token="+encodeURIComponent(idToken)+
-   "&refresh_token="+encodeURIComponent(refresh)+
-   "&uid="+encodeURIComponent(user.uid);
+ /* الرابط مابقهوش توكن: كود بيستخدم مرة واحدة وبيموت بعد ٦٠ ثانية، والتطبيق بيستبدله بجلسته */
+ user.getIdToken().then(idToken=>fetch(PUSH_BASE+"/handoff",{
+  method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({idToken:idToken})
+ })).then(r=>r.json()).then(d=>{
+  if(!d||!d.nonce)throw new Error((d&&(d.err||d.error))||"handoff");
+  location.href="alamchat://auth?n="+encodeURIComponent(d.nonce);
  }).catch(e=>{
   console.warn("App handoff failed",e);
   try{sessionStorage.removeItem(APP_HANDOFF_KEY);}catch(x){}
