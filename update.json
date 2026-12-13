@@ -1,8 +1,8 @@
 {
-  "version": 200,
-  "versionName": "4.80",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v200.apk",
+  "version": 202,
+  "versionName": "4.82",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v202.apk",
   "size": 2960424,
-  "md5": "560361ec2ed8586b17580212c3073933",
-  "note": "أيقونات الشريط السفلي بقت من عيلة واحدة بنفس الوزن، والاسم وآخر رسالة في القايمة بقوا في ناحية اليمين جنب الصورة."
+  "md5": "0647c5893e959f8fa24b1c40a30c3994",
+  "note": "إصلاح الدخول الفاضي: التطبيق مايفتحش على حساب من غير معرّف، ولو الجلسة ناقصة بيمسحها ويرجعك لشاشة الدخول."
 }
