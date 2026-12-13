@@ -978,8 +978,29 @@ function signInWithFallback(inst,provider){
   throw e;
  });
 }
+/* فشل الدخول بيتقال بكلمات التطبيق نفسها، وزرار «جرّب تاني» بيرجع لنفس مسار الدخول
+   اللي التطبيق بيفتحه (?app=1) عشان ما يبقاش فيه قاموسين لمشكلة واحدة */
+const AUTH_FAIL_TX="الدخول مكتملش من ناحية الحساب — اضغط الدخول عبر الموقع تاني";
+const AUTH_ATTEMPT_KEY="cc_auth_attempt";
+function authAttemptStart(){
+ try{sessionStorage.setItem(AUTH_ATTEMPT_KEY,"1");}catch(e){}
+ authFailHide();
+}
+function authAttemptDone(){
+ try{sessionStorage.removeItem(AUTH_ATTEMPT_KEY);}catch(e){}
+}
+function authAttemptPending(){
+ try{return sessionStorage.getItem(AUTH_ATTEMPT_KEY)==="1";}catch(e){return false;}
+}
+function authFailShow(){
+ const box=$("authFail");if(!box)return;
+ const tx=$("authFailTx");if(tx)tx.textContent=AUTH_FAIL_TX;
+ box.hidden=false;
+}
+function authFailHide(){const box=$("authFail");if(box)box.hidden=true;}
 function social(provider){
  /* signInWithPopup لازم يتنادى في نفس لحظة الضغط: من غير await قبله */
+ authAttemptStart();
  let p;
  try{
   p=signInWithFallback(auth,provider);
@@ -1345,6 +1366,7 @@ function acctAppSignIn(){
   const slot=acctSlot(uid)||{};if(!slot.email)return;
   const pick=acctFreeInstance();if(!pick)return;
   sessionStorage.setItem(APP_SIGNIN_KEY,"1");
+  authAttemptStart();
   setActiveInst(pick.inst);
   pick.auth.signInWithRedirect(googleProvider(slot.email));
  }catch(e){console.warn("app sign-in",e);}
@@ -1414,6 +1436,7 @@ function acctPickDead(uid){
  const pick=acctFreeInstance();
  if(!pick)return toast("مفيش مكان لحساب تاني في المتصفح ده");
  const inst=pick.auth;
+ authAttemptStart();
  let p;
  try{
   p=signInWithFallback(inst,googleProvider(slot.email));
@@ -1473,6 +1496,7 @@ function appHandoff(user){
  }).catch(e=>{
   console.warn("App handoff failed",e);
   try{sessionStorage.removeItem(APP_HANDOFF_KEY);}catch(x){}
+  authFailShow();
  });
 }
 function acctAuthChanged(user,inst){
@@ -1482,6 +1506,8 @@ function acctAuthChanged(user,inst){
   if(chooserNeeded()){renderChooser();show("chooser");return;}
   /* في دخول التطبيق الحساب المتسجّل ممكن تكون جلسته ميتة: بنوريه شاشة الدخول بدل شاشة فاضية */
   if(!acctActive()||APP_HANDOFF){me=null;prof=null;myPhone="";stopAll();show("login");initGoogleOneTap();}
+  /* محاولة دخول خلصت من غير حساب صالح: بنقولها بنفس جملة التطبيق ونعرض «جرّب تاني» */
+  if(authAttemptPending()){authAttemptDone();authFailShow();}
   return;
  }
  /* لو شاشة الاختيار لازمة، مفيش بوت تلقائي: بنحدّث الشاشة بس */
@@ -1496,6 +1522,7 @@ function acctAuthChanged(user,inst){
  me=user;bootUid=user.uid;stopAll();
  acctUpsert({uid:user.uid,inst:inst,email:user.email||""});
  acctChecked[user.uid]=true;delete acctDead[user.uid];
+ authAttemptDone();
  appHandoff(user);
  boot().catch(e=>{console.error(e);toast("تعذر تحميل الحساب. حاول تاني.");});
 }
@@ -2744,6 +2771,7 @@ $("tabContacts").onclick=()=>{showContactsPage();setTab("tabContacts");};
 $("tabSettings").onclick=()=>{showSettingsPage();};
 $("tabProfile").onclick=()=>{setTab("tabProfile");openProfile();};
 $("profBtn").onclick=()=>{showSettingsPage();};
+try{const rb=$("authRetry");if(rb)rb.onclick=()=>{authFailHide();try{location.href=location.pathname+"?app=1";}catch(e){location.reload();}};}catch(e){}
 $("pClose").onclick=e=>{
  if(e){e.preventDefault();e.stopPropagation();}
  closeProfile(false);

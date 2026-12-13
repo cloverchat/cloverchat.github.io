@@ -1123,3 +1123,8 @@ body{background:var(--bg)}
 @media(max-width:760px){
  .app.contacts-mode .side{display:none}
 }
+
+/* فشل الدخول: جملة واحدة بكلمات التطبيق وزرار واحد، وما بيظهروش غير بعد فشل */
+.auth-fail{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,120,120,.08);border:1px solid rgba(255,120,120,.22);display:flex;flex-direction:column;gap:10px}
+.auth-fail-tx{color:#ffb4a2;font-size:.82rem;line-height:1.85;text-align:center}
+.auth-fail .btn{width:100%;margin:0;min-height:44px}
