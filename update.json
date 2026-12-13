@@ -1,8 +1,8 @@
 {
-  "version": 183,
-  "versionName": "4.63",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v183.apk",
+  "version": 184,
+  "versionName": "4.64",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v184.apk",
   "size": 2947984,
-  "md5": "484c651448b8b49b7b0a1e710a1d4fb9",
-  "note": "بقى فيه زرار إلغاء أثناء تنزيل التحديث"
+  "md5": "999e5cb4cd590e838e8dd40ad1d1e406",
+  "note": "رجوع لآخر نسخة مستقرة"
 }
