@@ -1,8 +1,8 @@
 {
-  "version": 153,
-  "versionName": "4.33",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v153.apk",
+  "version": 154,
+  "versionName": "4.34",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v154.apk",
   "size": 2926915,
-  "md5": "3821bf145960478e6b0b6b33a6865c15",
-  "note": "القايمة بتفتح من الكاش، ورد فاضي مش بيمسحها. نص الإشعار بقى «شغال في الخلفية لأداء أفضل»"
+  "md5": "d1622c2dced9f056605954e34f1e96d2",
+  "note": "قايمة الحساب القديم مش هتظهر بعد التبديل، والقايمة بتفضل على حالة التحميل لحد ما بيانات الحساب الشغال توصل"
 }
