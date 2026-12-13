@@ -1899,7 +1899,7 @@ if(m.text){
 const replyBtn=document.createElement("button");
 replyBtn.type="button";
 replyBtn.className="reply-btn";
-replyBtn.textContent="↩";
+replyBtn.textContent="رد";
 replyBtn.title="الرد على الرسالة";
 replyBtn.setAttribute("aria-label","الرد على الرسالة");
 replyBtn.onclick=()=>{
@@ -1913,11 +1913,12 @@ actions.className="message-actions";
 const deleteBtn=document.createElement("button");
 deleteBtn.type="button";
 deleteBtn.className="delete-btn";
-deleteBtn.textContent="🗑️";
+deleteBtn.textContent="حذف";
 deleteBtn.title="حذف الرسالة";
 deleteBtn.onclick=()=>deleteMessage(s.key,line);
-if(mine)actions.append(deleteBtn);
+/* زي التطبيق: رد الأول وبعده حذف باللون الأحمر */
 actions.append(replyBtn);
+if(mine)actions.append(deleteBtn);
 line.append(av,d,actions);
 const mtime=msOfMsg(m);
 line._ccMsg=m;line._ccTime=mtime;

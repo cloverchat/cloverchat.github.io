@@ -530,10 +530,34 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .reply-btn:active{transform:scale(.92)}
 
 /* أزرار الرسالة مخفية تمامًا لحد الضغط المطوّل: display:none عشان متنفعش تتلمس
-   أو تتقري بقارئ الشاشة، وأول ما تظهر بتقعد جنب فقاعتها هي بس. */
-.message-actions{display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;align-self:center;flex:none}
+   أو تتقري بقارئ الشاشة، وأول ما تظهر بتقعد فوق فقاعتها هي بس زي كارت التطبيق. */
+.message-line{position:relative}
+.message-actions{
+ display:none;
+ position:absolute;
+ bottom:calc(100% + 6px);
+ z-index:6;
+ flex-direction:row;
+ align-items:center;
+ gap:2px;
+ padding:5px;
+ border-radius:14px;
+ background:#192b31;
+ border:1px solid rgba(205,232,226,.14);
+ box-shadow:0 12px 28px rgba(0,0,0,.5);
+}
+.message-line.mine .message-actions{right:8px}
+.message-line:not(.mine) .message-actions{left:8px}
 .message-line.show-actions .message-actions{display:flex}
 .message-line.show-actions .m{outline:2px solid rgba(32,216,135,.35);outline-offset:2px}
+.message-actions button{
+ border:0;background:transparent;color:#edf5f4;font:inherit;font-size:.82rem;font-weight:700;
+ padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;width:auto;height:auto;
+ display:inline-flex;align-items:center;justify-content:center;
+}
+.message-actions button:active{background:rgba(255,255,255,.09)}
+.message-actions .delete-btn{color:#ff9999;background:rgba(255,85,85,.1)}
+.message-actions .delete-btn:active{background:rgba(255,85,85,.22)}
 .delete-btn{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(255,85,85,.1);border:1px solid rgba(255,100,100,.2);color:#ff9999;font-size:17px;cursor:pointer}
 .delete-btn:hover{background:rgba(255,85,85,.22)}
 .delete-btn:disabled{opacity:.5;cursor:wait}
