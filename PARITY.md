@@ -96,7 +96,7 @@ Status legend: **SAME** · **MISSING** (app has it, site doesn't) · **DIFFERENT
 | 38 | Linked Google/GitHub accounts, link and unlink | yes | yes | SAME |
 | 39 | Phone link/unlink through the Telegram bot | yes | yes | SAME |
 | 40 | Notifications state row | yes | yes | SAME |
-| 41 | Log out with a confirmation | dark confirm dialog | signs out immediately, no confirmation | DIFFERENT |
+| 41 | Log out with a confirmation | dark confirm dialog ("تسجيل الخروج من حسابك؟") | same dialog, same wording | SAME |
 | 42 | Background-service state rows | yes | nothing to report | APP-ONLY |
 | 43 | Update row: version, "تحقق من التحديث", download + install | yes (`UpdateRow`, GitHub release first, site `update.json` as fallback) | no equivalent | APP-ONLY (web equivalent: reload when a new service worker is waiting) |
 | 44 | "الجديد في هذا التحديث" dialog once per version | yes (`seen_ver`) | no | MISSING (web equivalent: the same dialog after a new deploy) |
@@ -121,7 +121,7 @@ Status legend: **SAME** · **MISSING** (app has it, site doesn't) · **DIFFERENT
 | 52b | Stamp arrangement: avatar outside the bubble on the sender's side, time inside at the bottom-left, ticks to the **right** of the time | yes (checked against a device screenshot of v131) | same arrangement after the fix in commit 3 | SAME |
 | 53 | Day separators اليوم / أمس / date | yes | yes | SAME |
 | 54 | Time inside the bubble, Arabic-Indic digits with ص/م | yes (`%02d:%02d` → ٠-٩) | yes (`toLocaleTimeString("ar-EG")`) | SAME |
-| 55 | Dialogs: dark card, rounded, Tajawal | one dark style for every dialog (v131) | browser-native `confirm()` / `alert()` | DIFFERENT (v131) |
+| 55 | Dialogs: dark card, rounded, Tajawal | one dark style for every dialog (v131) | the site now draws the same dialog (surface #192b31, radius 20, hairline border, accent primary button, muted cancel) for delete, logout and unlink | SAME |
 | 56 | Emoji and Arabic glyphs render correctly | fixed in v131 (the compiler had mangled them) | fine | SAME (v131) |
 | 57 | Unread badges, capped at 99+ | yes | yes | SAME |
 | 58 | Chat list: AI row, global row, avatar, name, last message, time | yes | yes | SAME |

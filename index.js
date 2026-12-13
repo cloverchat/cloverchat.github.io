@@ -36,6 +36,50 @@ function clearReply(){
 }
 let chatOpenToken=0,listRenderToken=0;
 
+/* نفس ستايل نوافذ التطبيق (v131): سطح #192b31، زاوية 20، خط رقيق، Tajawal،
+   الزرار الأساسي بلون الـaccent والباقي muted — بدل confirm() بتاع المتصفح */
+function ccDialog(opts){
+ const o=opts||{};
+ return new Promise(resolve=>{
+  const overlay=document.createElement("div");
+  overlay.className="cc-dialog-overlay";
+  const card=document.createElement("div");
+  card.className="cc-dialog";
+  card.setAttribute("role","dialog");
+  card.setAttribute("aria-modal","true");
+  const msg=document.createElement("p");
+  msg.className="cc-dialog-text";
+  msg.textContent=o.text||"";
+  const actions=document.createElement("div");
+  actions.className="cc-dialog-actions";
+  let closed=false;
+  const done=v=>{
+   if(closed)return;
+   closed=true;
+   document.removeEventListener("keydown",onKey,true);
+   overlay.remove();
+   resolve(v);
+  };
+  const cancel=document.createElement("button");
+  cancel.type="button";
+  cancel.className="cc-dialog-btn cancel";
+  cancel.textContent=o.cancel||"إلغاء";
+  cancel.onclick=()=>done(false);
+  const ok=document.createElement("button");
+  ok.type="button";
+  ok.className="cc-dialog-btn primary";
+  ok.textContent=o.confirm||"تم";
+  ok.onclick=()=>done(true);
+  const onKey=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();done(false);}};
+  document.addEventListener("keydown",onKey,true);
+  overlay.addEventListener("click",e=>{if(e.target===overlay)done(false);});
+  actions.append(cancel,ok);
+  card.append(msg,actions);
+  overlay.append(card);
+  document.body.append(overlay);
+  try{ok.focus();}catch(e){}
+ });
+}
 function icons(){
  if(window.lucide?.createIcons)window.lucide.createIcons();
 }
@@ -644,7 +688,18 @@ $("codeBtn").onclick=async()=>{
  finally{b.disabled=false;}
 };
 
-$("suOut").onclick=$("pOut").onclick=async()=>{const b=$("pOut");if(b)b.disabled=true;try{msgCacheClear();await auth.signOut();$("modal").hidden=true;show("login");}catch(e){toast(e.message||"تعذر تسجيل الخروج");}finally{if(b)b.disabled=false;}};
+/* الخروج من الإعدادات بيسأل الأول زي التطبيق، ومن شاشة الإعداد الأولى بيمشي على طول */
+const doLogout=async b=>{
+ if(b)b.disabled=true;
+ try{msgCacheClear();await auth.signOut();$("modal").hidden=true;show("login");}
+ catch(e){toast(e.message||"تعذر تسجيل الخروج");}
+ finally{if(b)b.disabled=false;}
+};
+$("suOut").onclick=()=>doLogout($("suOut"));
+$("pOut").onclick=async()=>{
+ if(!await ccDialog({text:"تسجيل الخروج من حسابك؟",confirm:"خروج"}))return;
+ await doLogout($("pOut"));
+};
 $("suBtn").onclick=async()=>{
  const u=$("suUser").value.trim().toLowerCase().replace(/^@/,"");
  if(!/^[a-z0-9_]{3,20}$/.test(u))return toast("اليوزر 3-20 حرف: إنجليزي وأرقام و _");
@@ -1381,7 +1436,7 @@ async function openAIChat(){
 }
 async function deleteMessage(id,line){
  if(!me||!id||!line)return;
- if(!confirm("هل تريد حذف هذه الرسالة نهائيًا؟"))return;
+ if(!await ccDialog({text:"تحذف الرسالة دي نهائيًا؟",confirm:"حذف"}))return;
  const uid=me.uid,isGlobal=peer?.global,chatId=cur;
  const path=aiMode?"aiChats/"+uid+"/messages/"+id:(isGlobal?"chat/"+id:"chats/"+chatId+"/messages/"+id);
  const btn=line.querySelector(".delete-btn");
@@ -1828,7 +1883,7 @@ async function renderLinked(){
      const fresh=auth.currentUser;
      const count=(fresh.providerData||[]).length;
      if(count<=1)throw new Error("لا يمكن فصل آخر وسيلة دخول لحسابك. اربط وسيلة أخرى أولًا.");
-     if(!confirm("هل تريد إلغاء ربط حساب "+item.name+"؟"))return;
+     if(!await ccDialog({text:"هل تريد إلغاء ربط حساب "+item.name+"؟",confirm:"فصل"}))return;
      await fresh.unlink(item.id);
      await fresh.reload();
      toast("تم إلغاء ربط "+item.name);
@@ -1851,7 +1906,7 @@ async function renderLinked(){
  addTitle("رقم الهاتف");
  addButton(box,myPhone?"✅ الهاتف المرتبط: "+myPhone:"ربط رقم هاتف عبر Telegram",async()=>{
   if(myPhone){
-   if(!confirm("هل تريد إلغاء ربط رقم الهاتف؟"))return;
+   if(!await ccDialog({text:"تفصل رقم الهاتف عن حسابك؟",confirm:"فصل"}))return;
    try{await api("/phone/unlink",{idToken:await current.getIdToken()});myPhone="";toast("تم إلغاء ربط رقم الهاتف");await renderLinked();}
    catch(e){toast(e.message||"تعذر إلغاء ربط الرقم");}
    return;
