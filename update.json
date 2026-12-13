@@ -1,8 +1,8 @@
 {
-  "version": 187,
-  "versionName": "4.67",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v187.apk",
-  "size": 2952080,
-  "md5": "f98569f80b9b7e1ea4e1fa26a6d7ddbf",
-  "note": "الملف الشخصي رجع شغال زي الأول، ومفتاح الإشعارات بيطلب الإذن وبيوديك لإعدادات الإشعارات لو قفلتها، وعلامات صف الذكاء الاصطناعي والشات العام، وشريط سفلي جديد زي تلجرام."
+  "version": 188,
+  "versionName": "4.68",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v188.apk",
+  "size": 2956176,
+  "md5": "94787ed1aba5762a62e91602c94ac29e",
+  "note": "فتح المحادثة من جهات الاتصال بقى بيدخل نفس المحادثة اللي في القائمة، بنفس الرسائل."
 }
