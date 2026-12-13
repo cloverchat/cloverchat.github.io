@@ -1,9 +1,9 @@
 {
-  "version": 207,
-  "versionName": "4.87",
-  "apk": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v207.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v207.apk",
+  "version": 209,
+  "versionName": "4.89",
+  "apk": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v209.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v209.apk",
   "size": 2964520,
-  "md5": "d5f3edd5de04680226a46fa3e4d3130c",
-  "note": "لما السيرفر يبقى مشغول، التطبيق بيبعد بنفسه بدل ما يفضل يخبط، وبيرجع طبيعي أول ما يهدى."
+  "md5": "6d80b66f4342e690c59ed15c3c5f9af7",
+  "note": "صف التحديث بقى سطر واحد: نسختك الحالية، وزرار واحد. لو الجهاز مش سامح للتطبيق يثبّت، هيقولك ويفتحلك شاشة السماح."
 }
