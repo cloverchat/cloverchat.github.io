@@ -1,8 +1,8 @@
 {
-  "version": 190,
-  "versionName": "4.70",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v190.apk",
+  "version": 191,
+  "versionName": "4.71",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v191.apk",
   "size": 2956176,
-  "md5": "b87ec9f42d66e207bdd3a199c02ef372",
-  "note": "نسخة تشخيص: بعد تبديل الحساب بيطلع لك سطر فيه الحساب اللي اتنقلت له، وهل القراءة شغالة."
+  "md5": "ed2494c01d84d6687e159010df6bd079",
+  "note": "إصلاح رابط الدخول: كل محاولة بتاخد رابط جديد، والرابط المستعمل مبيتعادش."
 }
