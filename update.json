@@ -1,8 +1,8 @@
 {
-  "version": 163,
-  "versionName": "4.43",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v163.apk",
+  "version": 164,
+  "versionName": "4.44",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v164.apk",
   "size": 2931011,
-  "md5": "20fd3b971a4dc993f6132746197349ec",
-  "note": "بعد تبديل الحساب القايمة بتظهر على طول من الكاش • أثناء التحميل صفوف هيكلية مكان السبينر • \"لسه مفيش محادثات\" بس لما التحميل يخلص فعلاً"
+  "md5": "84b54f67ae0332e500de3a6ff4241396",
+  "note": "قائمة الحسابات بقت أكبر وأسهل في القراءة: صفوف أعرض وصورة حساب أكبر واسم أوضح"
 }
