@@ -475,6 +475,16 @@ function markListReceipts(items){
   }catch(e){console.warn("receipt list scan",it.id,e);}
  }
 }
+/* العدّاد مصدره واحد: الاستعلام. لو فشل بنقول كده بدل ما نعرض ١ كذبة */
+function setUnreadUnknown(row){
+ if(!row)return;
+ row.classList.add("unread");
+ let badge=row.querySelector(".unread-badge");
+ if(!badge){badge=document.createElement("span");badge.className="unread-badge unread-unknown";row.append(badge);}
+ badge.classList.add("unread-unknown");
+ badge.textContent="?";
+ badge.title="تعذر عدّ الرسائل";
+}
 function setUnread(row,n){
  if(!row)return;
  const count=Math.max(0,Number(n)||0);
@@ -482,6 +492,8 @@ function setUnread(row,n){
  let badge=row.querySelector(".unread-badge");
  if(count>0){
   if(!badge){badge=document.createElement("span");badge.className="unread-badge";row.append(badge);}
+  badge.classList.remove("unread-unknown");
+  badge.removeAttribute("title");
   badge.textContent=count>99?"99+":String(count);
  }else if(badge){badge.remove();}
 }
@@ -503,7 +515,7 @@ async function fillUnreadCounts(items,renderId){
    let n=0;snap.forEach(c=>{const m=c.val()||{};if((m.uid||"")!==me.uid)n++;});
    if(renderId!==listRenderToken||!me)return;
    setUnread(document.querySelector('.row[data-chat-id="'+item.id+'"]'),n);
-  }catch(e){console.warn("تعذر عدّ الرسائل الجديدة",e);}
+  }catch(e){console.warn("تعذر عدّ الرسائل الجديدة",e);setUnreadUnknown(document.querySelector('.row[data-chat-id="'+item.id+'"]'));}
  }
  if(!("__global" in lr)){ touchChatRead("__global"); setUnread(document.querySelector('.row[data-chat-id="__global"]'),0); return; }
  const gseen=lr["__global"]||0;
@@ -793,6 +805,41 @@ const fmt=t=>t?new Date(t).toLocaleTimeString("ar-EG",{
 /* العلامات زي التطبيق بالظبط: ✓ اتبعتت، ✓✓ وصلت، ✓✓ زرقا اتقرأت، و⏳ وهي بتتبعت.
    نفس حقول التطبيق dlv / rd ونفس لونه الأزرق #4DA3FF. */
 const pendingMsgs=new Set();
+/* الرسالة اللي ما اتبعتتش: علامة واضحة تحت الفقاعة، وإعادة محاولة أو حذف — مش ⏳ للأبد */
+function showSendFailure(id,chatId,m,err){
+ const line=messageLine(id);
+ if(!line)return;
+ if(line.nextElementSibling&&line.nextElementSibling.classList&&line.nextElementSibling.classList.contains("fail-row"))return;
+ const auth=/permission-denied|unauthenticated|auth\/|invalid-credential|token/i.test(String((err&&(err.code||err.message))||""));
+ const row=document.createElement("div");
+ row.className="fail-row";
+ const t=document.createElement("span");
+ t.className="fail-text";
+ t.textContent=auth?"انتهت الجلسة، سجّل الدخول من جديد":"الرسالة ما اتبعتتش";
+ const again=document.createElement("button");
+ again.type="button";again.className="fail-btn";
+ again.textContent=auth?"تسجيل الدخول":"إعادة المحاولة";
+ again.onclick=()=>{
+  if(auth){doLogout(null);return;}
+  row.remove();
+  retrySend(id,chatId,m);
+ };
+ const del=document.createElement("button");
+ del.type="button";del.className="fail-btn ghost";
+ del.textContent="حذف";
+ del.onclick=()=>{const r=messageLine(id);if(r)r.remove();row.remove();};
+ row.append(t,again,del);
+ line.after(row);
+}
+function retrySend(id,chatId,m){
+ const path=(chatId==="__global"?"chat/":"chats/"+chatId+"/messages/")+id;
+ try{
+  db.ref(path).set(m).then(()=>{
+   const r=messageLine(id);
+   if(r&&r.nextElementSibling&&r.nextElementSibling.classList.contains("fail-row"))r.nextElementSibling.remove();
+  }).catch(e=>showSendFailure(id,chatId,m,e));
+ }catch(e){showSendFailure(id,chatId,m,e);}
+}
 const stampTime=t=>new Date(t||Date.now()).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"});
 function buildStamp(m,time,pending){
  const stamp=document.createElement("span");
@@ -1189,8 +1236,6 @@ function watchList(){
     const last=document.createElement("div");last.className="l";last.textContent=item.last||"";
     const tm=document.createElement("small");tm.className="muted";tm.textContent=fmt(item.time);
     t.append(nm,last);row.append(av,t,tm);row.onclick=()=>openChat(user.uid||item.with);fragment.append(row);
-    const seenForRow=lastReadMap();
-    if((item.id in seenForRow)&&(item.time||0)>(seenForRow[item.id]||0))setUnread(row,1);
    }
    $("chatList").replaceChildren(fragment);
    icons();
@@ -1959,7 +2004,8 @@ async function push(m){
   const r=db.ref("chat").push({uid:sender.uid,name:senderProfile.name||"مستخدم",photo:senderProfile.photo||"",...m,time:TS()});
   if(r&&r.key){
    pendingMsgs.add(r.key);
-   Promise.resolve(r).then(()=>{pendingMsgs.delete(r.key);refreshStamp(r.key);},()=>{pendingMsgs.delete(r.key);refreshStamp(r.key);});
+   const payload={uid:sender.uid,name:senderProfile.name||"مستخدم",photo:senderProfile.photo||"",...m,time:TS()};
+   Promise.resolve(r).then(()=>{pendingMsgs.delete(r.key);refreshStamp(r.key);},err=>{pendingMsgs.delete(r.key);refreshStamp(r.key);showSendFailure(r.key,"__global",payload,err);});
   }
   notifyNow("");return r;
  }
@@ -1968,12 +2014,17 @@ async function push(m){
  up["chats/"+targetChat+"/messages/"+id]={uid:sender.uid,name:senderProfile.name||"مستخدم",photo:senderProfile.photo||"",...m,time:TS()};
  up["userChats/"+sender.uid+"/"+targetChat]={with:targetPeer.uid,last,time:TS()};
  up["userChats/"+targetPeer.uid+"/"+targetChat]={with:sender.uid,last,time:TS()};
+ let ok=true;
  try{
   await db.ref().update(up);
+ }catch(err){
+  ok=false;
+  showSendFailure(id,targetChat,up["chats/"+targetChat+"/messages/"+id],err);
  }finally{
   pendingMsgs.delete(id);
   refreshStamp(id);
  }
+ if(!ok)return;
  notifyNow(targetPeer.uid);
 }
 /* نداء مباشر للمُرسل بعد الإرسال، عشان الإشعار يوصل في نفس اللحظة */
@@ -2019,7 +2070,9 @@ if(aiMode){
   idToken:await me.getIdToken(),
   messages:history.slice(-18)
  });
- if(typeof d.reply!=="string")throw new Error("Invalid AI response");
+ if(typeof d.reply!=="string"){
+  d.reply="Clover AI ما رجّعش رد مفهوم دلوقتي، جرّب تاني.";
+ }
  const assistantMessage={role:"assistant",content:d.reply};
  const asstRecord={...assistantMessage,time:TS()};
  const asstRef=await db.ref("aiChats/"+uid+"/messages").push();
@@ -2184,8 +2237,16 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("DOMContentLoaded",icons);icons();
 
 /* ── Quality-of-life safeguards ───────────────────────────────────── */
-window.addEventListener("online",()=>toast("عاد الاتصال بالإنترنت"));
-window.addEventListener("offline",()=>toast("الاتصال بالإنترنت منقطع — الرسائل لن تُرسل حاليًا"));
+/* سطر واحد للاتصال: بيظهر وهو مقطوع وبيتشال أول ما يرجع */
+function netLine(show,text){
+ let el=document.getElementById("netLine");
+ if(!show){if(el)el.remove();document.body.classList.remove("net-down");return;}
+ if(!el){el=document.createElement("div");el.id="netLine";el.className="net-line";document.body.append(el);}
+ if(text)el.textContent=text;
+ document.body.classList.add("net-down");
+}
+window.addEventListener("online",()=>netLine(false));
+window.addEventListener("offline",()=>netLine(true,"النت قطع — الرسائل هتتبعت لما يرجع"));
 window.addEventListener("error",e=>{
  console.error("CloverChat runtime error:",e.error||e.message);
 });

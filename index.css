@@ -175,6 +175,14 @@ textarea{resize:vertical;min-height:85px}
 .cc-dialog-title{display:block;color:var(--text);font-size:1rem;font-weight:800;margin-bottom:10px}
 .cc-dialog-list{margin:0 18px 16px 0;padding:0;color:var(--muted);font-size:.88rem;line-height:1.9}
 .cc-dialog-list li{margin:0 0 4px}
+/* حالة فشل الإرسال: تحت الفقاعة، واضحة، وبإجراءين */
+.fail-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-start;margin:-2px 44px 8px 44px;font-size:.76rem;max-width:calc(100% - 88px)}
+.fail-text{color:#ff9999;font-weight:700}
+.fail-btn{background:rgba(255,153,153,.12);border:1px solid rgba(255,153,153,.35);color:#ffd7d7;border-radius:10px;padding:6px 10px;font-family:inherit;font-size:.74rem;font-weight:700;cursor:pointer}
+.fail-btn.ghost{background:transparent;border-color:rgba(205,232,226,.18);color:var(--muted)}
+.unread-badge.unread-unknown{background:rgba(255,153,153,.2);color:#ffd7d7}
+.net-line{position:fixed;top:0;left:0;right:0;z-index:140;background:#5a2a2a;color:#ffd7d7;border-bottom:1px solid rgba(255,153,153,.35);padding:9px 14px;font-size:.78rem;font-weight:700;text-align:center}
+body.net-down{padding-top:40px}
 .update-row{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:130;background:var(--green);color:#04241a;border:0;border-radius:999px;padding:11px 18px;font-family:inherit;font-weight:800;font-size:.85rem;box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer}
 .cc-dialog-items{display:flex;flex-direction:column;gap:2px}
 .cc-dialog-item{background:transparent;border:0;border-radius:12px;padding:12px 14px;text-align:right;font-family:inherit;font-size:.92rem;font-weight:700;color:var(--text);cursor:pointer}

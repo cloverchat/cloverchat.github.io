@@ -201,6 +201,10 @@ Each line is a shipped commit on `main`, verified on the live site.
   title); the app only has the YouTube card.
 - **Provider unlink confirmation** — the site asks first in the app's dialog; the
   app unlinks without asking. Kept because it is a destructive action.
+- **Extra `dlv` writes** — `markListReceipts` writes `dlv` for up to three messages
+  in every chat whose list entry moved in the last 15 minutes, on every list
+  render. The app never makes those writes. Left as known cost, not a defect:
+  it only spends writes, it does not show anything wrong.
 
 ## App-only, and why
 
