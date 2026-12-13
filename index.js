@@ -509,7 +509,7 @@ async function fillUnreadCounts(items,renderId){
  if(!me)return;
  const lr=lastReadMap();
  for(const {item} of items){
-  if(!(item.id in lr)){ touchChatRead(item.id); setUnread(document.querySelector('.row[data-chat-id="'+item.id+'"]'),0); continue; }
+  /* محادثة ما اتفتحتش قبل كده: بنعدّ من الأول بدل ما نكتب علامة قراءة كدب */
   const seen=lr[item.id]||0;
   if((item.time||0)<=seen)continue;
   try{
@@ -519,7 +519,6 @@ async function fillUnreadCounts(items,renderId){
    setUnread(document.querySelector('.row[data-chat-id="'+item.id+'"]'),n);
   }catch(e){console.warn("تعذر عدّ الرسائل الجديدة",e);setUnreadUnknown(document.querySelector('.row[data-chat-id="'+item.id+'"]'));}
  }
- if(!("__global" in lr)){ touchChatRead("__global"); setUnread(document.querySelector('.row[data-chat-id="__global"]'),0); return; }
  const gseen=lr["__global"]||0;
  try{
   const last=await db.ref("chat").orderByChild("time").limitToLast(1).once("value");
@@ -820,7 +819,7 @@ function showSendFailure(id,chatId,m,err){
  row.className="fail-row";
  const t=document.createElement("span");
  t.className="fail-text";
- t.textContent=auth?"انتهت الجلسة، سجّل الدخول من جديد":"الرسالة ما اتبعتتش";
+ t.textContent=auth?"سجّل الدخول من جديد عشان الرسالة تتبعت":"الرسالة ما اتبعتتش";
  const again=document.createElement("button");
  again.type="button";again.className="fail-btn";
  again.textContent=auth?"تسجيل الدخول":"إعادة المحاولة";
@@ -1039,9 +1038,9 @@ function acctPhone(s){
 async function acctSwitch(uid){
  if(uid===acctActive())return;
  const a=authFor(uid);
- if(!a||!a.currentUser)return toast("الحساب المحفوظ انتهت صلاحيته. سجّل الدخول تاني");
+ if(!a||!a.currentUser)return toast("الحساب المحفوظ محتاج تسجيل دخول تاني");
  try{await a.currentUser.getIdToken(true);}
- catch(e){return toast("الحساب المحفوظ انتهت صلاحيته. سجّل الدخول تاني");}
+ catch(e){return toast("الحساب المحفوظ محتاج تسجيل دخول تاني");}
  acctSetActive(uid);location.reload();
 }
 /* الشيل بيعدّي بالحساب اللي بيتشال نفسه: القواعد بتسمح لكل حساب بمساره هو بس،
@@ -1091,10 +1090,21 @@ async function acctRemove(uid){
  acctSetActive(uid);
  location.reload();
 }
+function acctFreeInstance(){
+ const def=firebase.auth();
+ const alt=altAuth();
+ const saved=new Set(acctState().slots.map(x=>x.uid));
+ if(!def.currentUser)return {auth:def,inst:"default"};
+ if(alt&&!alt.currentUser)return {auth:alt,inst:"alt"};
+ if(!saved.has(def.currentUser.uid))return {auth:def,inst:"default"};
+ if(alt&&alt.currentUser&&!saved.has(alt.currentUser.uid))return {auth:alt,inst:"alt"};
+ return {auth:alt,inst:"alt"};
+}
 function acctAdd(){
  const st=acctState();
  if(st.slots.length>=2)return toast("الحد حسابين على المتصفح");
- const alt=altAuth();
+ const pick=acctFreeInstance();
+ const alt=pick.auth;
  if(!alt)return toast("مش قادر أجهّز الحساب التاني في المتصفح ده");
  /* signInWithPopup لازم يتنادى قبل أي await، وإلا المتصفح بيعتبر إن ضغطة المستخدم خلصت
     ويمنع النافذة، والنتيجة إن مفيش حاجة بتحصل خالص */
@@ -1109,7 +1119,7 @@ function acctAdd(){
   const u=alt.currentUser;
   if(!u)return toast("الحساب التاني ما اتسجّلش");
   if(u.uid===acctActive())return toast("ده نفس الحساب الشغال");
-  acctUpsert({uid:u.uid,inst:"alt",name:u.displayName||"",photo:u.photoURL||"",phone:""});
+  acctUpsert({uid:u.uid,inst:pick.inst,name:u.displayName||"",photo:u.photoURL||"",phone:""});
   acctSetEntered(u.uid);acctSetActive(u.uid);location.reload();
  }).catch(e=>{
   const code=(e&&e.code)||"";
@@ -1428,10 +1438,17 @@ const Notify={
  },
  unregister(){
   try{
-   if(!me||!firebase.messaging)return;
-   const mine=db.ref("pushTokens/"+me.uid);
-   mine.once("value").then(s=>{const v=s.val()||{};Object.keys(v).forEach(k=>{if(k.indexOf("web_")===0)mine.child(k).remove().catch(()=>{});});}).catch(()=>{});
-   if(firebase.messaging().deleteToken)firebase.messaging().deleteToken().catch(()=>{});
+   if(!me)return;
+   /* مبنقراش pushTokens/<uid>: القواعد بتقفل القراءة عليه، فالمسح لازم يكون بالمفتاح
+      اللي اتخزن وقت التسجيل */
+   const uid=me.uid;
+   let key="";
+   try{key=localStorage.getItem("cc_token_key:"+uid)||"";}catch(e){}
+   if(key){
+    const rt=rtdbFor(uid);
+    (rt||db).ref("pushTokens/"+uid+"/"+key).remove().catch(()=>{});
+    try{localStorage.removeItem("cc_token_key:"+uid);}catch(e){}
+   }
   }catch(e){}
  },
  /* زي التطبيق: كل رسالة إشعار لوحده (tag مختلف لكل رسالة)، وصورة اللي بعت هي الأيقونة،
