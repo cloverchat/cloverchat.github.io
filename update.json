@@ -1,8 +1,8 @@
 {
-  "version": 189,
-  "versionName": "4.69",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v189.apk",
+  "version": 190,
+  "versionName": "4.70",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v190.apk",
   "size": 2956176,
-  "md5": "fdf6b4962b9bc3aeb432b0f1199210f0",
-  "note": "صف تبديل الحساب اتخبى تاني في الملف الشخصي، وصف الإشعارات بقى شغال زي الإعدادات، وشيلنا مستمع ميت على تاب الإعدادات."
+  "md5": "b87ec9f42d66e207bdd3a199c02ef372",
+  "note": "نسخة تشخيص: بعد تبديل الحساب بيطلع لك سطر فيه الحساب اللي اتنقلت له، وهل القراءة شغالة."
 }
