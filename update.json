@@ -1,1 +1,8 @@
-{"version": 152, "versionName": "4.32", "apk": "https://cloverchat.github.io/downloads/CloverChat-v152.apk", "size": 2926915, "md5": "dd95973def6e5ead051f690106fa799f", "note": "شيت الحسابات زي المرجع: صفوف أعلى واسم المستخدم على السطر التاني"}
+{
+  "version": 153,
+  "versionName": "4.33",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v153.apk",
+  "size": 2926915,
+  "md5": "3821bf145960478e6b0b6b33a6865c15",
+  "note": "القايمة بتفتح من الكاش، ورد فاضي مش بيمسحها. نص الإشعار بقى «شغال في الخلفية لأداء أفضل»"
+}
