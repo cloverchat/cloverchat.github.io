@@ -80,6 +80,77 @@ function ccDialog(opts){
   try{ok.focus();}catch(e){}
  });
 }
+/* قائمة إجراءات الرسالة (رد / حذف) بنفس شكل نافذة التطبيق، بتظهر بالضغط المطوّل */
+function ccActions(items){
+ const list=items||[];
+ return new Promise(resolve=>{
+  const overlay=document.createElement("div");
+  overlay.className="cc-dialog-overlay";
+  const card=document.createElement("div");
+  card.className="cc-dialog";
+  card.setAttribute("role","dialog");
+  card.setAttribute("aria-modal","true");
+  const box=document.createElement("div");
+  box.className="cc-dialog-items";
+  let closed=false;
+  const done=v=>{
+   if(closed)return;
+   closed=true;
+   document.removeEventListener("keydown",onKey,true);
+   overlay.remove();
+   resolve(v);
+  };
+  const onKey=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();done(null);}};
+  document.addEventListener("keydown",onKey,true);
+  overlay.addEventListener("click",e=>{if(e.target===overlay)done(null);});
+  list.forEach(it=>{
+   const b=document.createElement("button");
+   b.type="button";
+   b.className="cc-dialog-item"+(it.danger?" danger":"");
+   b.textContent=it.label;
+   b.onclick=()=>done(it.value);
+   box.append(b);
+  });
+  card.append(box);
+  overlay.append(card);
+  document.body.append(overlay);
+  try{box.firstChild&&box.firstChild.focus();}catch(e){}
+ });
+}
+/* ضغط مطوّل = ٥٠٠ مللي بدون سحب، زي التطبيق */
+function bindLongPress(el,handler){
+ let timer=0,start=null;
+ el.addEventListener("pointerdown",e=>{
+  if(e.target.closest("a,button"))return;
+  start={x:e.clientX,y:e.clientY};
+  if(timer)clearTimeout(timer);
+  timer=setTimeout(()=>{timer=0;start=null;handler();},500);
+ });
+ el.addEventListener("pointermove",e=>{
+  if(!timer||!start)return;
+  if(Math.abs(e.clientX-start.x)>10||Math.abs(e.clientY-start.y)>10){clearTimeout(timer);timer=0;}
+ });
+ const stop=()=>{if(timer){clearTimeout(timer);timer=0;}start=null;};
+ el.addEventListener("pointerup",stop);
+ el.addEventListener("pointercancel",stop);
+}
+/* إجراءات الرسالة: رد دايمًا، وحذف لرسايلي أنا (أو لرسايل Clover AI) */
+async function showMsgActions(m,key,line,isAi){
+ if(!m)return;
+ const mine=!!(me&&m.uid===me.uid);
+ const items=[{label:"رد",value:"reply"}];
+ if(key&&(isAi||mine))items.push({label:"حذف",value:"delete",danger:true});
+ const pick=await ccActions(items);
+ if(pick==="reply"){
+  const text=isAi?String(m.content||""):String(m.text||"");
+  replyTarget={id:key||"",uid:isAi?(mine?(me?.uid||""):"__ai"):(m.uid||""),name:isAi?(mine?(prof?.name||"أنت"):"Clover AI"):(m.name||"مستخدم"),text:text,image:m.image||""};
+  $("replyName").textContent=replyTarget.name;
+  $("replyText").textContent=replyTarget.text||(replyTarget.image?"📷 صورة":"رسالة");
+  $("replyPreview").hidden=false;
+ }else if(pick==="delete"&&key){
+  deleteMessage(key,line);
+ }
+}
 function icons(){
  if(window.lucide?.createIcons)window.lucide.createIcons();
 }
@@ -1388,32 +1459,9 @@ function renderAIMessage(rec){
  const tm=document.createElement("i");
  tm.textContent=fmt(msg.time||Date.now());
  d.append(tm);
- const actions=document.createElement("div");
- actions.className="message-actions";
- const replyBtn=document.createElement("button");
- replyBtn.type="button";
- replyBtn.className="reply-btn";
- replyBtn.textContent="↩";
- replyBtn.title="الرد على الرسالة";
- replyBtn.setAttribute("aria-label","الرد على الرسالة");
- const pickReply=()=>{
-  replyTarget={id:msg.key||"",uid:mine?(me?.uid||""):"__ai",name:mine?(prof?.name||"أنت"):"Clover AI",text:String(msg.content||"")};
-  $("replyName").textContent=replyTarget.name;
-  $("replyText").textContent=replyTarget.text||"رسالة";
-  $("replyPreview").hidden=false;
- };
- replyBtn.onclick=pickReply;
- if(msg.key){
-  const del=document.createElement("button");
-  del.type="button";
-  del.className="delete-btn";
-  del.textContent="🗑️";
-  del.title="حذف الرسالة";
-  del.onclick=()=>deleteMessage(msg.key,line);
-  actions.append(del);
- }
- actions.append(replyBtn);
- line.append(av,d,actions);
+ /* زي التطبيق: رسايل Clover AI مفيهاش أزرار ظاهرة، الرد والحذف بالضغط المطوّل */
+ bindLongPress(line,()=>showMsgActions(msg,msg.key,line,true));
+ line.append(av,d);
  box.append(line);
  box.scrollTop=box.scrollHeight;
 }
@@ -1689,6 +1737,7 @@ async function openChat(uid){
 line.className="message-line"+(mine?" mine":"");
 line.dataset.messageId=s.key;
 line.style.touchAction="pan-y";
+bindLongPress(line,()=>showMsgActions(m,s.key,line,false));
 let swipeStart=null,swiping=false;
 line.addEventListener("pointerdown",e=>{
  if(e.target.closest("a,button"))return;

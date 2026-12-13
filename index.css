@@ -172,6 +172,10 @@ textarea{resize:vertical;min-height:85px}
 .cc-dialog-btn:hover{background:rgba(255,255,255,.05)}
 .cc-dialog-btn:focus,.cc-dialog-btn:focus-visible{outline:2px solid var(--green-light);outline-offset:2px}
 .cc-dialog-btn.cancel{color:var(--muted);font-weight:400}
+.cc-dialog-items{display:flex;flex-direction:column;gap:2px}
+.cc-dialog-item{background:transparent;border:0;border-radius:12px;padding:12px 14px;text-align:right;font-family:inherit;font-size:.92rem;font-weight:700;color:var(--text);cursor:pointer}
+.cc-dialog-item:hover{background:rgba(255,255,255,.06)}
+.cc-dialog-item.danger{color:#ff9999}
 .profile-card{max-width:440px;max-height:calc(100dvh - 32px);overflow-y:auto;text-align:right;padding:26px;background:linear-gradient(145deg,#1b3035,#14272c)}
 .modal-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
 .modal-heading h2{font-size:1.35rem;font-weight:900}
