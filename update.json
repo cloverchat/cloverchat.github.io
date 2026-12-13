@@ -1,8 +1,9 @@
 {
   "version": 203,
   "versionName": "4.83",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v203.apk",
+  "apk": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v203.apk",
   "size": 2960424,
   "md5": "ab3d86d502d3381dc49e7d1676f03f97",
-  "note": "لو جلب المحادثات فشل، السطر بقى بيوري أول ٨ حروف من الحساب وطول التوكن ونص الخطأ نفسه."
+  "note": "لو جلب المحادثات فشل، السطر بقى بيوري أول ٨ حروف من الحساب وطول التوكن ونص الخطأ نفسه.",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v203.apk"
 }
