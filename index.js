@@ -344,9 +344,37 @@ function loadSavedContacts(){
  const users=savedContacts();
  renderContacts(users,users.length?`جهات اتصالك المحفوظة: ${users.length} حساب.`:"لم تتم مزامنة جهات الاتصال بعد.");
 }
+/* شاشة الإعدادات: شاشة لوحدها زي التطبيق، بنفس طريقة صفحة جهات الاتصال */
+function siteVersion(){
+ try{
+  const src=[...document.scripts].map(x=>x.src).find(u=>/index\.js\?v=/.test(u||""));
+  return src?((src.match(/[?&]v=([^&]+)/)||[])[1]||""):"";
+ }catch(e){return "";}
+}
+function refreshSettings(){
+ const sw=$("notifyToggle");if(sw&&sw.type==="checkbox")sw.checked=Notify.on();
+ try{Notify.label();}catch(e){}
+ /* الإصدار سطر صغير في آخر الصفحة، مش صف: الموقع بيحدّث نفسه لوحده */
+ const v=$("updVer");if(v){const ver=siteVersion();if(ver)v.textContent="الإصدار "+ver;}
+ try{renderAccounts();}catch(e){}
+}
+function showSettingsPage(){
+ try{setTab("tabSettings");}catch(e){}
+ /* الشريط الجانبي عنده زرّين بس (محادثات/جهات اتصال): في الإعدادات مفيش واحد منهم شغّال */
+ try{$("showChatsBtn").classList.remove("active");$("showContactsBtn").classList.remove("active");}catch(e){}
+ closeRoom();
+ $("contactsPage").hidden=true;
+ $("settingsPage").hidden=false;
+ $("empty").hidden=true;
+ $("room").hidden=true;
+ $("app").classList.add("open","contacts-mode");
+ setViewHash("#settings");
+ refreshSettings();
+}
 function showContactsPage(){
  try{setTab("tabContacts");}catch(e){}
  closeRoom();
+ $("settingsPage").hidden=true;
  $("contactsPage").hidden=false;
  $("empty").hidden=true;
  $("room").hidden=true;
@@ -576,6 +604,7 @@ function showChatsPage(){
  try{setTab("tabChats");}catch(e){}
  closeRoom();
  $("contactsPage").hidden=true;
+ $("settingsPage").hidden=true;
  $("app").classList.remove("contacts-mode","open");
  $("showChatsBtn").classList.add("active");
  $("showContactsBtn").classList.remove("active");
@@ -587,6 +616,7 @@ function restoreView(){
  setTimeout(()=>{restoringView=false;},1200);
  const hash=String(location.hash||"").replace(/^#/,"");
  if(hash==="contacts"){showContactsPage();return;}
+ if(hash==="settings"){showSettingsPage();return;}
  if(hash.indexOf("chat/")===0){
   const uid=decodeURIComponent(hash.slice(5));
   if(!uid)return;
@@ -1304,12 +1334,28 @@ function acctReady(uid){
  setTimeout(()=>{if(!acctChecked[uid]){acctChecked[uid]=true;refreshChooser();}},3000);
  return false;
 }
+const APP_SIGNIN_KEY="cc_app_signin_tried";
+/* دخول التطبيق لازم يكون محسوم: الحساب اللي دخل آخر مرة هو اللي بيتبعت للتطبيق.
+   لو جلسته ميتة بنسجّل دخول نفس الحساب بـlogin_hint، مش بنسيب المتصفح يختار
+   حساب جوجل تاني. مرة واحدة في الجلسة عشان ما نلفّش في حلقة لو الاتنين فشلوا. */
+function acctAppSignIn(){
+ try{
+  if(!APP_HANDOFF||sessionStorage.getItem(APP_SIGNIN_KEY)==="1")return;
+  const uid=acctActive();if(!uid)return;
+  const slot=acctSlot(uid)||{};if(!slot.email)return;
+  const pick=acctFreeInstance();if(!pick)return;
+  sessionStorage.setItem(APP_SIGNIN_KEY,"1");
+  setActiveInst(pick.inst);
+  pick.auth.signInWithRedirect(googleProvider(slot.email));
+ }catch(e){console.warn("app sign-in",e);}
+}
 function chooserNeeded(){
  /* التطبيق بيفتح الموقع بـ?app=1 عشان يسجّل الدخول: شاشة الاختيار بتوقّفه في النص،
     فبندخله على طول لو فيه حساب شغّال، ولو مفيش بنوريه شاشة الدخول نفسها */
  if(APP_HANDOFF){
   const act=acctActive();
   if(act&&acctLive(act)){acctSetEntered(act);return false;}
+  acctAppSignIn();
   return false;
  }
  const st=acctState();
@@ -1537,7 +1583,8 @@ const Notify={
  times(){try{return JSON.parse(localStorage.getItem(this.key())||"{}")}catch(e){return {}}},
  save(t){try{localStorage.setItem(this.key(),JSON.stringify(t))}catch(e){}},
  label(){
-  const b=$("notifyToggle");if(b)b.textContent=this.on()?"الإشعارات شغالة — اقفلها":"تشغيل إشعارات الرسايل";
+  const b=$("notifyToggle");
+  if(b){if(b.type==="checkbox")b.checked=this.on();else b.textContent=this.on()?"الإشعارات شغالة — اقفلها":"تشغيل إشعارات الرسايل";}
   const s=$("notifyState");
   if(s){
    if(!("Notification" in window)){s.textContent="المتصفح ده مش بيدعم الإشعارات";s.style.color="#FF9999";}
@@ -2694,9 +2741,9 @@ function tabAvatar(){
 }
 $("tabChats").onclick=()=>{showChatsPage();setTab("tabChats");};
 $("tabContacts").onclick=()=>{showContactsPage();setTab("tabContacts");};
-$("tabSettings").onclick=()=>{setTab("tabSettings");openProfile();};
+$("tabSettings").onclick=()=>{showSettingsPage();};
 $("tabProfile").onclick=()=>{setTab("tabProfile");openProfile();};
-$("profBtn").onclick=openProfile;
+$("profBtn").onclick=()=>{showSettingsPage();};
 $("pClose").onclick=e=>{
  if(e){e.preventDefault();e.stopPropagation();}
  closeProfile(false);

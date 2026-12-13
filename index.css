@@ -1069,6 +1069,8 @@ body{background:var(--bg)}
 .tabbar .tab-ic svg{width:24px;height:24px;display:block}
 .tabbar .tab-lb{font-size:10px;font-weight:700;line-height:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tabbar .tab.active{color:var(--green-light)}
+.tabbar .tab:not(.active) .tab-av{color:var(--muted);border-color:rgba(180,224,210,.14)}
+.tabbar .tab.active .tab-av{background:var(--green-light);border-color:transparent;color:#04241a}
 .tabbar .tab-av{width:24px;height:24px;border-radius:50%;background:#20373d;border:1px solid rgba(180,224,210,.17);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--green-light)}
 @media(max-width:760px){
   .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#192b31;border-top:1px solid rgba(180,224,210,.17)}
@@ -1077,4 +1079,44 @@ body{background:var(--bg)}
   .sidebar-bottom{display:none}
   .side{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
   .app.open.contacts-mode .pane{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+}
+
+
+/* ===== شاشة الإعدادات: شاشة لوحدها زي التطبيق، مش جوه الملف الشخصي ===== */
+.settings-page{flex:1;min-width:0;min-height:0;overflow-y:auto;padding:clamp(18px,3vw,34px);direction:rtl}
+.settings-page-header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-bottom:23px;border-bottom:1px solid var(--border)}
+.settings-page-header h2{font-size:1.45rem;font-weight:900;letter-spacing:-.03em}
+.settings-page-header p{margin-top:6px;font-size:.83rem}
+.settings-body{display:flex;flex-direction:column;margin-top:4px}
+.set-card{background:#192b31;border:1px solid rgba(180,224,210,.17);border-radius:16px;margin-top:14px;overflow:hidden}
+.set-row{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.set-tx{display:flex;flex-direction:column;flex:1;min-width:0}
+.set-tx b{font-size:.94rem;font-weight:700;color:var(--text)}
+.set-tx span{font-size:.75rem;color:var(--muted);margin-top:3px}
+.set-muted{font-size:.69rem!important}
+.set-state{padding:0 16px 12px;font-size:.75rem;color:var(--muted);min-height:1px}
+.set-switch{position:relative;display:inline-flex;flex:none;cursor:pointer}
+.set-switch input{position:absolute;opacity:0;width:0;height:0}
+.set-track{display:block;width:46px;height:26px;border-radius:20px;background:#2b4148;border:1px solid rgba(180,224,210,.18);position:relative;transition:var(--transition)}
+.set-track::after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#93a9ab;transition:var(--transition)}
+.set-switch input:checked+.set-track{background:rgba(24,207,121,.85);border-color:rgba(24,207,121,.6)}
+.set-switch input:checked+.set-track::after{right:23px;background:#04241a}
+.set-switch input:focus-visible+.set-track{outline:2px solid var(--green);outline-offset:3px}
+.set-btn{flex:none;min-height:40px;padding:0 14px;border-radius:12px;background:rgba(24,207,121,.14);border:1px solid rgba(24,207,121,.35);color:var(--green-light);font-size:.78rem;font-weight:700;white-space:nowrap}
+.set-btn:hover{background:rgba(24,207,121,.22)}
+.set-btn-wide{width:calc(100% - 32px);margin:4px 16px 14px}
+.set-acct{margin:0 16px 8px;background:#152429}
+.set-logout{display:flex;align-items:center;justify-content:center;gap:12px;height:55px;margin:16px 0 0;border-radius:14px;background:rgba(255,120,120,.09);border:1px solid rgba(255,120,120,.22);color:#ff9999;font-weight:700;font-size:.88rem;width:100%}
+.set-logout:hover{background:rgba(255,120,120,.15)}
+.set-logout svg{width:19px;height:19px}
+.set-version{margin:18px 4px 2px;font-size:.7rem;color:var(--muted);text-align:center;opacity:.85}
+@media(max-width:760px){
+ .settings-page{padding:19px 14px calc(19px + env(safe-area-inset-bottom))}
+ .settings-page-header{padding-bottom:18px}
+ .set-btn{min-height:42px}
+}
+
+/* صفحة لوحدها على الموبايل: الهيدر بتاع الشريط الجانبي مش محتاجينه، والصفحة عندها هيدرها */
+@media(max-width:760px){
+ .app.contacts-mode .side{display:none}
 }
