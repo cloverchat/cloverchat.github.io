@@ -2526,11 +2526,11 @@ async function renderLinked(){
    }finally{button.disabled=false;}
   });
  }
- addTitle("رقم الهاتف");
- addButton(box,myPhone?"✅ الهاتف المرتبط: "+myPhone:"ربط رقم هاتف عبر Telegram",async()=>{
+ addTitle("تلجرام");
+ addButton(box,myPhone?"✅ تلجرام المرتبط: "+myPhone:"ربط تلجرام",async()=>{
   if(myPhone){
-   if(!await ccDialog({text:"تفصل رقم الهاتف عن حسابك؟",confirm:"فصل"}))return;
-   try{await api("/phone/unlink",{idToken:await current.getIdToken()});myPhone="";toast("تم إلغاء ربط رقم الهاتف");await renderLinked();}
+   if(!await ccDialog({text:"تفصل تلجرام عن حسابك؟",confirm:"فصل"}))return;
+   try{await api("/phone/unlink",{idToken:await current.getIdToken()});myPhone="";toast("تم إلغاء ربط تلجرام");await renderLinked();}
    catch(e){toast(e.message||"تعذر إلغاء ربط الرقم");}
    return;
   }
@@ -2581,11 +2581,11 @@ $("plBtn").onclick=async()=>{
  const tgWindow=window.open("about:blank","_blank");
  try{
   const d=await api("/phone/link/start",{idToken:await auth.currentUser.getIdToken()});
-  if(!d.link||!d.requestId)throw new Error("تعذر إنشاء طلب ربط الهاتف");
+  if(!d.link||!d.requestId)throw new Error("تعذر إنشاء طلب ربط تلجرام");
   phoneLinkRequestId=d.requestId;
   $("plBox").hidden=false;
   if(tgWindow)tgWindow.location=d.link;else toast("اسمح بفتح النوافذ المنبثقة لفتح Telegram");
-  toast("افتح البوت واضغط Start ثم شارك رقم هاتفك من زر مشاركة جهة الاتصال");
+  toast("افتح البوت واضغط Start وشارك جهة الاتصال من تلجرام");
   const started=Date.now();
   while(Date.now()-started<120000){
    await new Promise(r=>setTimeout(r,2500));
@@ -2596,10 +2596,10 @@ $("plBtn").onclick=async()=>{
    }
   }
   throw new Error("انتهت مهلة انتظار مشاركة جهة الاتصال. ابدأ المحاولة مرة أخرى.");
- }catch(e){if(tgWindow&&!tgWindow.closed)tgWindow.close();$("plBox").hidden=true;toast(e.message||"تعذر ربط الهاتف");}
+ }catch(e){if(tgWindow&&!tgWindow.closed)tgWindow.close();$("plBox").hidden=true;toast(e.message||"تعذر ربط تلجرام");}
  finally{b.disabled=false;}
 };
-$("plCodeBtn").onclick=()=>toast("شارك جهة الاتصال من داخل محادثة البوت في Telegram؛ لا يوجد كود SMS.");
+$("plCodeBtn").onclick=()=>toast("شارك جهة الاتصال من جوه محادثة البوت في تلجرام؛ مفيش كود.");
 $("plOut").onclick=()=>show("app");
 document.addEventListener("keydown",e=>{
  if(e.key==="Escape"){

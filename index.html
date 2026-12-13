@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="https://cloverchat.github.io/assets/images/cloverchat.webp">
 <link rel="preload" as="image" href="https://cloverchat.github.io/assets/images/cloverchat.webp" fetchpriority="high">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="stylesheet" href="./index.css?v=20261213-76">
+<link rel="stylesheet" href="./index.css?v=20261213-77">
 <script defer src="https://unpkg.com/lucide@1.82.0"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -34,8 +34,8 @@
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js"></script>
-<script defer src="./store.js?v=20261213-76"></script>
-<script defer src="./index.js?v=20261213-76"></script>
+<script defer src="./store.js?v=20261213-77"></script>
+<script defer src="./index.js?v=20261213-77"></script>
 </head>
 <body>
 <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -85,8 +85,8 @@
 <main id="plink" class="center auth-screen" hidden>
 <div class="card auth-card">
 <div class="section-icon"><i data-lucide="smartphone" aria-hidden="true"></i></div>
-<h2>ربط رقم الهاتف</h2>
-<p class="muted small">لن تحتاج إلى كتابة رقمك هنا. اضغط الزر لفتح بوت CloverChat، ثم اضغط Start وشارك رقم هاتفك باستخدام زر «مشاركة جهة الاتصال» داخل Telegram. سيتحقق البوت من أن الرقم يخص حسابك قبل ربطه. لن نستخدم رسائل SMS.</p>
+<h2>ربط تلجرام</h2>
+<p class="muted small">الربط بيتم من تلجرام. اضغط الزر لفتح بوت CloverChat، اضغط Start، وشارك جهة الاتصال من داخل تلجرام. البوت بيتأكد إن الحساب بتاعك، ومفيش أي رسايل SMS.</p>
 <button id="plBtn" class="btn primary-btn" type="button"><i data-lucide="send" aria-hidden="true"></i>التحقق عبر Telegram</button>
 <div id="plBox" hidden><p class="muted small">بانتظار مشاركة جهة الاتصال من البوت...</p><button id="plCodeBtn" class="btn ghost" type="button">مساعدة</button></div>
 <button id="plOut" class="btn ghost" type="button"><i data-lucide="arrow-right" aria-hidden="true"></i>رجوع</button>
@@ -228,7 +228,7 @@
 <script>
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("./sw.js?v=20261213-76").catch(e=>console.warn("sw failed",e));
+    navigator.serviceWorker.register("./sw.js?v=20261213-77").catch(e=>console.warn("sw failed",e));
   });
 }
 </script>
