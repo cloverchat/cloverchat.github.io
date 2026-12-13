@@ -369,6 +369,8 @@ function setViewHash(hash){
 }
 /* زر الرجوع في التلفون: بنرجّع الصفحة اللي قبله من غير ما نخرج من الموقع */
 function restoreFromHash(){
+ /* البروفايل مفتوح والضغط على رجوع: نقفله ونفضل في نفس الصفحة */
+ if(!$("modal").hidden){closeProfile(true);return;}
  const hash=String(location.hash||"").replace(/^#/,"");
  const roomOpen=$("room")?!$("room").hidden:false;
  const contactsOpen=$("contactsPage")?!$("contactsPage").hidden:false;
@@ -992,6 +994,9 @@ const doLogout=async b=>{
 };
 $("suOut").onclick=()=>doLogout($("suOut"));
 $("pOut").onclick=async()=>{
+ /* الخروج مايتطلبش غير من جوه الملف الشخصي المفتوح: ضغطة ضايعة بعد قفل الصفحة
+    مالهاش لازمة تسأل "تسجيل الخروج من حسابك؟" */
+ if($("modal").hidden)return;
  if(!await ccDialog({text:"تسجيل الخروج من حسابك؟",confirm:"خروج"}))return;
  await doLogout($("pOut"));
 };
@@ -2630,12 +2635,31 @@ async function renderLinked(){
  });
  icons();
 }
-$("profBtn").onclick=()=>{
+/* الملف الشخصي بيفتح على حالة في الهيستوري، عشان زر الرجوع في التلفون يقفله
+   ويرجّعه لنفس الصفحة بدل ما يخرج من الموقع */
+let profilePushed=false;
+function openProfile(){
  newPhoto=null;$("pAv").src=prof.photo||initialAvatar(prof.name,104);$("pName").value=prof.name||"";
  $("pBio").value=prof.bio||"";$("pUserIn").value=prof.username||"";
  renderLinked();renderAccounts();$("modal").hidden=false;
+ if(!profilePushed){
+  try{if(history&&history.pushState){history.pushState({ccProfile:1},"");profilePushed=true;}}catch(e){}
+ }
+}
+function closeProfile(fromPop){
+ if($("modal").hidden)return;
+ $("modal").hidden=true;
+ if(profilePushed){
+  profilePushed=false;
+  if(!fromPop){try{history.back();}catch(e){}}
+ }
+}
+$("profBtn").onclick=openProfile;
+$("pClose").onclick=e=>{
+ if(e){e.preventDefault();e.stopPropagation();}
+ closeProfile(false);
 };
-$("pClose").onclick=()=>$("modal").hidden=true;
+document.addEventListener("keydown",e=>{if((e.key==="Escape"||e.key==="Esc")&&!$("modal").hidden)closeProfile(false);});
 try{const ca=$("chooserAdd");if(ca)ca.onclick=()=>acctChooseAnother();}catch(e){}
 try{const pa=$("acctAdd");if(pa)pa.onclick=()=>acctAdd();}catch(e){}
 acctStartup();

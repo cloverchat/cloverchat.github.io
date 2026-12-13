@@ -5,12 +5,12 @@ try{
   importScripts("https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js","https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js");
 }catch(e){}
 
-const CACHE="cloverchat-20261213-79";
+const CACHE="cloverchat-20261213-80";
 /* كاش صور منفصل وثابت الإصدار: صورة نزلت مرة مش بتتنزّل تاني، والكاش محدود العدد */
 const IMG_CACHE="cloverchat-img-v1";
 const IMG_MAX=160;
 const LOGO="https://cloverchat.github.io/assets/images/cloverchat.webp";
-const SHELL=["./","./index.html","./index.css?v=20261213-79","./index.js?v=20261213-79","./store.js?v=20261213-79","./assets/images/cloverchat.webp","./assets/fonts/Tajawal-Regular.ttf","./assets/fonts/Tajawal-Bold.ttf","./assets/fonts/Tajawal-ExtraBold.ttf"];
+const SHELL=["./","./index.html","./index.css?v=20261213-80","./index.js?v=20261213-80","./store.js?v=20261213-80","./assets/images/cloverchat.webp","./assets/fonts/Tajawal-Regular.ttf","./assets/fonts/Tajawal-Bold.ttf","./assets/fonts/Tajawal-ExtraBold.ttf"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>null)))).then(()=>self.skipWaiting()));
 });
