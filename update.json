@@ -1,8 +1,8 @@
 {
-  "version": 178,
-  "versionName": "4.58",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v178.apk",
+  "version": 179,
+  "versionName": "4.59",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v179.apk",
   "size": 2947833,
-  "md5": "79aa1cc3e36c3131bc3155efde6473c4",
-  "note": "التطبيق بقى أخف على البطارية: المزامنة الخلفية بقت كل ساعة، والـkeep-alive كل ربع ساعة بدل كل دقيقة"
+  "md5": "6a50465b4f0f1e6bac226197b64bcf99",
+  "note": "الـkeep-alive بيرجع سريع طول ما التطبيق مفتوح، وبطيء في الخلفية"
 }
