@@ -1,1 +1,1 @@
-{"version": 148, "versionName": "4.28", "apk": "https://cloverchat.github.io/downloads/CloverChat-v148.apk", "size": 2926915, "md5": "9439e6c3b6072b3fec626381760689ed", "note": "الخروج والشيل بقوا بره الـmain thread، والسلوت بيفضل مشغول لحد ما التوكن يتمسح"}
+{"version": 149, "versionName": "4.29", "apk": "https://cloverchat.github.io/downloads/CloverChat-v149.apk", "size": 2926915, "md5": "e3540fdcce56afe248f2f61b93d2ff69", "note": "التوكن بيتقرا من المخزّن والتجديد جوه worker: مفيش شبكة على الـmain thread"}
