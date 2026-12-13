@@ -1,8 +1,8 @@
 {
-  "version": 169,
-  "versionName": "4.49",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v169.apk",
+  "version": 170,
+  "versionName": "4.50",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v170.apk",
   "size": 2939567,
-  "md5": "6e22d85dab15766e9ec4ad9ef7d63e2f",
-  "note": "ربط الحساب بقى اسمه \"ربط تلجرام\" في التطبيق والموقع • التطبيق بقى يقول اللي حصل لما حاجة تفشل: بعت رسالة، حذف، تحميل المحادثات، مزامنة جهات الاتصال، والتحديث"
+  "md5": "64e830eeb0c4cf9f6a09015c46896469",
+  "note": "أسماء الخانات في الشريط السفلي بقت تظهر كاملة، مفيش \"الملف الشخصـ…\" ولا \"جهات الاتصـ…\""
 }
