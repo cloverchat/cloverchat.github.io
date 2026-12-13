@@ -15,6 +15,9 @@ try{
 }catch(e){console.warn("offline cache threw",e);}
 let phone="",telegramRequestId="",phoneLinkRequestId="";
 const auth=firebase.auth(),db=window.store,$=id=>document.getElementById(id);
+/* البرستنس مرة واحدة عند التحميل، مش على زرار الدخول: أي await قبل البوب-أب
+   بيلغي إيماءة الضغط والمتصفح يمنع النافذة، والنتيجة إن الزرار ما يعملش حاجة */
+try{auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});}catch(e){}
 const WORKER="https://still-frost-fc39.eldinalam91.workers.dev";
 const NOAV="https://i.imgur.com/HeIi0wU.png";
 /* زي التطبيق (UiKt.initialsOf + Avatars.letter): لو مفيش صورة، دايرة خضرا فيها أول حرف من الاسم */
@@ -895,18 +898,23 @@ function initGoogleOneTap(){
  });
  google.accounts.id.prompt();
 }
-async function social(provider){
+function social(provider){
+ /* signInWithPopup لازم يتنادى في نفس لحظة الضغط: من غير await قبله */
+ let p;
  try{
-  await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-  await auth.signInWithPopup(provider);
+  p=auth.signInWithPopup(provider);
  }catch(e){
+  toast((e&&e.message)||"فشل تسجيل الدخول");
+  return;
+ }
+ p.catch(e=>{
   if(e.code==="auth/account-exists-with-different-credential"){
    toast("هذا البريد مرتبط بطريقة دخول أخرى. ادخل بالطريقة الأصلية؛ لن ندمج الحسابات تلقائيًا.");
    return;
   }
   if(e.code==="auth/popup-blocked")toast("اسمح بالنوافذ المنبثقة لتسجيل الدخول");
   else if(e.code!=="auth/popup-closed-by-user"&&e.code!=="auth/cancelled-popup-request")toast(e.message||"فشل تسجيل الدخول");
- }
+ });
 }
 $("googleBtn").onclick=()=>social(new firebase.auth.GoogleAuthProvider());
 $("githubBtn").onclick=()=>social(new firebase.auth.GithubAuthProvider());
@@ -999,7 +1007,14 @@ function altApp(){
   return window.__ccAltApp;
  }catch(e){console.warn("alt app",e);return null;}
 }
-function altAuth(){const a=altApp();try{return a?a.auth():null;}catch(e){return null;}}
+function altAuth(){
+ const a=altApp();
+ try{
+  const au=a?a.auth():null;
+  if(au){try{au.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});}catch(e){}}
+  return au;
+ }catch(e){return null;}
+}
 /* قاعدة pushTokens بتسمح للحساب بمساره هو بس، والاتصال بالـRTDB مربوط بتطبيق فايربيز،
    فبنمسح بتوكن الحساب اللي بنشيله هو مش الحساب الشغال */
 function rtdbFor(uid){
