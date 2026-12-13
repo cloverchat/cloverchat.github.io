@@ -1,8 +1,8 @@
 {
-  "version": 175,
-  "versionName": "4.55",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v175.apk",
-  "size": 2943663,
-  "md5": "2d90962ed0cebb3f9c9177f0ab518c10",
-  "note": "الملف الشخصي بقى شاشة كاملة زي باقي الشاشات وشريط التابات ظاهر فيها، والخانة المضيئة بقت هي الشاشة اللي قدامك دايمًا، والإعدادات بقت بخط التطبيق"
+  "version": 176,
+  "versionName": "4.56",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v176.apk",
+  "size": 2947833,
+  "md5": "5a293452c62f123ed2d9500d293886b3",
+  "note": "هيدر واحد لكل الشاشات بعلامة الكلوفر، وشريط تنزيل مخطط بيتحرك مع النسبة والحجم، وتبديل الحساب اتشال من الملف الشخصي"
 }
