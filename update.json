@@ -1,9 +1,9 @@
 {
-  "version": 206,
-  "versionName": "4.86",
-  "apk": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v206.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v206.apk",
+  "version": 207,
+  "versionName": "4.87",
+  "apk": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v207.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v207.apk",
   "size": 2964520,
-  "md5": "61c738799e9aaf05caf491fdd8ea5c76",
-  "note": "لو السيرفر رد بمحاولات كتير، السطر بيقول كده وبيقول إنه هيرجع لوحده. الدوس على السطر بيفتح النص كامل مع زرار نسخ."
+  "md5": "d5f3edd5de04680226a46fa3e4d3130c",
+  "note": "لما السيرفر يبقى مشغول، التطبيق بيبعد بنفسه بدل ما يفضل يخبط، وبيرجع طبيعي أول ما يهدى."
 }
