@@ -1,8 +1,8 @@
 {
-  "version": 202,
-  "versionName": "4.82",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v202.apk",
+  "version": 203,
+  "versionName": "4.83",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v203.apk",
   "size": 2960424,
-  "md5": "0647c5893e959f8fa24b1c40a30c3994",
-  "note": "إصلاح الدخول الفاضي: التطبيق مايفتحش على حساب من غير معرّف، ولو الجلسة ناقصة بيمسحها ويرجعك لشاشة الدخول."
+  "md5": "ab3d86d502d3381dc49e7d1676f03f97",
+  "note": "لو جلب المحادثات فشل، السطر بقى بيوري أول ٨ حروف من الحساب وطول التوكن ونص الخطأ نفسه."
 }
