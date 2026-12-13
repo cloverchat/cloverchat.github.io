@@ -208,19 +208,37 @@ const SITE_VER=(function(){
  }catch(e){}
  return "0";
 })();
-const SITE_NOTES=[
- "العلامات بقت زي التطبيق: ✓ اتبعتت، ✓✓ وصلت، ✓✓ زرقا لما تتقرأ، و⏳ وهي بتتبعت",
- "خط Tajawal بقى هو خط الموقع كله",
- "نوافذ الحذف والخروج بقت بنفس ستايل التطبيق",
- "حالة القراءة بقت بتتزامن مع حسابك، فالعدّاد بيفضل صح من أي جهاز",
- "ضغط مطوّل على الرسالة بيفتح رد / حذف"
-];
+/* "الجديد في هذا التحديث" بيتقري من نفس مصدر معلومات التحديث اللي التطبيق بيقرا منه
+   (update.json)، فاللي بيتقال كل مرة هو آخر إصدار فعلاً. قبل كده كانت قايمة ثابتة
+   بتتقال مع كل نشر حتى لو مفيش جديد. ولو المصدر مش متاح منعرضش حاجة خالص بدل كلام قديم. */
+function loadLatestNotes(){
+ return fetch("update.json?ts="+Date.now(),{cache:"no-store"})
+  .then(r=>r.ok?r.json():null)
+  .then(d=>{
+   if(!d)return [];
+   const out=[];
+   const note=String(d.note||"");
+   note.split("•").forEach(part=>{
+    const line=part.trim();
+    if(line)out.push(line);
+   });
+   const ver=d.versionName?("نسخة "+d.versionName):(d.version?"نسخة "+d.version:"");
+   if(ver)out.push(ver);
+   return out;
+  })
+  .catch(()=>[]);
+}
 function maybeShowUpdate(){
  try{
   const seen=localStorage.getItem("cc_seen_ver")||"";
   if(seen===SITE_VER)return;
   localStorage.setItem("cc_seen_ver",SITE_VER);
-  setTimeout(()=>{ccDialog({title:"الجديد في هذا التحديث",lines:SITE_NOTES,confirm:"تمام",cancel:false}).catch(()=>{});},600);
+  setTimeout(()=>{
+   loadLatestNotes().then(lines=>{
+    if(!lines.length)return;
+    ccDialog({title:"الجديد في هذا التحديث",lines:lines,confirm:"تمام",cancel:false}).catch(()=>{});
+   });
+  },600);
  }catch(e){}
 }
 /* صف التحديث زي التطبيق: أول ما تتنزّل نسخة جديدة من الموقع نقوله يحدّث */
