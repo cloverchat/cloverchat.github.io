@@ -8,13 +8,30 @@ firebase.initializeApp({
   messagingSenderId:"165465387126",
   appId:"1:165465387126:web:74f4e993aad07bae8f2f57"
 });
+/* جلسة لكل حساب على المتصفح: الحساب الشغال بيشتغل على تطبيق فايربيز بتاعه هو،
+   لأن كل قراءة وكتابة في القواعد مربوطة بـ request.auth.uid. الحساب الأول على التطبيق
+   الافتراضي والتاني على تطبيق cc-alt، والتبديل = إعادة تحميل على تطبيق الحساب المطلوب. */
+const ACCT_KEY="cc_accounts",ALT_NAME="cc-alt",ACTIVE_INST_KEY="cc_active_inst";
+function activeInstName(){try{return localStorage.getItem(ACTIVE_INST_KEY)==="alt"?"alt":"default";}catch(e){return "default";}}
+function setActiveInst(inst){try{inst==="alt"?localStorage.setItem(ACTIVE_INST_KEY,"alt"):localStorage.removeItem(ACTIVE_INST_KEY);}catch(e){}}
+function altApp(){
+ try{
+  if(!window.__ccAltApp){
+   window.__ccAltApp=firebase.initializeApp(firebase.app().options,ALT_NAME);
+   try{window.__ccAltApp.firestore().enablePersistence({synchronizeTabs:true}).catch(e=>console.warn("alt offline cache unavailable",e));}catch(e){}
+  }
+  return window.__ccAltApp;
+ }catch(e){console.warn("alt app",e);return null;}
+}
+function appOf(inst){return inst==="alt"?(altApp()||firebase.app()):firebase.app();}
+const ACTIVE_INST=activeInstName(),ACTIVE_APP=appOf(ACTIVE_INST);
 /* أوفلاين: Firestore بيحفظ الرسايل على الجهاز، فالتطبيق بيفتح من غير نت ويعرض اللي متحفظ،
    وأي رسالة تتكتب أوفلاين بتتقفل في طابور وتروح لوحدها أول ما النت يرجع. */
 try{
-  firebase.firestore().enablePersistence({synchronizeTabs:true}).catch(e=>console.warn("offline cache unavailable",e));
+  ACTIVE_APP.firestore().enablePersistence({synchronizeTabs:true}).catch(e=>console.warn("offline cache unavailable",e));
 }catch(e){console.warn("offline cache threw",e);}
 let phone="",telegramRequestId="",phoneLinkRequestId="";
-const auth=firebase.auth(),db=window.store,$=id=>document.getElementById(id);
+const auth=ACTIVE_APP.auth(),db=(window.storeFor?window.storeFor(ACTIVE_APP):window.store),$=id=>document.getElementById(id);
 /* البرستنس مرة واحدة عند التحميل، مش على زرار الدخول: أي await قبل البوب-أب
    بيلغي إيماءة الضغط والمتصفح يمنع النافذة، والنتيجة إن الزرار ما يعملش حاجة */
 try{auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});}catch(e){}
@@ -386,7 +403,7 @@ function lastReadMap(){
 function saveLastRead(map){try{localStorage.setItem(lastReadKey(),JSON.stringify(map));}catch(e){}}
 /* حالة القراءة بتتزامن مع الحساب زي التطبيق (Reads.kt): reads/<uid>/<chatId> في نفس قاعدة الوقت الحقيقي،
    فالعدّاد بيفضل صح لو فتحت من جهاز تاني */
-function rtdbHandle(){try{return firebase.database?firebase.database():null;}catch(e){return null;}}
+function rtdbHandle(){try{return ACTIVE_APP.database?ACTIVE_APP.database():null;}catch(e){return null;}}
 const readPushAt=Object.create(null);
 function pushRead(chatId,ts){
  if(!me||!chatId)return;
@@ -1001,7 +1018,6 @@ function acctStartup(){
 /* ===== حسابات متعددة: جلسة لكل حساب على نفس المتصفح =====
    الحساب الأول على تطبيق فايربيز الافتراضي، والتاني على تطبيق باسم تاني،
    فكل واحد له تخزين جلسة خاص بيه. السويتش = إعادة تحميل على الحساب النشط. */
-const ACCT_KEY="cc_accounts", ALT_NAME="cc-alt";
 function acctState(){
  try{const v=JSON.parse(localStorage.getItem(ACCT_KEY)||"null");
   if(v&&Array.isArray(v.slots))return {slots:v.slots.filter(x=>x&&x.uid).slice(0,2),active:v.active||""};}catch(e){}
@@ -1016,15 +1032,6 @@ function acctUpsert(u){
  if(i>=0)st.slots[i]=Object.assign({},st.slots[i],u);else st.slots.push(u);
  st.slots=st.slots.slice(0,2);acctSave(st);
 }
-function altApp(){
- try{
-  if(!window.__ccAltApp){
-   const opts=firebase.app().options;
-   window.__ccAltApp=firebase.initializeApp(opts,ALT_NAME);
-  }
-  return window.__ccAltApp;
- }catch(e){console.warn("alt app",e);return null;}
-}
 function altAuth(){
  const a=altApp();
  try{
@@ -1035,11 +1042,17 @@ function altAuth(){
 }
 /* قاعدة pushTokens بتسمح للحساب بمساره هو بس، والاتصال بالـRTDB مربوط بتطبيق فايربيز،
    فبنمسح بتوكن الحساب اللي بنشيله هو مش الحساب الشغال */
+function instFor(uid){
+ const main=firebase.auth();
+ if(main.currentUser&&main.currentUser.uid===uid)return "default";
+ const alt=altAuth();
+ if(alt&&alt.currentUser&&alt.currentUser.uid===uid)return "alt";
+ return "";
+}
+function authOfInst(inst){return inst==="alt"?altAuth():firebase.auth();}
 function rtdbFor(uid){
  try{
-  const alt=altAuth();
-  const app=(alt&&alt.currentUser&&alt.currentUser.uid===uid)?altApp():firebase.app();
-  return firebase.database(app);
+  return (instFor(uid)==="alt"?altApp():firebase.app()).database();
  }catch(e){return null;}
 }
 function authFor(uid){
@@ -1048,6 +1061,12 @@ function authFor(uid){
  const alt=altAuth();
  if(alt&&alt.currentUser&&alt.currentUser.uid===uid)return alt;
  return null;
+}
+/* جوجل بنفس الحساب المحفوظ: login_hint بيخلي جوجل تفتح على الحساب اللي اتضغط عليه */
+function googleProvider(email){
+ const p=new firebase.auth.GoogleAuthProvider();
+ if(email){try{p.setCustomParameters({login_hint:String(email)});}catch(e){}}
+ return p;
 }
 /* المفاتيح القديمة كانت واحدة للجميع: بننقلها مرة واحدة للحساب الشغال بدل ما تضيع */
 function acctMigrateKeys(uid){
@@ -1068,13 +1087,11 @@ function acctPhone(s){
  const p=(s&&s.phone)||"";
  return p.length?p:((s&&s.handle)||"");
 }
-async function acctSwitch(uid){
+function acctSwitch(uid){
  if(uid===acctActive())return;
  const a=authFor(uid);
- if(!a||!a.currentUser)return toast("الحساب المحفوظ محتاج تسجيل دخول تاني");
- try{await a.currentUser.getIdToken(true);}
- catch(e){return toast("الحساب المحفوظ محتاج تسجيل دخول تاني");}
- acctSetActive(uid);location.reload();
+ if(!a||!a.currentUser)return acctPick(uid);
+ setActiveInst(instFor(uid)||"default");acctSetActive(uid);location.reload();
 }
 /* الشيل بيعدّي بالحساب اللي بيتشال نفسه: القواعد بتسمح لكل حساب بمساره هو بس،
    فبنخلي الحساب ده هو الشغال لحظة المسح، وبعدها نرجع للحساب التاني */
@@ -1110,6 +1127,7 @@ async function acctFinishRemove(uid){
  st.slots=st.slots.filter(x=>x.uid!==uid);
  const back=st.slots[0]?st.slots[0].uid:"";
  st.active=back;acctSave(st);
+ setActiveInst(back?(instFor(back)||"default"):"default");
  acctSetPendingRemove("");
  location.reload();
 }
@@ -1152,8 +1170,8 @@ function acctAdd(){
   const u=alt.currentUser;
   if(!u)return toast("الحساب التاني ما اتسجّلش");
   if(u.uid===acctActive())return toast("ده نفس الحساب الشغال");
-  acctUpsert({uid:u.uid,inst:pick.inst,name:u.displayName||"",photo:u.photoURL||"",phone:""});
-  acctSetEntered(u.uid);acctSetActive(u.uid);location.reload();
+  acctUpsert({uid:u.uid,inst:pick.inst,email:u.email||"",name:u.displayName||"",photo:u.photoURL||"",phone:""});
+  setActiveInst(pick.inst);acctSetEntered(u.uid);acctSetActive(u.uid);location.reload();
  }).catch(e=>{
   const code=(e&&e.code)||"";
   if(code==="auth/popup-closed-by-user"||code==="auth/cancelled-popup-request")return;
@@ -1214,13 +1232,18 @@ function renderAccounts(){
 const ENTERED_KEY="cc_entered";
 function acctEntered(){try{return sessionStorage.getItem(ENTERED_KEY)||"";}catch(e){return "";}}
 function acctSetEntered(uid){try{uid?sessionStorage.setItem(ENTERED_KEY,uid):sessionStorage.removeItem(ENTERED_KEY);}catch(e){}}
-let altReady=false;
+/* جلسة أي تطبيق فايربيز بتترجع بعد لحظة من التحميل. قبل ما التطبيقين يقولوا كلمتهم
+   الضغط على الحساب متمنوع، عشان مايفتحش تسجيل دخول جوجل لمجرد إن الجلسة لسه بترجع */
+const acctSeen={default:false,alt:false};
+function acctMarkSeen(inst){
+ if(!inst||acctSeen[inst])return;
+ acctSeen[inst]=true;
+ const c=$("chooser");
+ if(c&&!c.hidden)renderChooser();
+}
 function acctSettled(uid){
- /* جلسة تطبيق فايربيز التاني بتترجع بعد لحظة من التحميل: قبل ما يقول كلمته
-    مش بنكتب "محتاج تسجيل دخول" عشان مايومضش غلط */
- const st=acctSlot(uid)||{};
- if(st.inst==="alt"&&!altReady)return true;
- return acctLive(uid);
+ if(acctLive(uid))return true;
+ return acctSeen.default&&acctSeen.alt;
 }
 function acctLive(uid){const a=authFor(uid);return !!(a&&a.currentUser&&a.currentUser.uid===uid);}
 function chooserNeeded(){
@@ -1246,7 +1269,8 @@ function renderChooser(){
   const ph=document.createElement("div");ph.className="acct-ph";
   const phv=acctPhone(s);
   if(phv){const b=document.createElement("bdi");b.textContent=phv;ph.append(b);}
-  const dead=!!phv&&!acctSettled(s.uid);
+  const ready=acctSettled(s.uid);
+  const dead=ready&&!acctLive(s.uid);
   tx.append(nm,ph);
   if(dead){
    const t=document.createElement("div");t.className="acct-dead";t.textContent="محتاج تسجيل دخول";
@@ -1255,43 +1279,60 @@ function renderChooser(){
   const chk=document.createElement("div");chk.className="acct-chk"+(s.uid===acctActive()?" on":"");
   if(s.uid===acctActive())chk.textContent="✓";
   row.append(av,tx,chk);
+  row.disabled=!ready;
+  if(!ready)row.classList.add("acct-wait");
   row.onclick=()=>acctPick(s.uid);
   box.append(row);
  });
  const add=$("chooserAdd");
  if(add)add.hidden=st.slots.length>=2;
 }
-async function acctPick(uid){
- if(acctLive(uid)){acctSetEntered(uid);acctSetActive(uid);location.reload();return;}
- /* جلسة ميتة: تسجيل دخول جديد على نفس تطبيق فايربيز بتاع الحساب ده */
+function acctPick(uid){
+ /* الجلسة موجودة: بنفتح على تطبيق الحساب ده نفسه، من غير أي تسجيل دخول */
+ const live=instFor(uid);
+ if(live){setActiveInst(live);acctSetEntered(uid);acctSetActive(uid);location.reload();return;}
+ /* جلسة ميتة أو مش موجودة: تسجيل دخول جوجل بنفس الحساب المحفوظ، مش بأي حساب تاني.
+    signInWithPopup لازم يتنادى في نفس لحظة الضغط، فمفيش أي await قبله */
  const slot=acctSlot(uid)||{};
- const inst=slot.inst==="alt"?altAuth():firebase.auth();
+ /* التطبيق الفاضي: مش بنسجّل دخول على تطبيق فيه جلسة حساب تاني، عشان ما نضيّعش جلسة حد */
+ const pick=acctFreeInstance();
+ const inst=pick.auth;
  if(!inst)return toast("مش قادر أفتح تسجيل الدخول");
+ let p;
  try{
-  /* البرستنس بعد الدخول، مش قبله: أي await قبل البوب-أب بيلغي إيماءة الضغط */
-  await inst.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-  try{inst.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
+  p=inst.signInWithPopup(googleProvider(slot.email));
  }catch(e){
-  if(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-pull-request"||e.code==="auth/cancelled-popup-request")return;
-  return toast(e.message||"فشل تسجيل الدخول");
+  return toast((e&&e.message)||"فشل تسجيل الدخول");
  }
- const u=inst.currentUser;
- if(!u)return toast("ما اتسجّلش");
- if(u.uid!==uid){acctUpsert({uid:u.uid,inst:slot.inst==="alt"?"alt":"default",name:u.displayName||"",photo:u.photoURL||"",phone:""});uid=u.uid;}
- acctSetEntered(uid);acctSetActive(uid);location.reload();
+ p.then(()=>{
+  const u=inst.currentUser;
+  if(!u)return toast("ما اتسجّلش");
+  if(u.uid!==uid){
+   /* حساب تاني اتفتح بالغلط: بنقفل جلسته ومبنلمسش الحسابات المحفوظة */
+   try{inst.signOut();}catch(e){}
+   return toast("الحساب اللي دخلت بيه مش «"+acctLabel(slot)+"» — جرّب تاني");
+  }
+  acctUpsert({uid:uid,inst:pick.inst,email:u.email||slot.email||"",name:u.displayName||slot.name||"",photo:u.photoURL||slot.photo||""});
+  setActiveInst(pick.inst);acctSetEntered(uid);acctSetActive(uid);location.reload();
+ }).catch(e=>{
+  const code=(e&&e.code)||"";
+  if(code==="auth/popup-closed-by-user"||code==="auth/cancelled-popup-request")return;
+  if(code==="auth/popup-blocked")return toast("المتصفح منع النافذة — اسمح بالنوافذ المنبثقة وجرّب تاني");
+  toast((e&&e.message)||"فشل تسجيل الدخول");
+ });
 }
 function acctChooseAnother(){
  const st=acctState();
  if(st.slots.length>=2)return toast("الحد حسابين على المتصفح");
- const alt=altAuth();
- if(!alt)return toast("مش قادر أجهّز الحساب التاني في المتصفح ده");
- alt.signInWithPopup(new firebase.auth.GoogleAuthProvider())
+ const pick=acctFreeInstance();
+ const a=pick.auth;
+ if(!a)return toast("مش قادر أجهّز الحساب التاني في المتصفح ده");
+ a.signInWithPopup(googleProvider(""))
   .then(()=>{
-   try{alt.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
-   const u=alt.currentUser;
+   const u=a.currentUser;
    if(!u)return;
-   acctUpsert({uid:u.uid,inst:"alt",name:u.displayName||"",photo:u.photoURL||"",phone:""});
-   acctSetEntered(u.uid);acctSetActive(u.uid);location.reload();
+   acctUpsert({uid:u.uid,inst:pick.inst,email:u.email||"",name:u.displayName||"",photo:u.photoURL||"",phone:""});
+   setActiveInst(pick.inst);acctSetEntered(u.uid);acctSetActive(u.uid);location.reload();
   })
   .catch(e=>{if(e&&/popup-closed|cancelled/.test(e.code||""))return;toast((e&&e.message)||"فشل تسجيل الدخول");});
 }
@@ -1318,25 +1359,29 @@ function appHandoff(user){
  });
 }
 function acctAuthChanged(user,inst){
+ /* التطبيق التاني مش هو الشغال: بنسجّل بس إنه قال كلمته */
+ if(inst!==ACTIVE_INST)return;
  if(!user){
-  if(inst==="default"&&!acctActive()){me=null;prof=null;myPhone="";stopAll();show("login");initGoogleOneTap();}
+  if(chooserNeeded()){renderChooser();show("chooser");return;}
+  if(!acctActive()){me=null;prof=null;myPhone="";stopAll();show("login");initGoogleOneTap();}
   return;
  }
  /* لو شاشة الاختيار لازمة، مفيش بوت تلقائي: بنحدّث الشاشة بس */
  if(chooserNeeded()){renderChooser();return;}
  const act=acctActive();
- /* جلسة الحساب التاني بتفضل مفتوحة من غير ما تبوّت الصفحة عليه:
-     me ما بيتغيّرش غير للحساب النشط */
+ /* me ما بيتغيّرش غير للحساب النشط، وهو نفسه الحساب اللي على تطبيق فايربيز الشغال */
  if(act&&act!==user.uid)return;
  if(!act)acctSetActive(user.uid);
  acctSetEntered(user.uid);
  me=user;bootUid=user.uid;stopAll();
- acctUpsert({uid:user.uid,inst:inst});
+ acctUpsert({uid:user.uid,inst:inst,email:user.email||""});
  appHandoff(user);
  boot().catch(e=>{console.error(e);toast("تعذر تحميل الحساب. حاول تاني.");});
 }
-auth.onAuthStateChanged(user=>acctAuthChanged(user,"default"));
-try{const _altA=altAuth();if(_altA)_altA.onAuthStateChanged(user=>{altReady=true;acctAuthChanged(user,"alt");});}catch(e){console.warn("alt auth listener",e);}
+const OTHER_INST=ACTIVE_INST==="alt"?"default":"alt";
+auth.onAuthStateChanged(user=>{acctMarkSeen(ACTIVE_INST);acctAuthChanged(user,ACTIVE_INST);});
+try{const _oa=authOfInst(OTHER_INST);if(_oa)_oa.onAuthStateChanged(()=>acctMarkSeen(OTHER_INST));}catch(e){console.warn("other auth listener",e);}
+setTimeout(()=>{acctMarkSeen("default");acctMarkSeen("alt");},2500);
 /* سجل المستخدم بيتكتب من رسايله هو: كل واحد بيكتب سجله بنفسه، مفيش كتابة على حساب حد تاني */
 async function healOwnRecord(uid){
  try{
@@ -1378,7 +1423,7 @@ async function boot(){
  if(me?.uid!==uid)return;
  try{const p=await api("/phone/me",{idToken:await me.getIdToken()});myPhone=p.phone||"";}catch(e){myPhone="";console.warn("Phone lookup failed",e);}
  acctMigrateKeys(uid);
- acctUpsert({uid:uid,inst:(firebase.auth().currentUser&&firebase.auth().currentUser.uid===uid)?"default":"alt",
+ acctUpsert({uid:uid,inst:(instFor(uid)||ACTIVE_INST),email:me.email||"",
   name:(healed&&healed.name)||me.displayName||"",phone:myPhone,photo:(healed&&healed.photo)||me.photoURL||"",
   handle:((healed&&healed.username)?("@"+healed.username):"")});
  if(!s.exists()){

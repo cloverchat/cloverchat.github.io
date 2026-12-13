@@ -2,13 +2,15 @@
    index.js keeps calling db.ref(path) exactly as before; this file maps each path to a
    Firestore document or collection. Firestore is the store the site reads from; every write
    is then mirrored to the old Realtime Database as a backup, and a failed mirror never
-   blocks the write the user made. Rollback = revert this commit, nothing else changes. */
-(function(){
+   blocks the write the user made. Rollback = revert this commit, nothing else changes.
+   storeFor(app) builds the same facade on a named Firebase app: each signed-in account on
+   this browser runs on its own app instance, so reads and writes carry its own auth uid. */
+window.storeFor=function(app){
 "use strict";
-function fs(){return firebase.firestore();}
+function fs(){return app.firestore();}
 const COL={chat:"chat",messages:"messages",items:"chats",ai:"messages"};
 function FV(){return firebase.firestore.FieldValue;}
-function rtdb(){try{return firebase.database?firebase.database():null;}catch(e){return null;}}
+function rtdb(){try{return app.database?app.database():null;}catch(e){return null;}}
 function mirrorWrite(path,value,merge){
  const rt=rtdb();
  if(!rt||value===undefined)return;
@@ -267,6 +269,7 @@ const root={
  serverTimestamp:()=>FV().serverTimestamp()
 };
 
-window.store=root;
-window.db=root;
-})();
+return root;
+};
+window.store=window.storeFor(firebase.app());
+window.db=window.store;
