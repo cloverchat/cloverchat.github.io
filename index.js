@@ -1091,25 +1091,32 @@ async function acctRemove(uid){
  acctSetActive(uid);
  location.reload();
 }
-async function acctAdd(){
+function acctAdd(){
  const st=acctState();
  if(st.slots.length>=2)return toast("الحد حسابين على المتصفح");
  const alt=altAuth();
  if(!alt)return toast("مش قادر أجهّز الحساب التاني في المتصفح ده");
+ /* signInWithPopup لازم يتنادى قبل أي await، وإلا المتصفح بيعتبر إن ضغطة المستخدم خلصت
+    ويمنع النافذة، والنتيجة إن مفيش حاجة بتحصل خالص */
+ let p;
  try{
-  await alt.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-  await alt.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+  p=alt.signInWithPopup(new firebase.auth.GoogleAuthProvider());
  }catch(e){
-  if(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request")return;
-  if(e.code==="auth/popup-blocked")return toast("اسمح بالنوافذ المنبثقة لتسجيل الدخول");
-  return toast(e.message||"فشل تسجيل الدخول للحساب التاني");
+  return toast((e&&e.message)||"فشل تسجيل الدخول للحساب التاني");
  }
- const u=alt.currentUser;
- if(!u)return toast("الحساب التاني ما اتسجّلش");
- if(u.uid===acctActive())return toast("ده نفس الحساب الشغال");
- acctUpsert({uid:u.uid,inst:"alt",name:u.displayName||"",photo:u.photoURL||"",phone:""});
- acctSetActive(u.uid);
- location.reload();
+ p.then(()=>{
+  try{alt.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
+  const u=alt.currentUser;
+  if(!u)return toast("الحساب التاني ما اتسجّلش");
+  if(u.uid===acctActive())return toast("ده نفس الحساب الشغال");
+  acctUpsert({uid:u.uid,inst:"alt",name:u.displayName||"",photo:u.photoURL||"",phone:""});
+  acctSetEntered(u.uid);acctSetActive(u.uid);location.reload();
+ }).catch(e=>{
+  const code=(e&&e.code)||"";
+  if(code==="auth/popup-closed-by-user"||code==="auth/cancelled-popup-request")return;
+  if(code==="auth/popup-blocked")return toast("المتصفح منع النافذة — اسمح بالنوافذ المنبثقة وجرّب تاني");
+  toast((e&&e.message)||"فشل تسجيل الدخول للحساب التاني");
+ });
 }
 function renderAccounts(){
  const box=$("accountsBox");
@@ -1151,7 +1158,10 @@ function renderAccounts(){
   box.append(row);
  });
  const add=$("acctAdd");
- if(add)add.hidden=st.slots.length>=2;
+ if(add){
+  add.hidden=st.slots.length>=2;
+  add.onclick=()=>acctAdd();
+ }
 }
 
 
@@ -1215,8 +1225,9 @@ async function acctPick(uid){
  const inst=slot.inst==="alt"?altAuth():firebase.auth();
  if(!inst)return toast("مش قادر أفتح تسجيل الدخول");
  try{
-  await inst.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+  /* البرستنس بعد الدخول، مش قبله: أي await قبل البوب-أب بيلغي إيماءة الضغط */
   await inst.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+  try{inst.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
  }catch(e){
   if(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-pull-request"||e.code==="auth/cancelled-popup-request")return;
   return toast(e.message||"فشل تسجيل الدخول");
@@ -1231,9 +1242,9 @@ function acctChooseAnother(){
  if(st.slots.length>=2)return toast("الحد حسابين على المتصفح");
  const alt=altAuth();
  if(!alt)return toast("مش قادر أجهّز الحساب التاني في المتصفح ده");
- alt.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-  .then(()=>alt.signInWithPopup(new firebase.auth.GoogleAuthProvider()))
+ alt.signInWithPopup(new firebase.auth.GoogleAuthProvider())
   .then(()=>{
+   try{alt.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
    const u=alt.currentUser;
    if(!u)return;
    acctUpsert({uid:u.uid,inst:"alt",name:u.displayName||"",photo:u.photoURL||"",phone:""});
@@ -2484,6 +2495,7 @@ $("profBtn").onclick=()=>{
 };
 $("pClose").onclick=()=>$("modal").hidden=true;
 try{const ca=$("chooserAdd");if(ca)ca.onclick=()=>acctChooseAnother();}catch(e){}
+try{const pa=$("acctAdd");if(pa)pa.onclick=()=>acctAdd();}catch(e){}
 acctStartup();
 $("pPhoto").onclick=()=>$("pPhotoIn").click();
 $("pPhotoIn").onchange=async e=>{
