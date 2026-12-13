@@ -1,8 +1,8 @@
 {
-  "version": 171,
-  "versionName": "4.51",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v171.apk",
+  "version": 172,
+  "versionName": "4.52",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v172.apk",
   "size": 2939567,
-  "md5": "d36513d4a28a201c45da8eb2c75db164",
-  "note": "الإشعارات وتحديث التطبيق وتسجيل الخروج بقوا في الإعدادات بس، والبروفايل بقى لبيانات البروفايل"
+  "md5": "267b08af9a0606604e4048910f8000bc",
+  "note": "التنقل بين خانات الشريط بقى فوري: الشاشة اللي زرتها بترجع زي ما هي، ومفيش تحميل شبكة على الفتح"
 }
