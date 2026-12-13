@@ -1,8 +1,8 @@
 {
-  "version": 165,
-  "versionName": "4.45",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v165.apk",
+  "version": 166,
+  "versionName": "4.46",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v166.apk",
   "size": 2931011,
-  "md5": "652fbea5ba6184b802c52703e8c6cac0",
-  "note": "قايمة التحميل بقت زي المرجع، وإشعارات القراءة مش بتضيع لما التوكن يبقى قديم"
+  "md5": "68ac336a1cb76d48e232d97e945e586f",
+  "note": "\"لسه مفيش محادثات\" ما بقاش يظهر وفيه محادثات على الشاشة، ولا وهو لسه بيحمّل"
 }
