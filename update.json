@@ -1,8 +1,8 @@
 {
-  "version": 166,
-  "versionName": "4.46",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v166.apk",
-  "size": 2931011,
-  "md5": "68ac336a1cb76d48e232d97e945e586f",
-  "note": "\"لسه مفيش محادثات\" ما بقاش يظهر وفيه محادثات على الشاشة، ولا وهو لسه بيحمّل"
+  "version": 167,
+  "versionName": "4.47",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v167.apk",
+  "size": 2935393,
+  "md5": "e83d58fffd787d32e329623f41372b56",
+  "note": "شريط سفلي جديد بأربع خانات: المحادثات، جهات الاتصال، الإعدادات، والملف الشخصي • بعد إضافة حساب أو تسجيل خروج ودخول بحساب تاني، محادثات الحساب القديم مابقتش تظهر"
 }
