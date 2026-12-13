@@ -966,175 +966,6 @@ $("suBtn").onclick=async()=>{
  }catch(e){toast(e.message||"تعذر إنشاء الملف الشخصي");}
  finally{b.disabled=false;}
 };
-
-/* ===== حسابات متعددة: جلسة لكل حساب على نفس المتصفح =====
-   الحساب الأول على تطبيق فايربيز الافتراضي، والتاني على تطبيق باسم تاني،
-   فكل واحد له تخزين جلسة خاص بيه. السويتش = إعادة تحميل على الحساب النشط. */
-const ACCT_KEY="cc_accounts", ALT_NAME="cc-alt";
-function acctState(){
- try{const v=JSON.parse(localStorage.getItem(ACCT_KEY)||"null");
-  if(v&&Array.isArray(v.slots))return {slots:v.slots.filter(x=>x&&x.uid).slice(0,2),active:v.active||""};}catch(e){}
- return {slots:[],active:""};
-}
-function acctSave(st){try{localStorage.setItem(ACCT_KEY,JSON.stringify(st));}catch(e){}}
-function acctActive(){return acctState().active||"";}
-function acctSetActive(uid){const st=acctState();st.active=uid;acctSave(st);}
-function acctSlot(uid){return acctState().slots.find(x=>x.uid===uid)||null;}
-function acctUpsert(u){
- const st=acctState();const i=st.slots.findIndex(x=>x.uid===u.uid);
- if(i>=0)st.slots[i]=Object.assign({},st.slots[i],u);else st.slots.push(u);
- st.slots=st.slots.slice(0,2);acctSave(st);
-}
-function altApp(){
- try{
-  if(!window.__ccAltApp){
-   const opts=firebase.app().options;
-   window.__ccAltApp=firebase.initializeApp(opts,ALT_NAME);
-  }
-  return window.__ccAltApp;
- }catch(e){console.warn("alt app",e);return null;}
-}
-function altAuth(){const a=altApp();try{return a?a.auth():null;}catch(e){return null;}}
-/* قاعدة pushTokens بتسمح للحساب بمساره هو بس، والاتصال بالـRTDB مربوط بتطبيق فايربيز،
-   فبنمسح بتوكن الحساب اللي بنشيله هو مش الحساب الشغال */
-function rtdbFor(uid){
- try{
-  const alt=altAuth();
-  const app=(alt&&alt.currentUser&&alt.currentUser.uid===uid)?altApp():firebase.app();
-  return firebase.database(app);
- }catch(e){return null;}
-}
-function authFor(uid){
- const main=firebase.auth();
- if(main.currentUser&&main.currentUser.uid===uid)return main;
- const alt=altAuth();
- if(alt&&alt.currentUser&&alt.currentUser.uid===uid)return alt;
- return null;
-}
-/* المفاتيح القديمة كانت واحدة للجميع: بننقلها مرة واحدة للحساب الشغال بدل ما تضيع */
-function acctMigrateKeys(uid){
- try{
-  const g=localStorage.getItem("cc_notify_times");
-  if(g&&!localStorage.getItem("cc_notify_times:"+uid))localStorage.setItem("cc_notify_times:"+uid,g);
-  if(g)localStorage.removeItem("cc_notify_times");
-  const f=localStorage.getItem("cc_notify");
-  if(f&&!localStorage.getItem("cc_notify:"+uid))localStorage.setItem("cc_notify:"+uid,f);
-  if(f)localStorage.removeItem("cc_notify");
- }catch(e){}
-}
-function acctLabel(s){
- const n=(s&&s.name)||"";
- return n.length?n:"حساب";
-}
-function acctPhone(s){
- const p=(s&&s.phone)||"";
- return p.length?p:((s&&s.handle)||"");
-}
-async function acctSwitch(uid){
- if(uid===acctActive())return;
- const a=authFor(uid);
- if(!a||!a.currentUser)return toast("الحساب المحفوظ انتهت صلاحيته. سجّل الدخول تاني");
- try{await a.currentUser.getIdToken(true);}
- catch(e){return toast("الحساب المحفوظ انتهت صلاحيته. سجّل الدخول تاني");}
- acctSetActive(uid);location.reload();
-}
-/* الشيل بيعدّي بالحساب اللي بيتشال نفسه: القواعد بتسمح لكل حساب بمساره هو بس،
-   فبنخلي الحساب ده هو الشغال لحظة المسح، وبعدها نرجع للحساب التاني */
-const PENDING_REMOVE="cc_pending_remove";
-function acctPendingRemove(){try{return localStorage.getItem(PENDING_REMOVE)||"";}catch(e){return "";}}
-function acctSetPendingRemove(uid){try{uid?localStorage.setItem(PENDING_REMOVE,uid):localStorage.removeItem(PENDING_REMOVE);}catch(e){}}
-async function acctFinishRemove(uid){
- try{
-  const a=authFor(uid);
-  if(a&&a.currentUser){
-   await a.currentUser.getIdToken();
-   const rtdb=rtdbFor(uid);
-   const ref=(rtdb||db).ref("pushTokens/"+uid);
-   const snap=await ref.once("value");const v=snap.val()||{};
-   await Promise.all(Object.keys(v).filter(k=>k.indexOf("web_")===0).map(k=>ref.child(k).remove().catch(()=>{})));
-   await a.signOut();
-  }
- }catch(e){console.warn("acct remove token",e);}
- const st=acctState();
- st.slots=st.slots.filter(x=>x.uid!==uid);
- const back=st.slots[0]?st.slots[0].uid:"";
- st.active=back;acctSave(st);
- acctSetPendingRemove("");
- location.reload();
-}
-async function acctRemove(uid){
- const st=acctState();
- if(st.slots.length<2)return toast("مفيش حساب تاني تشيله");
- const s=acctSlot(uid)||{};
- const ok=await ccDialog({text:"تشيل حساب "+acctLabel(s)+" من المتصفح؟ الإشعارات بتاعته هتقف.",confirm:"شيل"});
- if(!ok)return;
- acctSetPendingRemove(uid);
- acctSetActive(uid);
- location.reload();
-}
-async function acctAdd(){
- const st=acctState();
- if(st.slots.length>=2)return toast("الحد حسابين على المتصفح");
- const alt=altAuth();
- if(!alt)return toast("مش قادر أجهّز الحساب التاني في المتصفح ده");
- try{
-  await alt.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-  await alt.signInWithPopup(new firebase.auth.GoogleAuthProvider());
- }catch(e){
-  if(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request")return;
-  if(e.code==="auth/popup-blocked")return toast("اسمح بالنوافذ المنبثقة لتسجيل الدخول");
-  return toast(e.message||"فشل تسجيل الدخول للحساب التاني");
- }
- const u=alt.currentUser;
- if(!u)return toast("الحساب التاني ما اتسجّلش");
- if(u.uid===acctActive())return toast("ده نفس الحساب الشغال");
- acctUpsert({uid:u.uid,inst:"alt",name:u.displayName||"",photo:u.photoURL||"",phone:""});
- acctSetActive(u.uid);
- location.reload();
-}
-function renderAccounts(){
- const box=$("accountsBox");
- if(!box)return;
- box.replaceChildren();
- const st=acctState();
- const act=st.active||(me&&me.uid)||"";
- const list=st.slots.length?st.slots:(me?[{uid:me.uid,inst:"default",name:prof&&prof.name,phone:myPhone,photo:prof&&prof.photo}]:[]);
- if(!list.length)return;
- list.forEach(s=>{
-  const row=document.createElement("div");
-  row.className="acct-row"+(s.uid===act?" on":"");
-  const av=document.createElement("img");
-  av.className="acct-av";av.alt="";
-  av.src=s.photo||initialAvatar(acctLabel(s),44);
-  const tx=document.createElement("div");tx.className="acct-tx";
-  const nm=document.createElement("div");nm.className="acct-nm";nm.textContent=acctLabel(s);
-  const ph=document.createElement("div");ph.className="acct-ph";
-  const phv=acctPhone(s);
-  if(phv){const bdi=document.createElement("bdi");bdi.textContent=phv;ph.append(bdi);}
-  tx.append(nm,ph);
-  const chk=document.createElement("div");chk.className="acct-chk"+(s.uid===act?" on":"");
-  if(s.uid===act)chk.textContent="✓";
-  row.append(av,tx,chk);
-  if(s.uid!==act){
-   const del=document.createElement("button");
-   del.type="button";del.className="acct-del";del.title="شيل الحساب";
-   del.setAttribute("aria-label","شيل الحساب");
-   del.textContent="×";
-   del.onclick=e=>{e.stopPropagation();acctRemove(s.uid);};
-   row.append(del);
-   row.onclick=()=>acctSwitch(s.uid);
-   /* على اللمس: ضغطة مطوّلة برضه بتشيل */
-   let t=null;
-   row.addEventListener("touchstart",()=>{t=setTimeout(()=>acctRemove(s.uid),650);},{passive:true});
-   row.addEventListener("touchend",()=>{if(t)clearTimeout(t);});
-   row.addEventListener("touchmove",()=>{if(t)clearTimeout(t);});
-  }
-  box.append(row);
- });
- const add=$("acctAdd");
- if(add)add.hidden=st.slots.length>=2;
-}
-
 /* App handoff: only when the site is opened as ?app=1, which is how the Android app enters.
    It fires once per tab session after any successful sign-in, and a normal visit never reaches it. */
 const APP_HANDOFF=/(?:^|[?&])app=1(?:&|$)/.test(location.search);
@@ -1156,23 +987,12 @@ function appHandoff(user){
   try{sessionStorage.removeItem(APP_HANDOFF_KEY);}catch(x){}
  });
 }
-function acctAuthChanged(user,inst){
- if(!user){
-  if(inst==="default"&&!acctActive()){me=null;prof=null;myPhone="";stopAll();show("login");initGoogleOneTap();}
-  return;
- }
- const act=acctActive();
- /* جلسة الحساب التاني بتفضل مفتوحة من غير ما تبوّت الصفحة عليه:
-     me ما بيتغيّرش غير للحساب النشط */
- if(act&&act!==user.uid)return;
- if(!act)acctSetActive(user.uid);
- me=user;bootUid=user.uid;stopAll();
- acctUpsert({uid:user.uid,inst:inst});
+auth.onAuthStateChanged(user=>{
+ me=user;bootUid=user?.uid||null;stopAll();
+ if(!user){prof=null;myPhone="";show("login");initGoogleOneTap();return;}
  appHandoff(user);
  boot().catch(e=>{console.error(e);toast("تعذر تحميل الحساب. حاول تاني.");});
-}
-auth.onAuthStateChanged(user=>acctAuthChanged(user,"default"));
-try{const _altA=altAuth();if(_altA)_altA.onAuthStateChanged(user=>acctAuthChanged(user,"alt"));}catch(e){console.warn("alt auth listener",e);}
+});
 /* سجل المستخدم بيتكتب من رسايله هو: كل واحد بيكتب سجله بنفسه، مفيش كتابة على حساب حد تاني */
 async function healOwnRecord(uid){
  try{
@@ -1206,17 +1026,11 @@ async function healOwnRecord(uid){
 }
 async function boot(){
  const uid=me?.uid;if(!uid)return;
- const pend=acctPendingRemove();
- if(pend&&pend===uid){await acctFinishRemove(uid);return;}
  const healed=await healOwnRecord(uid);
  if(me?.uid!==uid)return;
  const s=healed?{exists:()=>true,val:()=>healed}:await db.ref("users/"+uid).once("value");
  if(me?.uid!==uid)return;
  try{const p=await api("/phone/me",{idToken:await me.getIdToken()});myPhone=p.phone||"";}catch(e){myPhone="";console.warn("Phone lookup failed",e);}
- acctMigrateKeys(uid);
- acctUpsert({uid:uid,inst:(firebase.auth().currentUser&&firebase.auth().currentUser.uid===uid)?"default":"alt",
-  name:(healed&&healed.name)||me.displayName||"",phone:myPhone,photo:(healed&&healed.photo)||me.photoURL||"",
-  handle:((healed&&healed.username)?("@"+healed.username):"")});
  if(!s.exists()){
   prof=null;
   $("suName").value=me.displayName||"";
@@ -1241,13 +1055,10 @@ function stopAll(){
 
 /* ===== إشعارات الرسايل الجديدة ===== */
 const Notify={
- /* كل مفتاح مربوط بالحساب: حسابين في نفس المتصفح ما يشاركوش نفس الوقت ولا نفس الحالة */
- uid(){return (me&&me.uid)||"guest";},
- flagKey(){return "cc_notify:"+this.uid();},
- key(){return "cc_notify_times:"+this.uid();},
- on(){return localStorage.getItem(this.flagKey())==="1"&&("Notification" in window)&&Notification.permission==="granted";},
- times(){try{return JSON.parse(localStorage.getItem(this.key())||"{}")}catch(e){return {}}},
- save(t){try{localStorage.setItem(this.key(),JSON.stringify(t))}catch(e){}},
+ key:"cc_notify_times",
+ on(){return localStorage.getItem("cc_notify")==="1"&&("Notification" in window)&&Notification.permission==="granted";},
+ times(){try{return JSON.parse(localStorage.getItem(this.key)||"{}")}catch(e){return {}}},
+ save(t){try{localStorage.setItem(this.key,JSON.stringify(t))}catch(e){}},
  label(){
   const b=$("notifyToggle");if(b)b.textContent=this.on()?"الإشعارات شغالة — اقفلها":"تشغيل إشعارات الرسايل";
   const s=$("notifyState");
@@ -1261,16 +1072,16 @@ const Notify={
  /* التبديل بيحكي الحقيقة: لو الإذن مش موجود يبقى مقفول، ومهما كان المحفوظ */
  sync(){
   if(!("Notification" in window))return;
-  if(Notification.permission!=="granted"&&localStorage.getItem(this.flagKey())==="1"){localStorage.setItem(this.flagKey(),"0");this.unregister();}
+  if(Notification.permission!=="granted"&&localStorage.getItem("cc_notify")==="1"){localStorage.setItem("cc_notify","0");this.unregister();}
   this.label();
  },
  async toggle(){
-  if(this.on()){localStorage.setItem(this.flagKey(),"0");this.label();this.unregister();return;}
+  if(this.on()){localStorage.setItem("cc_notify","0");this.label();this.unregister();return;}
   if(!("Notification" in window)){toast("المتصفح ده مش بيدعم الإشعارات");return;}
   let p=Notification.permission;
   if(p==="default"){try{p=await Notification.requestPermission();}catch(e){}}
-  if(p!=="granted"){localStorage.setItem(this.flagKey(),"0");this.label();this.unregister();toast("الإشعارات مش مسموحة من المتصفح");return;}
-  localStorage.setItem(this.flagKey(),"1");this.label();
+  if(p!=="granted"){localStorage.setItem("cc_notify","0");this.label();this.unregister();toast("الإشعارات مش مسموحة من المتصفح");return;}
+  localStorage.setItem("cc_notify","1");this.label();
   this.save({});
   await this.register();
  },
@@ -1315,7 +1126,7 @@ const Notify={
  /* زي التطبيق: كل رسالة إشعار لوحده (tag مختلف لكل رسالة)، وصورة اللي بعت هي الأيقونة،
     والضغط بيقفل إشعارات المحادثة دي كلها ويفتحها */
  show(chatId,title,body,peer,photo,mid){
-  const tag=((me&&me.uid)?me.uid+"|":"")+(chatId||"cloverchat")+"#"+(mid||Date.now());
+  const tag=(chatId||"cloverchat")+"#"+(mid||Date.now());
   /* نفس الرسالة ممكن توصل من الفحص ومن الدفع: منعرضهاش مرتين */
   const seen=this._seen||(this._seen={});
   if(seen[tag]&&Date.now()-seen[tag]<60000)return;
@@ -2369,7 +2180,7 @@ async function renderLinked(){
 $("profBtn").onclick=()=>{
  newPhoto=null;$("pAv").src=prof.photo||initialAvatar(prof.name,104);$("pName").value=prof.name||"";
  $("pBio").value=prof.bio||"";$("pUserIn").value=prof.username||"";
- renderLinked();renderAccounts();$("modal").hidden=false;
+ renderLinked();$("modal").hidden=false;
 };
 $("pClose").onclick=()=>$("modal").hidden=true;
 $("pPhoto").onclick=()=>$("pPhotoIn").click();
