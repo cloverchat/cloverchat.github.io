@@ -1,8 +1,8 @@
 {
-  "version": 176,
-  "versionName": "4.56",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v176.apk",
+  "version": 177,
+  "versionName": "4.57",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v177.apk",
   "size": 2947833,
-  "md5": "5a293452c62f123ed2d9500d293886b3",
-  "note": "هيدر واحد لكل الشاشات بعلامة الكلوفر، وشريط تنزيل مخطط بيتحرك مع النسبة والحجم، وتبديل الحساب اتشال من الملف الشخصي"
+  "md5": "9bef10978825d78812900196a8447321",
+  "note": "إصلاح: الملف الشخصي كان مش بيفتح في v176 — رجع يفتح"
 }
