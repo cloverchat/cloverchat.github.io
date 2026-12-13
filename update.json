@@ -1,8 +1,8 @@
 {
-  "version": 188,
-  "versionName": "4.68",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v188.apk",
+  "version": 189,
+  "versionName": "4.69",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v189.apk",
   "size": 2956176,
-  "md5": "94787ed1aba5762a62e91602c94ac29e",
-  "note": "فتح المحادثة من جهات الاتصال بقى بيدخل نفس المحادثة اللي في القائمة، بنفس الرسائل."
+  "md5": "fdf6b4962b9bc3aeb432b0f1199210f0",
+  "note": "صف تبديل الحساب اتخبى تاني في الملف الشخصي، وصف الإشعارات بقى شغال زي الإعدادات، وشيلنا مستمع ميت على تاب الإعدادات."
 }
