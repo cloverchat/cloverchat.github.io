@@ -1,8 +1,9 @@
 {
   "version": 205,
   "versionName": "4.85",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v205.apk",
+  "apk": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v205.apk",
   "size": 2964520,
   "md5": "0970c55879273ea662e9b6475d3482c6",
-  "note": "لو حصل خطأ، السطر بيبدأ بنوعه (ERR=401/403/NET/PARSE) والدوس عليه بيفتح النص كامل مع زرار نسخ."
+  "note": "لو حصل خطأ، السطر بيبدأ بنوعه (ERR=401/403/NET/PARSE) والدوس عليه بيفتح النص كامل مع زرار نسخ.",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v205.apk"
 }
