@@ -1,9 +1,9 @@
 {
-  "version": 212,
-  "versionName": "4.92",
-  "apk": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v212.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v212.apk",
-  "size": 2968616,
-  "md5": "e8d499c4bfcc85dd84d35031d74cf606",
-  "note": "التثبيت بقى بيمشي لوحده من مجلد التنزيلات، ولو الجهاز رفض فيه شاشة حلول وسطر تشخيص."
+  "version": 213,
+  "versionName": "4.93",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v213/CloverChat-v213.apk",
+  "apkAlt": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v213.apk",
+  "size": 2964520,
+  "md5": "d6749ee45bf2bbf061b9f71a73603cdc",
+  "note": "طريقة التحديث رجعت زي ما كانت: بتنزيل وبعدها المثبّت بيفتح لوحده، وزرار واحد بنص واحد."
 }
