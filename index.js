@@ -2658,24 +2658,29 @@ $("imgIn").onchange=async e=>{
  catch(er){toast(er.message||"تعذر إرسال الصورة");}
  finally{b.disabled=false;}
 };
+const BRAND={google:'<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',github:'<svg viewBox="0 0 24 24" fill="#e6eeec" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.76-1.32-3.76-1.32-.5-1.29-1.24-1.63-1.24-1.63-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.23 3.27.94.1-.73.39-1.23.71-1.52-2.47-.28-5.07-1.24-5.07-5.51 0-1.22.44-2.21 1.16-2.99-.12-.29-.5-1.42.11-2.96 0 0 .95-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.67.12 2.96.72.78 1.15 1.77 1.15 2.99 0 4.28-2.6 5.22-5.08 5.5.4.35.76 1.02.76 2.07v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>',telegram:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2AABEE"/><path fill="#ffffff" d="M17.2 7.3 5.9 11.7c-.75.3-.74.72-.14.9l2.86.9 1.1 3.35c.13.37.24.5.5.5.25 0 .36-.11.5-.25l1.4-1.36 2.87 2.12c.53.29.9.14 1.03-.49l1.86-8.7c.18-.75-.29-1.09-.78-.87Z"/></svg>'};
 async function renderLinked(){
  const box=$("linked"),current=auth.currentUser;
  if(!box||!current)return;
  box.replaceChildren();
  try{await current.reload();}catch(e){console.warn("تعذر تحديث بيانات الحسابات المرتبطة",e);}
  const fresh=auth.currentUser||current;
- const addButton=(parent,label,action)=>{
-  const b=document.createElement("button");b.type="button";b.className="btn ghost";b.textContent=label;b.onclick=action;parent.append(b);return b;
+ const addButton=(parent,label,action,linked,brand)=>{
+  const b=document.createElement("button");b.type="button";b.className="btn ghost"+(linked?" linked":"");b.textContent=label;
+  if(brand&&BRAND[brand]){const sp=document.createElement("span");sp.className="prov-ic";sp.innerHTML=BRAND[brand];b.prepend(sp);}
+  b.onclick=action;parent.append(b);return b;
  };
  const addTitle=label=>{const h=document.createElement("div");h.className="linked-title";h.textContent=label;box.append(h);};
  const providers=[
   {id:"google.com",name:"Google",make:()=>new firebase.auth.GoogleAuthProvider()},
   {id:"github.com",name:"GitHub",make:()=>new firebase.auth.GithubAuthProvider()}
  ];
- addTitle("حسابات تسجيل الدخول");
  for(const item of providers){
-  const linked=(fresh.providerData||[]).some(p=>p.providerId===item.id);
-  addButton(box,linked?"✅ "+item.name+" — مرتبط":"ربط "+item.name,async e=>{
+  const pd=(fresh.providerData||[]).find(p=>p.providerId===item.id);
+  const linked=!!pd;
+  const acct=pd?String(item.id==="github.com"?((prof&&prof.ghLogin)||pd.displayName||pd.email||""):(pd.email||pd.displayName||"")).trim():"";
+  const tag=acct?" ("+"\u2066"+acct+"\u2069"+")":"";
+  addButton(box,linked?item.name+tag:"ربط "+item.name,async e=>{
    const button=e.currentTarget;button.disabled=true;
    try{
     if(linked){
@@ -2690,6 +2695,8 @@ async function renderLinked(){
      const result=await auth.currentUser.linkWithPopup(item.make());
      me=result.user;
      await me.reload();
+     try{const gh=result.additionalUserInfo&&result.additionalUserInfo.username;
+      if(item.id==="github.com"&&gh){await db.ref("users/"+me.uid+"/ghLogin").set(gh);prof={...(prof||{}),ghLogin:gh};}}catch(e){}
      toast("تم ربط "+item.name+" بحسابك الحالي");
     }
     await renderLinked();
@@ -2700,10 +2707,9 @@ async function renderLinked(){
     else if(err.code==="auth/requires-recent-login")toast("سجّل الخروج ثم ادخل مجددًا، وبعدها أعد المحاولة");
     else if(err.code!=="auth/popup-closed-by-user"&&err.code!=="auth/cancelled-popup-request")toast(err.message||"تعذر تحديث الحساب المرتبط");
    }finally{button.disabled=false;}
-  });
+  },linked,item.id==="google.com"?"google":"github");
  }
- addTitle("تلجرام");
- addButton(box,myPhone?"✅ تلجرام المرتبط: "+myPhone:"ربط تلجرام",async()=>{
+ addButton(box,myPhone?"Telegram ("+"\u2066"+myPhone+"\u2069"+")":"ربط Telegram",async()=>{
   if(myPhone){
    if(!await ccDialog({text:"تفصل تلجرام عن حسابك؟",confirm:"فصل"}))return;
    try{await api("/phone/unlink",{idToken:await current.getIdToken()});myPhone="";toast("تم إلغاء ربط تلجرام");await renderLinked();}
@@ -2711,7 +2717,7 @@ async function renderLinked(){
    return;
   }
   $("modal").hidden=true;show("plink");
- });
+ },!!myPhone,"telegram");
  icons();
 }
 /* الملف الشخصي بيفتح على حالة في الهيستوري، عشان زر الرجوع في التلفون يقفله
