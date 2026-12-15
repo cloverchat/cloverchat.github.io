@@ -1,9 +1,9 @@
 {
-  "version": 220,
-  "versionName": "5.00",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v220/CloverChat-v220.apk",
-  "apkAlt": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v220.apk",
-  "size": 2968762,
-  "md5": "70d7af26366c6fe245f120a2c2ba76eb",
-  "note": "خط واحد في كل الشاشات والنوافذ، والحسابات المرتبطة بأيقونات الخدمات والأسماء بين قوسين."
+  "version": 221,
+  "versionName": "5.01",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v221/CloverChat-v221.apk",
+  "apkAlt": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v221.apk",
+  "size": 2972858,
+  "md5": "ea198263f11c51aa8f91be7042bfaf90",
+  "note": "الحسابات المرتبطة بأيقونات الخدمات والأسماء بين قوسين في التطبيق والموقع، وخط واحد في كل الشاشات."
 }
