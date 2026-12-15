@@ -325,13 +325,13 @@ function renderContacts(users,message){
   row.onclick=()=>openChat(user.uid);
   box.append(row);
  });
- /* سطر واحد زي التطبيق: مفيش عدّادات ولا رسايل نتيجة، والسطر بيظهر بس لما مفيش حاجة */
- /* سطر واحد زي التطبيق بالحرف: «تمت المزامنة: N حساب مطابق» */
+ /* سطر واحد زي التطبيق بالحرف: «جهات اتصالك المحفوظة: N حساب.» بأرقام لاتينية،
+    ونفس السطر بعد أي مزامنة (مفيش صيغة تانية للسطر على الموقع).
+    ولو مفيش نتائج: جملة التطبيق نفسها. */
  if(users.length){
-  const n=Number(users.length).toLocaleString("ar-EG");
-  status.textContent="تمت المزامنة: "+n+" حساب مطابق";
+  status.textContent="جهات اتصالك المحفوظة: "+users.length+" حساب.";
  }else{
-  status.textContent=contactsSynced()?"تمت المزامنة. مفيش حسابات CloverChat مرتبطة بالأرقام اللي في جهات اتصالك.":"لم تتم مزامنة جهات الاتصال بعد.";
+  status.textContent=contactsSynced()?"مفيش حسابات CloverChat مرتبطة بالأرقام اللي في جهات اتصالك.":"لم تتم مزامنة جهات الاتصال بعد.";
  }
 }
 function loadSavedContacts(){
@@ -1099,9 +1099,9 @@ const doLogout=async b=>{
 };
 $("suOut").onclick=()=>doLogout($("suOut"));
 $("pOut").onclick=async()=>{
- /* الخروج مايتطلبش غير من جوه الملف الشخصي المفتوح: ضغطة ضايعة بعد قفل الصفحة
-    مالهاش لازمة تسأل "تسجيل الخروج من حسابك؟" */
- if($("modal").hidden)return;
+ /* زرار الخروج في الإعدادات: بيسأل الأول زي التطبيق وبعدها بيخرج.
+    مفيش شرط على مودال الملف الشخصي هنا: الشاشة دي مش جواه، والشرط القديم
+    كان بيوقف الزرار كله لأن #modal مقفول وإنت في الإعدادات. */
  if(!await ccDialog({text:"تسجيل الخروج من حسابك؟",confirm:"خروج"}))return;
  await doLogout($("pOut"));
 };

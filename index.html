@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="https://cloverchat.github.io/assets/images/cloverchat.webp">
 <link rel="preload" as="image" href="https://cloverchat.github.io/assets/images/cloverchat.webp" fetchpriority="high">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="stylesheet" href="./index.css?v=20261215-116">
+<link rel="stylesheet" href="./index.css?v=20261215-118">
 <script defer src="https://unpkg.com/lucide@1.82.0"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -34,8 +34,8 @@
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js"></script>
-<script defer src="./store.js?v=20261215-116"></script>
-<script defer src="./index.js?v=20261215-116"></script>
+<script defer src="./store.js?v=20261215-118"></script>
+<script defer src="./index.js?v=20261215-118"></script>
 </head>
 <body>
 <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -200,18 +200,12 @@
 مزامنة جهات الاتصال
 </button>
 </header>
-<div id="contactsStatus" class="contacts-status muted">زامن جهات اتصالك للعثور على أصدقائك</div>
+<div id="contactsStatus" class="contacts-status muted">لم تتم مزامنة جهات الاتصال بعد.</div>
 <div id="contactsList" class="contacts-grid" role="list" aria-label="جهات الاتصال المتطابقة"></div>
 </section>
 
 <section id="settingsPage" class="settings-page" hidden aria-label="الإعدادات">
 <div class="page-brand"><span class="brand-ring"><img src="https://cloverchat.github.io/assets/images/cloverchat.webp" alt="" width="22" height="22"></span><span class="brand-tx"><b>CloverChat</b><small class="brand-ver" data-ver hidden></small></span></div>
-<header class="settings-page-header">
-<div>
-<h2>الإعدادات</h2>
-<p class="muted">الإشعارات وتحديث الموقع والحساب</p>
-</div>
-</header>
 <div class="settings-body">
 <div class="set-card">
 <div class="set-row">
@@ -265,7 +259,7 @@
 <script>
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("./sw.js?v=20261215-116").catch(e=>console.warn("sw failed",e));
+    navigator.serviceWorker.register("./sw.js?v=20261215-118").catch(e=>console.warn("sw failed",e));
   });
 }
 </script>
