@@ -1,9 +1,9 @@
 {
-  "version": 239,
-  "versionName": "5.19",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v239/CloverChat-v239.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v239.apk",
+  "version": 242,
+  "versionName": "5.22",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v242/CloverChat-v242.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v242.apk",
   "size": 2981269,
-  "md5": "f680cbe43e6441c9187c07850296eaed",
-  "note": "الحسابات المرتبطة في الإعدادات، والصف هو الزرار."
+  "md5": "e8af796dba29c5e9e8aa93513edc4d53",
+  "note": "إصلاحات الملف الشخصي والإعدادات والحسابات المرتبطة."
 }
