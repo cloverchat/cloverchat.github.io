@@ -1073,7 +1073,7 @@ body{background:var(--bg)}
 .tabbar .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:64px;margin:0 1px;border-radius:22px;background:none;border:0;padding:0;color:var(--muted);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .15s ease,color .15s ease}
 .tabbar .tab-ic{width:28px;height:28px;display:flex;align-items:center;justify-content:center}
 .tabbar .tab-ic svg{width:26px;height:26px;display:block}
-.tabbar .tab-lb{font-size:10px;font-weight:700;line-height:1.05;max-width:100%;text-align:center;white-space:normal;overflow-wrap:anywhere;padding:0}
+.tabbar .tab-lb{font-size:10px;font-weight:700;line-height:1.05;max-width:100%;min-width:0;width:100%;text-align:center;white-space:normal;overflow-wrap:anywhere;padding:0}
 @media(min-width:360px){.tabbar .tab-lb{font-size:11px}}
 .tabbar .tab.active{color:var(--green-light);background:#22333a}
 .tabbar .tab:not(.active) .tab-av{color:var(--muted);border-color:rgba(180,224,210,.14)}
