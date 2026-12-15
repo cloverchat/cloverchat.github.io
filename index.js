@@ -1880,7 +1880,46 @@ async function ghLoginFromFirestore(uid){
  ghDocCache[uid]=out;
  return out;
 }
-async function backfillLinkedIdentity(user){
+/* هوية الحساب من Auth نفسه: identitytoolkit lookup بيرجّع providerUserInfo لكل طريقة
+   مربوطة بالحساب، وفيها اسم دخول جيت هب (screenName أو displayName) وإيميل جوجل،
+   حتى لما providerData في المتصفح تطلع من غيرهم. */
+async function authProviderIdentity(user,opts){
+ const uid=user&&user.uid;
+ if(!uid)return null;
+ try{
+  const tok=await user.getIdToken(!!(opts&&opts.refresh));
+  const key=(firebase.app().options||{}).apiKey||"";
+  if(!tok||!key)return null;
+  const res=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key="+encodeURIComponent(key),{
+   method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:tok})
+  });
+  if(!res||!res.ok)return null;
+  const data=await res.json();
+  const rec=((data&&data.users)||[])[0]||{};
+  const list=rec.providerUserInfo||[];
+  const gh=list.find(p=>p&&p.providerId==="github.com")||null;
+  const gg=list.find(p=>p&&p.providerId==="google.com")||null;
+  const ghRaw=gh?String(gh.displayName||gh.screenName||"").trim():"";
+  const emailRaw=gg?String(gg.email||"").trim():"";
+  return {ghLogin:ghLoginLooks(ghRaw)?ghRaw:"",email:emailRaw.indexOf("@")>0?emailRaw:""};
+ }catch(e){console.warn("auth identity lookup",e);return null;}
+}
+/* الريلتايم بيكتب لوحده مع كل كتابة من الفساد، بس بنتأكد بنفسنا كمان:
+   لو فيه قيمة موجودة هناك مش بنكتب فوقها */
+async function fillRealtimeIdentity(uid,idn){
+ if(!uid||!idn)return;
+ const rt=rtdbHandle();
+ if(!rt)return;
+ try{
+  const snap=await rt.ref("users/"+uid).once("value");
+  const doc=(snap&&snap.val&&snap.val())||{};
+  const w={};
+  if(idn.email&&!String(doc.email||"").trim())w.email=idn.email;
+  if(idn.ghLogin&&!ghLoginLooks(doc.ghLogin))w.ghLogin=idn.ghLogin;
+  if(Object.keys(w).length)await rt.ref("users/"+uid).update(w);
+ }catch(e){console.warn("rtdb identity write",e);}
+}
+async function backfillLinkedIdentity(user,opts){
  const uid=user&&user.uid;
  if(!uid||identityBackfilled[uid])return;
  identityBackfilled[uid]=true;
@@ -1888,27 +1927,37 @@ async function backfillLinkedIdentity(user){
   const pd=user.providerData||[];
   const g=pd.find(p=>p.providerId==="google.com");
   const gh=pd.find(p=>p.providerId==="github.com");
-  const email=g?String(g.email||user.email||"").trim():"";
+  /* الهوية من Auth نفسه: lookup بيرجّع providerUserInfo لكل طريقة مربوطة بالحساب،
+     وفيها اسم دخول جيت هب وإيميل جوجل، حتى لو providerData طلعت من غيرهم */
+  const idn=await authProviderIdentity(user,opts);
+  let email=g?String(g.email||user.email||"").trim():"";
+  if(!email&&idn)email=String(idn.email||"").trim();
   /* اسم الدخول بس: لو مفيش اسم دخول حقيقي مش بنكتب الإيميل مكانه */
   const login=gh?String(gh.displayName||"").trim():"";
   let loginOk=ghLoginLooks(login)?login:"";
-  if(gh&&!loginOk)loginOk=await ghLoginFromFirestore(uid);
+  if(!loginOk&&idn&&idn.ghLogin)loginOk=idn.ghLogin;
+  const ghLinked=!!gh||!!(idn&&idn.ghLogin);
+  if(!loginOk&&ghLinked)loginOk=await ghLoginFromFirestore(uid);
+  if(loginOk)ghDocCache[uid]=loginOk;
   /* بنقرا السجل لو فيه إيميل نكتبه أو جيت هب مربوط (حتى لو مفيش اسم دخول،
      عشان نشيل قيمة غلط اتكتبت زمان) */
-  if(!email&&!gh)return;
+  if(!email&&!ghLinked)return;
   const rec=await db.ref("users/"+uid).once("value");
   const doc=(rec&&rec.val&&rec.val())||{};
   const write={};
   if(email&&!String(doc.email||"").trim())write.email=email;
   const stored=String(doc.ghLogin||"").trim();
-  if(gh){
+  if(ghLinked){
    if(!stored){if(loginOk)write.ghLogin=loginOk;}
    /* قيمة قديمة غلط (إيميل اتكتب مكان اسم الدخول): بنصلّحها أو بنشيلها */
    else if(!ghLoginLooks(stored))write.ghLogin=loginOk||null;
   }
-  if(!Object.keys(write).length)return;
-  await db.ref("users/"+uid).update(write);
-  if(me&&me.uid===uid){prof={...(prof||{}),...write};try{renderLinked();}catch(e){}}
+  if(Object.keys(write).length){
+   await db.ref("users/"+uid).update(write);
+   if(me&&me.uid===uid){prof={...(prof||{}),...write};try{renderLinked();}catch(e){}}
+  }
+  /* الريلتايم: نفس القيم، من غير ما نكتب فوق قيمة موجودة */
+  await fillRealtimeIdentity(uid,idn||{ghLogin:loginOk,email});
  }catch(e){console.warn("identity backfill",e);}
 }
 function clearLinkedBlock(){
@@ -3095,27 +3144,10 @@ async function renderLinked(){
      const result=await auth.currentUser.linkWithPopup(item.make());
      me=result.user;
      await me.reload();
-     /* هوية الطريقة اللي اتلينكت دلوقتي بتتكتب في سجل الحساب على طول، لأن التطبيق
-        بقى بيعرض اللي في السجل بس؛ ومبنكتبش فوق قيمة موجودة أصلاً */
-     try{
-      const pdNow=me.providerData||[];
-      const gNow=pdNow.find(p=>p.providerId==="google.com")||{};
-      const ghNow=pdNow.find(p=>p.providerId==="github.com")||{};
-      const emNow=item.id==="google.com"?String(gNow.email||me.email||"").trim():"";
-      const ghUser=(result.additionalUserInfo&&result.additionalUserInfo.username)||"";
-      const glNow=item.id==="github.com"?(()=>{const v=String(ghUser||ghNow.displayName||"").trim();return ghLoginLooks(v)?v:"";})():"";
-      if(emNow||glNow){
-       const curRec=await db.ref("users/"+me.uid).once("value");
-       const docNow=(curRec&&curRec.val&&curRec.val())||{};
-       const writeNow={};
-       if(emNow&&!String(docNow.email||"").trim())writeNow.email=emNow;
-       if(glNow&&!ghLoginLooks(docNow.ghLogin))writeNow.ghLogin=glNow;
-       if(Object.keys(writeNow).length){
-        await db.ref("users/"+me.uid).update(writeNow);
-        prof={...(prof||{}),...writeNow};
-       }
-      }
-     }catch(e){console.warn("link identity write",e);}
+     /* الهوية بتتقرا من Auth نفسه بعد الربط مباشرة (lookup) وبتتكتب في السجلين:
+        Firestore و realtime، من غير ما نكتب فوق قيمة موجودة أصلاً */
+     delete identityBackfilled[me.uid];
+     try{await backfillLinkedIdentity(me,{refresh:true});}catch(e){console.warn("link identity write",e);}
      toast("تم ربط "+item.name+" بحسابك الحالي");
      await renderLinked();
     }catch(err){fail(err);}
