@@ -1,9 +1,9 @@
 {
-  "version": 249,
-  "versionName": "5.29",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v249/CloverChat-v249.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v249.apk",
-  "size": 2985365,
-  "md5": "f25377cbc93c361520e835948c6220fb",
-  "note": "الحسابات المرتبطة بقت أسرع: التليجرام بيتحقق أول ما تفتح الإعدادات، والتلات قراءات بتيجي مع بعض."
+  "version": 250,
+  "versionName": "5.30",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v250/CloverChat-v250.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v250.apk",
+  "size": 2977173,
+  "md5": "8ef186893aefc51688def8f7288844b8",
+  "note": "تسجيل الخروج بقى بيسألك الأول قبل ما تخرج."
 }
