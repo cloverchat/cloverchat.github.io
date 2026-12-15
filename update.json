@@ -1,9 +1,9 @@
 {
-  "version": 218,
-  "versionName": "4.98",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v218/CloverChat-v218.apk",
-  "apkAlt": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v218.apk",
+  "version": 219,
+  "versionName": "4.99",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v219/CloverChat-v219.apk",
+  "apkAlt": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v219.apk",
   "size": 2968762,
-  "md5": "2f7582f262ca8164e50f83873ee905f0",
-  "note": "خط الأبلكيشن بقى شغال في نوافذ التأكيد والتنبيهات كلها، وحسابات تسجيل الدخول بأيقونات الخدمات والأسماء بين قوسين، وأسماء التابات كاملة."
+  "md5": "c839d30f5cbacb0b47e10b7c62a03e06",
+  "note": "الحسابات المرتبطة: أيقونة كل خدمة والاسم بين قوسين، وخط الأبلكيشن شغال في نوافذ التأكيد والتنبيهات."
 }
