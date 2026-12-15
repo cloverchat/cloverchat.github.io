@@ -1561,6 +1561,8 @@ async function boot(){
   return show("setup");
  }
  prof=s.val()||{};
+ /* الإيميل بيتحفظ في ملف المستخدم عشان التطبيق يقدر يعرضه جنب علامة الصح */
+ if(me&&me.email&&prof.email!==me.email){prof.email=me.email;db.ref("users/"+uid+"/email").set(me.email).catch(function(){});}
  try{tabAvatar();}catch(e){}
  cache[uid]={uid,...prof};
  const avatar=$("meAv");if(avatar)avatar.src=prof.photo||initialAvatar(prof.name,64);
