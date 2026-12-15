@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="https://cloverchat.github.io/assets/images/cloverchat.webp">
 <link rel="preload" as="image" href="https://cloverchat.github.io/assets/images/cloverchat.webp" fetchpriority="high">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="stylesheet" href="./index.css?v=20261215-114">
+<link rel="stylesheet" href="./index.css?v=20261215-115">
 <script defer src="https://unpkg.com/lucide@1.82.0"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -34,8 +34,8 @@
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js"></script>
-<script defer src="./store.js?v=20261215-114"></script>
-<script defer src="./index.js?v=20261215-114"></script>
+<script defer src="./store.js?v=20261215-115"></script>
+<script defer src="./index.js?v=20261215-115"></script>
 </head>
 <body>
 <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -174,7 +174,6 @@
 <div class="peer-info"><b id="peerName"></b><div id="peerUser" class="muted small" dir="ltr"></div></div>
 <div class="header-actions"><button id="chatMenuBtn" class="icon-btn" type="button" aria-label="قائمة المحادثة"><i data-lucide="more-vertical" aria-hidden="true"></i></button><div id="chatMenu" class="chat-menu" hidden><button id="chatInfoBtn" type="button">معلومات المحادثة</button></div></div>
 </header>
-<div id="chatPinned" class="chat-pinned" aria-label="محادثات مثبتة"></div>
 <div id="msgs" class="msgs" role="log" aria-live="polite" aria-relevant="additions text" aria-label="الرسائل"></div>
 <div id="replyPreview" class="reply-preview" hidden>
 <div><b id="replyName"></b><p id="replyText"></p></div>
@@ -266,7 +265,7 @@
 <script>
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("./sw.js?v=20261215-114").catch(e=>console.warn("sw failed",e));
+    navigator.serviceWorker.register("./sw.js?v=20261215-115").catch(e=>console.warn("sw failed",e));
   });
 }
 </script>

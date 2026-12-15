@@ -549,12 +549,6 @@ function generalRowEl(active){
  gt.append(gn,gl);g.append(ga,gt);g.onclick=()=>openChat("__global");
  return g;
 }
-/* الشريط اللي فوق المحادثة: نفس المكوّنين بالظبط */
-function fillChatPinned(){
- const box=$("chatPinned");if(!box)return;
- box.replaceChildren(aiRowEl(),generalRowEl(cur==="__global"));
-}
-
 function markListReceipts(items){
  const now=Date.now();
  if(listSeenTimes===null){
@@ -2596,7 +2590,6 @@ async function openChat(uid){
   markChatRead(G?"__global":cur);
   clearChatNotifications(G?"__global":cur);
   $("empty").hidden=true;$("room").hidden=false;$("app").classList.add("open");$("app").classList.remove("contacts-mode");
-  try{fillChatPinned();}catch(e){}
   $("contactsPage").hidden=true;
   $("showChatsBtn").classList.add("active");
   $("showContactsBtn").classList.remove("active");
