@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="https://cloverchat.github.io/assets/images/cloverchat.webp">
 <link rel="preload" as="image" href="https://cloverchat.github.io/assets/images/cloverchat.webp" fetchpriority="high">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="stylesheet" href="./index.css?v=20261215-111">
+<link rel="stylesheet" href="./index.css?v=20261215-112">
 <script defer src="https://unpkg.com/lucide@1.82.0"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -34,8 +34,8 @@
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js"></script>
-<script defer src="./store.js?v=20261215-111"></script>
-<script defer src="./index.js?v=20261215-111"></script>
+<script defer src="./store.js?v=20261215-112"></script>
+<script defer src="./index.js?v=20261215-112"></script>
 </head>
 <body>
 <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -43,16 +43,6 @@
 <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN: Telegram OTP; no Firebase SMS billing required -->
-<main id="chooser" class="center auth-screen" hidden>
-<div class="card auth-card">
-<div class="brand-mark"><img class="logo" src="https://cloverchat.github.io/assets/images/cloverchat.webp" alt="شعار CloverChat" width="160" height="160"></div>
-<div class="brand-name" aria-label="CloverChat">Clover<span>Chat</span></div>
-<h1 class="seo-heading">اختر الحساب</h1>
-<p class="muted auth-description">الحسابات المحفوظة على المتصفح ده.</p>
-<div id="chooserRows" class="acct-box chooser-box"></div>
-<button id="chooserAdd" class="btn ghost" type="button">إضافة حساب تاني</button>
-</div>
-</main>
 <main id="login" class="center auth-screen" hidden>
 <div class="card auth-card">
 <div class="brand-mark"><img class="logo" src="https://cloverchat.github.io/assets/images/cloverchat.webp" alt="شعار CloverChat" width="160" height="160" fetchpriority="high"></div>
@@ -232,9 +222,8 @@
 <div id="notifyState" class="set-state"></div>
 </div>
 <div class="set-card">
-<div class="set-row"><div class="set-tx"><b>تبديل الحساب</b><span>الحسابات المحفوظة على المتصفح ده</span></div></div>
-<div id="accountsBox" class="acct-box set-acct"></div>
-<button id="acctAdd" class="set-btn set-btn-wide" type="button">إضافة حساب تاني</button>
+<div class="linked-title">الحسابات المرتبطة</div>
+<div id="linked"></div>
 </div>
 <button id="pOut" class="set-logout" type="button"><i data-lucide="log-out" aria-hidden="true"></i>تسجيل الخروج</button>
 <div class="set-card">
@@ -267,10 +256,7 @@
 <input id="pUserIn" dir="ltr" maxlength="20" placeholder="username" autocomplete="username" autocapitalize="none" spellcheck="false">
 <label class="field-label" for="pBio">نبذة عنك</label>
 <textarea id="pBio" maxlength="120" rows="3" placeholder="اكتب نبذة قصيرة عنك..."></textarea>
-<div class="linked-title">الحسابات المرتبطة</div>
-<div id="linked"></div>
 <button id="pSave" class="btn primary-btn" type="button"><i data-lucide="save" aria-hidden="true"></i>حفظ التغييرات</button>
-<button id="pSwitch" class="btn ghost" type="button">تبديل الحساب</button>
 </div>
 </div>
 
@@ -280,7 +266,7 @@
 <script>
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("./sw.js?v=20261215-111").catch(e=>console.warn("sw failed",e));
+    navigator.serviceWorker.register("./sw.js?v=20261215-112").catch(e=>console.warn("sw failed",e));
   });
 }
 </script>

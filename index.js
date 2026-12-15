@@ -12,7 +12,8 @@ firebase.initializeApp({
    لأن كل قراءة وكتابة في القواعد مربوطة بـ request.auth.uid. الحساب الأول على التطبيق
    الافتراضي والتاني على تطبيق cc-alt، والتبديل = إعادة تحميل على تطبيق الحساب المطلوب. */
 const ACCT_KEY="cc_accounts",ALT_NAME="cc-alt",ACTIVE_INST_KEY="cc_active_inst";
-function activeInstName(){try{return localStorage.getItem(ACTIVE_INST_KEY)==="alt"?"alt":"default";}catch(e){return "default";}}
+/* حساب واحد بس على الموقع: مفيش تطبيق فايربيز تاني ولا تبديل بينهم */
+function activeInstName(){return "default";}
 function setActiveInst(inst){try{inst==="alt"?localStorage.setItem(ACTIVE_INST_KEY,"alt"):localStorage.removeItem(ACTIVE_INST_KEY);}catch(e){}}
 function altApp(){
  try{
@@ -122,7 +123,8 @@ function ccDialog(opts){
   const onKey=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();done(false);}};
   document.addEventListener("keydown",onKey,true);
   overlay.addEventListener("click",e=>{if(e.target===overlay)done(false);});
-  actions.append(cancel,ok);
+  /* التطبيق بيحط زرار التأكيد على اليمين و«إلغاء» على الشمال؛ الاختيار ده للمكالمات اللي عايزة الترتيب دا */
+  if(o.okFirst)actions.append(ok,cancel);else actions.append(cancel,ok);
   if(o.cancel===false)cancel.hidden=true;
   card.append(msg,actions);
   overlay.append(card);
@@ -362,6 +364,8 @@ function showSettingsPage(){
  $("app").classList.add("open","contacts-mode");
  setViewHash("#settings");
  refreshSettings();
+ /* صفوف الحسابات المرتبطة بقت هنا في الإعدادات */
+ try{renderLinked();}catch(e){}
 }
 function showContactsPage(){
  try{setTab("tabContacts");}catch(e){}
@@ -1095,7 +1099,7 @@ $("codeBtn").onclick=async()=>{
 /* الخروج من الإعدادات بيسأل الأول زي التطبيق، ومن شاشة الإعداد الأولى بيمشي على طول */
 const doLogout=async b=>{
  if(b)b.disabled=true;
- try{msgCacheClear();await auth.signOut();$("modal").hidden=true;show("login");}
+ try{const outUid=acctActive()||(me&&me.uid)||"";msgCacheClear();await auth.signOut();acctPurge(outUid);acctWipeMemory();$("modal").hidden=true;show("login");}
  catch(e){toast(e.message||"تعذر تسجيل الخروج");}
  finally{if(b)b.disabled=false;}
 };
@@ -1129,12 +1133,7 @@ function appFreshEntry(){
  }catch(e){return true;}
 }
 function acctStartup(){
- try{
-  if(chooserNeeded()){
-   if(APP_HANDOFF)appChooserPending=true;
-   renderChooser();show("chooser");return true;
-  }
- }catch(e){console.warn("chooser",e);}
+ /* مفيش شاشة اختيار حساب: الحساب اللي داخل هو حساب الموقع */
  return false;
 }
 /* ===== حسابات متعددة: جلسة لكل حساب على نفس المتصفح =====
@@ -1146,6 +1145,32 @@ function acctState(){
  return {slots:[],active:""};
 }
 function acctSave(st){try{localStorage.setItem(ACCT_KEY,JSON.stringify(st));}catch(e){}}
+/* حساب واحد بس: أي أثر للحساب القديم بيتشال من المتصفح والذاكرة، مفيش حاجة تفضل منه */
+function acctPurge(uid){
+ try{
+  if(uid){
+   const del=[];
+   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||"";if(k.indexOf(uid)>=0)del.push(k);}
+   del.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
+  }
+ }catch(e){}
+ try{
+  const st=acctState();
+  st.slots=st.slots.filter(function(s){return s.uid!==uid;});
+  if(!st.active||st.active===uid)st.active="";
+  if(!st.slots.length)localStorage.removeItem(ACCT_KEY);else acctSave(st);
+ }catch(e){}
+}
+function acctWipeMemory(){
+ try{me=null;}catch(e){}
+ try{prof=null;}catch(e){}
+ try{myPhone="";}catch(e){}
+ try{aiMsgs=[];}catch(e){}
+ try{for(const k in cache)delete cache[k];}catch(e){}
+ try{for(const k in profileRefs)delete profileRefs[k];}catch(e){}
+ try{msgCacheClear();}catch(e){}
+ try{stopAll();}catch(e){}
+}
 function acctActive(){return acctState().active||"";}
 function acctSetActive(uid){const st=acctState();st.active=uid;acctSave(st);}
 function acctSlot(uid){return acctState().slots.find(x=>x.uid===uid)||null;}
@@ -1237,10 +1262,8 @@ function acctPhone(s){
  return p.length?p:((s&&s.handle)||"");
 }
 function acctSwitch(uid){
- if(uid===acctActive())return;
- const a=authFor(uid);
- if(acctDead[uid]||!a||!a.currentUser)return acctPick(uid);
- setActiveInst(instFor(uid)||"default");acctSetActive(uid);location.reload();
+ /* مفيش تبديل حساب على الموقع */
+ return;
 }
 /* الشيل بيعدّي بالحساب اللي بيتشال نفسه: القواعد بتسمح لكل حساب بمساره هو بس،
    فبنخلي الحساب ده هو الشغال لحظة المسح، وبعدها نرجع للحساب التاني */
@@ -1407,7 +1430,7 @@ function acctLive(uid){const a=authFor(uid);return !!(a&&a.currentUser&&a.curren
 /* الجلسة اللي التوكن بتاعها مش بيتجدّد مش جلسة: لازم تتحسب "محتاج تسجيل دخول" قبل ما
    الضغط يوديه لتطبيق كل قراءة فيه هتفشل */
 const acctChecked=Object.create(null),acctDead=Object.create(null),acctChecking=Object.create(null);
-function refreshChooser(){const c=$("chooser");if(c&&!c.hidden)renderChooser();}
+function refreshChooser(){}
 function acctCheck(uid){
  if(acctChecked[uid]||acctChecking[uid])return acctChecking[uid]||Promise.resolve(acctDead[uid]===true);
  const a=acctLive(uid)?authFor(uid):null;
@@ -1452,28 +1475,8 @@ function acctAppSignIn(){
  }catch(e){console.warn("app sign-in",e);}
 }
 function chooserNeeded(){
- /* التطبيق بيفتح الموقع بـ?app=1 عشان يسجّل الدخول: شاشة الاختيار بتوقّفه في النص،
-    فبندخله على طول لو فيه حساب شغّال، ولو مفيش بنوريه شاشة الدخول نفسها */
- if(APP_HANDOFF){
-  /* أكتر من حساب محفوظ: التطبيق بيسأل أنهي حساب الأول، قبل أي دخول أو تسليم.
-     بعد ما يختار، الصفحة بتعمل reload، ووقتها بنكمّل على طول من غير ما نسأل تاني. */
-  const st=acctState();
-  const entered=acctEntered();
-  if(st.slots.length>=2){
-   const afterPick=!appFreshEntry()&&entered&&st.slots.some(x=>x.uid===entered);
-   if(!afterPick)return true;
-  }
-  const act=acctActive();
-  if(act&&acctLive(act)){acctSetEntered(act);return false;}
-  acctAppSignIn();
-  return false;
- }
- const st=acctState();
- if(!st.slots.length)return false;
- const entered=acctEntered();
- if(entered&&st.slots.some(x=>x.uid===entered)&&acctLive(entered))return false;
- if(st.slots.length>=2)return true;
- return !acctLive(st.slots[0].uid);
+ /* حساب واحد بس: مفيش شاشة اختيار ومفيش «حساب تاني»؛ الحساب اللي دخل هو حساب الموقع */
+ return false;
 }
 function renderChooser(){
  const box=$("chooserRows");
@@ -1714,12 +1717,16 @@ function appHandoff(user){
 }
 function acctAuthChanged(user,inst){
  /* البروفايل مفتوح والحساب اتغيّر: الصفوف لازم تتحدّث، مش تفضل على القديم */
- try{const m=$("modal");if(m&&!m.hidden&&inst===ACTIVE_INST)renderLinked();}catch(e){}
+ try{
+  const m=$("modal"),sp=$("settingsPage");
+  if(((m&&!m.hidden)||(sp&&!sp.hidden))&&inst===ACTIVE_INST)renderLinked();
+ }catch(e){}
  /* التطبيق التاني مش هو الشغال: بنسجّل بس إنه قال كلمته */
  if(inst!==ACTIVE_INST)return;
  if(!user){
-  if(chooserNeeded()){renderChooser();show("chooser");return;}
-  /* في دخول التطبيق الحساب المتسجّل ممكن تكون جلسته ميتة: بنوريه شاشة الدخول بدل شاشة فاضية */
+  /* خرج: الحساب بيمشي بكل حاجة بتاعته، مفيش أثر بيفضل على المتصفح */
+  const outUid=acctActive()||(me&&me.uid)||"";
+  acctPurge(outUid);acctWipeMemory();
   if(!acctActive()||APP_HANDOFF){me=null;prof=null;myPhone="";stopAll();show("login");initGoogleOneTap();}
   /* محاولة دخول خلصت من غير حساب صالح: بنقولها بنفس جملة التطبيق ونعرض «جرّب تاني» */
   if(authAttemptPending()){authAttemptDone();authFailShow();}
@@ -1729,13 +1736,11 @@ function acctAuthChanged(user,inst){
     من غير ده كان الصفوف وزراير Google وGitHub بيفضلوا على الحساب القديم بعد أي تسجيل بحساب تاني */
  const actNow=acctActive();
  if(actNow&&actNow!==user.uid){
-  acctUpsertTakeover({uid:user.uid,inst:inst,email:user.email||""});
+  /* حساب تاني دخل: حساب الموقع بقى هو ده، وكل حاجة بتاعة اللي قبله بتتشال */
+  acctPurge(actNow);acctWipeMemory();
+  acctUpsert({uid:user.uid,inst:inst,email:user.email||""});
   acctSetActive(user.uid);acctSetEntered(user.uid);
-  /* شاشة اختيار الحساب القديمة مالهاش لازمة: الحساب الجديد هو اللي داخل */
-  const ch=$("chooser");if(ch)ch.hidden=true;
  }
- /* لو شاشة الاختيار لازمة، مفيش بوت تلقائي: بنحدّث الشاشة بس */
- if(chooserNeeded()){renderChooser();return;}
  /* في دخول التطبيق اللي دخل دلوقتي هو الحساب اللي بيتبعت للتطبيق، حتى لو فيه حساب تاني متسجّل */
  if(APP_HANDOFF){const a0=acctActive();if(a0!==user.uid){acctUpsert({uid:user.uid,inst:inst,email:user.email||""});acctSetActive(user.uid);acctSetEntered(user.uid);}}
  const act=acctActive();
@@ -1750,13 +1755,17 @@ function acctAuthChanged(user,inst){
  appHandoff(user);
  boot().catch(e=>{console.error(e);toast("تعذر تحميل الحساب. حاول تاني.");});
 }
-const OTHER_INST=ACTIVE_INST==="alt"?"default":"alt";
 auth.onAuthStateChanged(user=>{acctMarkSeen(ACTIVE_INST);acctAuthChanged(user,ACTIVE_INST);});
-try{const _oa=authOfInst(OTHER_INST);if(_oa)_oa.onAuthStateChanged(()=>acctMarkSeen(OTHER_INST));}catch(e){console.warn("other auth listener",e);}
 setTimeout(()=>{acctMarkSeen("default");acctMarkSeen("alt");},2500);
+/* جلسة الحساب التاني من النسخة القديمة بتتقفل خلاص: الموقع بقى حساب واحد */
+try{
+ if(firebase.apps.some(function(a){return a.name===ALT_NAME;})){
+  const _altAuth=firebase.app(ALT_NAME).auth();
+  if(_altAuth&&_altAuth.currentUser)_altAuth.signOut().catch(function(){});
+ }
+}catch(e){}
 /* لو الدخول اتعمل بالتحويل (متصفح التطبيق) النتيجة بترجع هنا */
 try{auth.getRedirectResult().catch(()=>{});}catch(e){}
-try{const _ra=authOfInst(OTHER_INST);if(_ra&&_ra!==auth)_ra.getRedirectResult().catch(()=>{});}catch(e){}
 /* سجل المستخدم بيتكتب من رسايله هو: كل واحد بيكتب سجله بنفسه، مفيش كتابة على حساب حد تاني */
 async function healOwnRecord(uid){
  try{
@@ -1851,6 +1860,14 @@ async function boot(){
    اللي داخل دلوقتي، مرة واحدة في الجلسة لكل حساب، من غير ما نكتب فوق أي قيمة موجودة،
    ومن غير ما نستنى النتيجة قبل ما الصفحة تكمّل. */
 const identityBackfilled=Object.create(null);
+/* اسم دخول جيت هب هو اسم، مش إيميل: أي قيمة فيها @ أو مسافة مش اسم دخول */
+function ghLoginLooks(v){const t=String(v||"").trim();return !!t&&t.indexOf("@")<0&&!/\s/.test(t);}
+function ghLoginValue(pd,pr){
+ const live=String((pd&&pd.displayName)||"").trim();
+ if(ghLoginLooks(live))return live;
+ const stored=String((pr&&pr.ghLogin)||"").trim();
+ return ghLoginLooks(stored)?stored:"";
+}
 async function backfillLinkedIdentity(user){
  const uid=user&&user.uid;
  if(!uid||identityBackfilled[uid])return;
@@ -1860,13 +1877,22 @@ async function backfillLinkedIdentity(user){
   const g=pd.find(p=>p.providerId==="google.com");
   const gh=pd.find(p=>p.providerId==="github.com");
   const email=g?String(g.email||user.email||"").trim():"";
-  const login=gh?String(gh.displayName||gh.email||"").trim():"";
-  if(!email&&!login)return;
+  /* اسم الدخول بس: لو مفيش اسم دخول حقيقي مش بنكتب الإيميل مكانه */
+  const login=gh?String(gh.displayName||"").trim():"";
+  const loginOk=ghLoginLooks(login)?login:"";
+  /* بنقرا السجل لو فيه إيميل نكتبه أو جيت هب مربوط (حتى لو مفيش اسم دخول،
+     عشان نشيل قيمة غلط اتكتبت زمان) */
+  if(!email&&!gh)return;
   const rec=await db.ref("users/"+uid).once("value");
   const doc=(rec&&rec.val&&rec.val())||{};
   const write={};
   if(email&&!String(doc.email||"").trim())write.email=email;
-  if(login&&!String(doc.ghLogin||"").trim())write.ghLogin=login;
+  const stored=String(doc.ghLogin||"").trim();
+  if(gh){
+   if(!stored){if(loginOk)write.ghLogin=loginOk;}
+   /* قيمة قديمة غلط (إيميل اتكتب مكان اسم الدخول): بنصلّحها أو بنشيلها */
+   else if(!ghLoginLooks(stored))write.ghLogin=loginOk||null;
+  }
   if(!Object.keys(write).length)return;
   await db.ref("users/"+uid).update(write);
   if(me&&me.uid===uid){prof={...(prof||{}),...write};try{renderLinked();}catch(e){}}
@@ -2999,7 +3025,7 @@ async function renderLinked(){
   const linked=!!pd;
   /* القيمة من providerData الحيّة الأول: حساب اتغيّر لازم يبان فورًا.
      ghLogin المحفوظ بديل بس لما Firebase ميرجّعش يوزر */
-  const acct=pd?String(item.id==="github.com"?((pd.displayName||pd.email)||(prof&&prof.ghLogin)||""):(pd.email||pd.displayName||"")).trim():"";
+  const acct=pd?String(item.id==="github.com"?ghLoginValue(pd,prof):(pd.email||pd.displayName||"")).trim():"";
   const tag=acct?" ("+"\u2066"+acct+"\u2069"+")":"";
   const brand=item.id==="google.com"?"google":"github";
   const fail=err=>{
@@ -3010,32 +3036,36 @@ async function renderLinked(){
    else if(err.code!=="auth/popup-closed-by-user"&&err.code!=="auth/cancelled-popup-request")toast((err&&err.message)||"تعذر تحديث الحساب المرتبط");
   };
   if(linked){
-   /* الصف نفسه مش زرار: «إلغاء الربط» زرار حقيقي بيتلمس لوحده، والتأكيد بيسمّي الحساب.
-      النقر على الصف كله بيفتح نفس التأكيد كهدف لمس أكبر، ومفيش أي ضغطة طويلة. */
-   const row=document.createElement("div");
-   row.className="btn ghost linked";
-   if(BRAND[brand]){const sp=document.createElement("span");sp.className="prov-ic";sp.innerHTML=BRAND[brand];row.prepend(sp);}
-   const name=document.createElement("span");name.className="prov-name";name.textContent=item.name+tag;
-   const chip=document.createElement("button");
-   chip.type="button";chip.className="unlink-chip";chip.textContent="إلغاء الربط";chip.title="إلغاء الربط";
-   chip.setAttribute("aria-label","إلغاء ربط "+item.name+tag);
+   /* الصف كله هو الزرار: ضغطة على الصف بتفتح تأكيد إلغاء الربط، والتأكيد بيفصل.
+      مفيش شيب «إلغاء الربط» ولا أي هدف لمس تاني جوه الصف. */
+   const row=document.createElement("button");
+   row.type="button";row.className="btn ghost linked";
+   row.setAttribute("aria-label","إلغاء ربط "+item.name+tag);
+   if(BRAND[brand]){const sp=document.createElement("span");sp.className="prov-ic";sp.innerHTML=BRAND[brand];row.append(sp);}
+   /* سطرين زي التطبيق: اسم الطريقة بالعريض، والقيمة تحته؛ ✅ على سطر الاسم جنبه */
+   const tx=document.createElement("span");tx.className="prov-tx";
+   const nameLine=document.createElement("span");nameLine.className="prov-name";
+   const nameB=document.createElement("b");nameB.textContent=item.name;
+   const ok=document.createElement("span");ok.className="prov-ok";ok.textContent="✅";ok.setAttribute("aria-hidden","true");
+   nameLine.append(nameB,ok);tx.append(nameLine);
+   if(acct){const val=document.createElement("span");val.className="prov-val";val.textContent="("+"\u2066"+acct+"\u2069"+")";tx.append(val);}
+   row.append(tx);
    const doUnlink=async()=>{
-    chip.disabled=true;
+    row.disabled=true;
     try{
      const f=activeAuthUser()||current;
      if(((f.providerData||[]).length)<=1)throw new Error("لا يمكن فصل آخر وسيلة دخول لحسابك. اربط وسيلة أخرى أولًا.");
      /* نفس صيغة التطبيق: «تفصل … عن حسابك؟» والتأكيد «فصل» */
-     if(!await ccDialog({text:"تفصل حساب "+item.name+tag+" عن حسابك؟",confirm:"فصل",cancel:"إلغاء"}))return;
+     /* نفس جملة التطبيق بالحرف: اسم الطريقة بس من غير قيمة الحساب */
+     if(!await ccDialog({text:"متأكد إنك عايز تلغي ربط "+item.name+"؟",confirm:"إلغاء الربط",cancel:"إلغاء",okFirst:true}))return;
      await f.unlink(item.id);
      await f.reload();
      toast("تم فصل "+item.name);
      await renderLinked();
     }catch(err){fail(err);}
-    finally{chip.disabled=false;}
+    finally{row.disabled=false;}
    };
-   chip.onclick=ev=>{ev.preventDefault();ev.stopPropagation();doUnlink();};
-   row.onclick=ev=>{if(ev.target===chip)return;doUnlink();};
-   row.append(name,chip);
+   row.onclick=doUnlink;
    box.append(row);
   }else{
    addButton(box,"ربط "+item.name,async e=>{
@@ -3052,13 +3082,13 @@ async function renderLinked(){
       const ghNow=pdNow.find(p=>p.providerId==="github.com")||{};
       const emNow=item.id==="google.com"?String(gNow.email||me.email||"").trim():"";
       const ghUser=(result.additionalUserInfo&&result.additionalUserInfo.username)||"";
-      const glNow=item.id==="github.com"?String(ghUser||ghNow.displayName||ghNow.email||"").trim():"";
+      const glNow=item.id==="github.com"?(()=>{const v=String(ghUser||ghNow.displayName||"").trim();return ghLoginLooks(v)?v:"";})():"";
       if(emNow||glNow){
        const curRec=await db.ref("users/"+me.uid).once("value");
        const docNow=(curRec&&curRec.val&&curRec.val())||{};
        const writeNow={};
        if(emNow&&!String(docNow.email||"").trim())writeNow.email=emNow;
-       if(glNow&&!String(docNow.ghLogin||"").trim())writeNow.ghLogin=glNow;
+       if(glNow&&!ghLoginLooks(docNow.ghLogin))writeNow.ghLogin=glNow;
        if(Object.keys(writeNow).length){
         await db.ref("users/"+me.uid).update(writeNow);
         prof={...(prof||{}),...writeNow};
@@ -3073,25 +3103,27 @@ async function renderLinked(){
   }
  }
  if(myPhone){
-  const row=document.createElement("div");
-  row.className="btn ghost linked";
-  if(BRAND.telegram){const sp=document.createElement("span");sp.className="prov-ic";sp.innerHTML=BRAND.telegram;row.prepend(sp);}
-  const name=document.createElement("span");name.className="prov-name";name.textContent="Telegram ("+"\u2066"+myPhone+"\u2069"+")";
-  const chip=document.createElement("button");
-  chip.type="button";chip.className="unlink-chip";chip.textContent="إلغاء الربط";chip.title="إلغاء الربط";
-  chip.setAttribute("aria-label","إلغاء ربط Telegram ("+myPhone+")");
+  const row=document.createElement("button");
+  row.type="button";row.className="btn ghost linked";
+  row.setAttribute("aria-label","إلغاء ربط Telegram ("+myPhone+")");
+  if(BRAND.telegram){const sp=document.createElement("span");sp.className="prov-ic";sp.innerHTML=BRAND.telegram;row.append(sp);}
+  const tx=document.createElement("span");tx.className="prov-tx";
+  const nameLine=document.createElement("span");nameLine.className="prov-name";
+  const nameB=document.createElement("b");nameB.textContent="Telegram";
+  const ok=document.createElement("span");ok.className="prov-ok";ok.textContent="✅";ok.setAttribute("aria-hidden","true");
+  nameLine.append(nameB,ok);tx.append(nameLine);
+  const val=document.createElement("span");val.className="prov-val";val.textContent="("+"\u2066"+myPhone+"\u2069"+")";tx.append(val);
+  row.append(tx);
   const doTg=async()=>{
-   chip.disabled=true;
+   row.disabled=true;
    try{
-    if(!await ccDialog({text:"تفصل تلجرام عن حسابك؟",confirm:"فصل",cancel:"إلغاء"}))return;
+    if(!await ccDialog({text:"متأكد إنك عايز تلغي ربط Telegram؟",confirm:"إلغاء الربط",cancel:"إلغاء",okFirst:true}))return;
     await api("/phone/unlink",{idToken:await current.getIdToken()});
     myPhone="";toast("تم فصل الرقم");await renderLinked();
    }catch(e){toast((e&&e.message)||"تعذر إلغاء ربط الرقم");}
-   finally{chip.disabled=false;}
+   finally{row.disabled=false;}
   };
-  chip.onclick=ev=>{ev.preventDefault();ev.stopPropagation();doTg();};
-  row.onclick=ev=>{if(ev.target===chip)return;doTg();};
-  row.append(name,chip);
+  row.onclick=doTg;
   box.append(row);
  }else{
   addButton(box,"ربط Telegram",async()=>{$("modal").hidden=true;show("plink");},false,"telegram");
