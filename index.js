@@ -267,9 +267,10 @@ function toast(t){
 }
 /* في وضع التطبيق (?app=1) الشاشة اللي بتقف في النص هي شاشة الرجوع للتطبيق،
    مش واجهة الموقع: boot بينادي show("app") فبينقلب لشاشة الرجوع طول ما الوضع شغال */
-let appReturnPending=false;
+let appReturnPending=false,appChooserPending=false;
 function show(id){
  if(appReturnPending&&id==="app")id="appReturn";
+ else if(appChooserPending&&id==="app")id="chooser";
  ["chooser","login","plink","setup","app","appReturn"].forEach(s=>{
   const e=$(s);
   if(e)e.hidden=s!==id;
@@ -1061,9 +1062,19 @@ $("suBtn").onclick=async()=>{
  finally{b.disabled=false;}
 };
 
+/* صفحة جديدة جاية من التطبيق ≠ reload بعد اختيار الحساب */
+function appFreshEntry(){
+ try{
+  const nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
+  return !nav||nav.type==="navigate";
+ }catch(e){return true;}
+}
 function acctStartup(){
  try{
-  if(chooserNeeded()){renderChooser();show("chooser");return true;}
+  if(chooserNeeded()){
+   if(APP_HANDOFF)appChooserPending=true;
+   renderChooser();show("chooser");return true;
+  }
  }catch(e){console.warn("chooser",e);}
  return false;
 }
@@ -1375,6 +1386,14 @@ function chooserNeeded(){
  /* التطبيق بيفتح الموقع بـ?app=1 عشان يسجّل الدخول: شاشة الاختيار بتوقّفه في النص،
     فبندخله على طول لو فيه حساب شغّال، ولو مفيش بنوريه شاشة الدخول نفسها */
  if(APP_HANDOFF){
+  /* أكتر من حساب محفوظ: التطبيق بيسأل أنهي حساب الأول، قبل أي دخول أو تسليم.
+     بعد ما يختار، الصفحة بتعمل reload، ووقتها بنكمّل على طول من غير ما نسأل تاني. */
+  const st=acctState();
+  const entered=acctEntered();
+  if(st.slots.length>=2){
+   const afterPick=!appFreshEntry()&&entered&&st.slots.some(x=>x.uid===entered);
+   if(!afterPick)return true;
+  }
   const act=acctActive();
   if(act&&acctLive(act)){acctSetEntered(act);return false;}
   acctAppSignIn();
@@ -1542,7 +1561,7 @@ function appReturnTap(user){
  },2000);
 }
 function appHandoff(user){
- if(!APP_HANDOFF||!user||appReturnStarted)return;
+ if(!APP_HANDOFF||!user||appReturnStarted||appChooserPending)return;
  appReturnStarted=true;
  appReturnPending=true;
  const btn=$("appReturnBtn");
