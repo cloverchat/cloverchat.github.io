@@ -1,9 +1,9 @@
 {
-  "version": 224,
-  "versionName": "5.04",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v224/CloverChat-v224.apk",
-  "apkAlt": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v224.apk",
+  "version": 225,
+  "versionName": "5.05",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v225/CloverChat-v225.apk",
+  "apkAlt": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v225.apk",
   "size": 2972935,
-  "md5": "b78bebca9bb60b5516c67bc846db0e3b",
-  "note": "صفوف الحسابات المرتبطة صح، وإشعار واحد للتحديث الجديد."
+  "md5": "a3b7fac6df50226676b99875064e4e54",
+  "note": "صفوف الحسابات المرتبطة زي الصورة، وإشعار واحد للتحديث."
 }
