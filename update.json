@@ -1,9 +1,9 @@
 {
-  "version": 246,
-  "versionName": "5.26",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v246/CloverChat-v246.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v246.apk",
-  "size": 2981269,
-  "md5": "a479a0085d17af4cfe8f284abf8d9d75",
-  "note": "المحادثات العادية رجعت تعرض صورة صاحبها في الهيدر، والنجمة والفقاعة في محادثة الذكاء الاصطناعي والعام بس."
+  "version": 248,
+  "versionName": "5.28",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v248/CloverChat-v248.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v248.apk",
+  "size": 2985365,
+  "md5": "498c3cf0258e1107e17867a340702232",
+  "note": "الحسابات المرتبطة بقت بتقرا حالة الربط من Firebase Auth نفسه، والتليجرام من السيرفر."
 }
