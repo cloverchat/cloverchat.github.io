@@ -1,9 +1,9 @@
 {
-  "version": 230,
-  "versionName": "5.10",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v230/CloverChat-v230.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v230.apk",
-  "size": 2977173,
-  "md5": "8718bf388fbbbb76e5215efaf5405d1f",
-  "note": "إيميل الحساب بيتكتب على الحساب، والقيم لكل حساب لوحده."
+  "version": 231,
+  "versionName": "5.11",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v231/CloverChat-v231.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v231.apk",
+  "size": 2981269,
+  "md5": "d24c0c31c7745a8c20aefb3fcc31f8cc",
+  "note": "عزل الحسابات، وكروت المحادثة، والإصدار في الهيدر."
 }
