@@ -333,7 +333,7 @@ function refreshSettings(){
  const sw=$("notifyToggle");if(sw&&sw.type==="checkbox")sw.checked=Notify.on();
  try{Notify.label();}catch(e){}
  /* الإصدار سطر صغير في آخر الصفحة، مش صف: الموقع بيحدّث نفسه لوحده */
- const v=$("updVer");if(v){const ver=siteVersion();if(ver)v.textContent="الإصدار "+ver;}
+ const v=$("updVer");if(v){const ver=siteVersion();if(ver)v.textContent=ver;}
  try{renderAccounts();}catch(e){}
 }
 function showSettingsPage(){
@@ -545,6 +545,7 @@ function setUnread(row,n){
   badge.removeAttribute("title");
   badge.textContent=count>99?"99+":String(count);
  }else if(badge){badge.remove();}
+ try{updateTabBadge();}catch(e){}
 }
 function markChatRead(chatId){
  if(!me||!chatId)return;
@@ -1542,6 +1543,30 @@ async function healOwnRecord(uid){
   return {...doc,...patch};
  }catch(e){console.warn("تعذر تجهيز سجل المستخدم",e);return null;}
 }
+/* ── اسم المستخدم الحقيقي ─────────────────────────────────────────────
+   مصدر الحقيقة هو مؤشر usernames: المفتاح اللي قيمته uid بتاعك.
+   سجل users/<uid>/username ممكن يفضل فيه يوزر قديم بعد أي تغيير اسم،
+   فبنعرض اللي المؤشر بيقوله بدل ما نصدّق السجل على طول. */
+function pickUsername(rec,index,uid){
+ const cur=String((rec&&rec.username)||"");
+ if(cur&&index&&index[cur]===uid)return cur;
+ let found="";
+ if(index)Object.keys(index).forEach(function(k){if(!found&&index[k]===uid)found=k;});
+ return found||cur;
+}
+async function authUsername(uid,rec){
+ const cur=String((rec&&rec.username)||"");
+ try{
+  if(cur){
+   const one=await db.ref("usernames/"+cur).once("value");
+   if(one.val()===uid)return cur;
+  }
+  const all=await db.ref("usernames").once("value");
+  const map={};
+  all.forEach(function(c){map[c.key]=c.val();});
+  return pickUsername(rec,map,uid);
+ }catch(e){return cur;}
+}
 async function boot(){
  const uid=me?.uid;if(!uid)return;
  const pend=acctPendingRemove();
@@ -1550,17 +1575,21 @@ async function boot(){
  if(me?.uid!==uid)return;
  const s=healed?{exists:()=>true,val:()=>healed}:await db.ref("users/"+uid).once("value");
  if(me?.uid!==uid)return;
+ /* اليوزر المعروض بيتحدد من المؤشر مش من السجل لو السجل متأخر */
+ const recUser=s.exists()?await authUsername(uid,s.val()||{}):"";
+ if(me?.uid!==uid)return;
  try{const p=await api("/phone/me",{idToken:await me.getIdToken()});myPhone=p.phone||"";}catch(e){myPhone="";console.warn("Phone lookup failed",e);}
  acctMigrateKeys(uid);
  acctUpsert({uid:uid,inst:(instFor(uid)||ACTIVE_INST),email:me.email||"",
   name:(healed&&healed.name)||me.displayName||"",phone:myPhone,photo:(healed&&healed.photo)||me.photoURL||"",
-  handle:((healed&&healed.username)?("@"+healed.username):"")});
+  handle:(recUser?("@"+recUser):"")});
  if(!s.exists()){
   prof=null;
   $("suName").value=me.displayName||"";
   return show("setup");
  }
  prof=s.val()||{};
+ if(recUser&&prof.username!==recUser)prof.username=recUser;
  /* الإيميل بيتحفظ في ملف المستخدم عشان التطبيق يقدر يعرضه جنب علامة الصح */
  if(me&&me.email&&prof.email!==me.email){prof.email=me.email;db.ref("users/"+uid+"/email").set(me.email).catch(function(){});}
  try{tabAvatar();}catch(e){}
@@ -1783,6 +1812,8 @@ function watchList(){
     t.append(nm,last);row.append(av,t,tm);row.onclick=()=>openChat(user.uid||item.with);fragment.append(row);
    }
    $("chatList").replaceChildren(fragment);
+   fillMeLine();
+   updateTabBadge();
    icons();
    fillUnreadCounts(resolved,renderId);
    console.debug("CloverChat: rendered conversations",resolved.length);
@@ -2764,6 +2795,32 @@ $("pClose").onclick=e=>{
 };
 document.addEventListener("keydown",e=>{if((e.key==="Escape"||e.key==="Esc")&&!$("modal").hidden)closeProfile(false);});
 try{const ca=$("chooserAdd");if(ca)ca.onclick=()=>acctChooseAnother();}catch(e){}
+/* بلوك تحديث الموقع في الإعدادات، زي صف التحديث في التطبيق */
+try{
+ const uc=$("updCheck");
+ if(uc)uc.onclick=async()=>{
+  const st=$("updStatus"),bar=$("updBar"),pct=$("updPct"),last=$("updLast");
+  uc.disabled=true;if(st)st.textContent="بنتحقق…";
+  if(bar){bar.hidden=false;if(pct)pct.style.width="40%";}
+  try{
+   const reg=("serviceWorker" in navigator)?await navigator.serviceWorker.ready:null;
+   if(reg&&reg.update)await reg.update();
+   const now=new Date().toLocaleString("ar-EG");
+   localStorage.setItem("cc_upd_last",now);
+   if(last)last.textContent="آخر تحقق: "+now;
+   if(st)st.textContent="أنت على آخر نسخة منشورة";
+   if(bar){if(pct)pct.style.width="100%";setTimeout(()=>{bar.hidden=true;},600);}
+  }catch(e){if(st)st.textContent="تعذر التحقق دلوقتي، جرّب تاني";if(bar)bar.hidden=true;}
+  finally{uc.disabled=false;}
+ };
+ const lc=localStorage.getItem("cc_upd_last")||"";
+ if(lc&&$("updLast"))$("updLast").textContent="آخر تحقق: "+lc;
+}catch(e){}
+/* تبديل الحساب من الملف الشخصي: بيفتح شاشة اختيار الحساب الموجودة */
+try{
+ const ps=$("pSwitch");
+ if(ps)ps.onclick=()=>{try{renderChooser();}catch(e){}show("chooser");};
+}catch(e){}
 try{const pa=$("acctAdd");if(pa)pa.onclick=()=>acctAdd();}catch(e){}
 acctStartup();
 $("pPhoto").onclick=()=>$("pPhotoIn").click();
@@ -2826,6 +2883,23 @@ document.addEventListener("keydown",e=>{
   else if($("app"))$("app").classList.remove("open");
  }
 });
+function updateTabBadge(){
+ const rows=[...document.querySelectorAll("#chatList .row.unread")];
+ const n=rows.length;
+ const b=$("tabBadge");
+ if(!b)return;
+ b.hidden=n===0;
+ b.textContent=n>9?"9+":String(n);
+}
+function fillMeLine(){
+ const line=$("meLine");
+ if(!line||!prof)return;
+ line.hidden=false;
+ const av=$("meLineAv");
+ if(av)av.src=prof.photo||initialAvatar(prof.name,34);
+ if($("meLineName"))$("meLineName").textContent=prof.name||"مستخدم";
+ if($("meLineUser"))$("meLineUser").textContent=prof.username?"@"+prof.username:"";
+}
 document.addEventListener("DOMContentLoaded",icons);icons();
 
 /* ── Quality-of-life safeguards ───────────────────────────────────── */
@@ -2859,3 +2933,11 @@ document.addEventListener("visibilitychange",()=>{
   boot().catch(e=>{console.error(e);toast("تعذر تحديث بيانات الحساب");});
  }
 });
+
+/* التنقل في الشريط الجانبي على الكمبيوتر: نفس الأربعة اللي في التطبيق */
+try{
+ const sbS=$("showSettingsBtn");
+ if(sbS)sbS.onclick=()=>{showSettingsPage();setTab("tabSettings");};
+ const sbP=$("showProfileBtn");
+ if(sbP)sbP.onclick=()=>{setTab("tabProfile");openProfile();};
+}catch(e){}

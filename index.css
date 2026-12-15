@@ -1137,3 +1137,19 @@ body{background:var(--bg)}
 .auth-fail .btn{width:100%;margin:0;min-height:44px}
 /* below 360px the labels wrap to two lines, so the shell and cells grow to hold them */
 @media(max-width:359px){.tabbar{height:88px}.tabbar .tab{height:74px;gap:3px}}
+/* ===== جولة التكافؤ مع التطبيق: شارة التبويب، سطر هويتي، بلوك التحديث ===== */
+.tab-badge{position:absolute;top:-2px;left:calc(50% + 9px);background:var(--green);color:#04241a;border-radius:99px;font-size:.6rem;font-weight:800;padding:1px 5px;min-width:16px;text-align:center;line-height:1.35}
+.tab{position:relative}
+.me-line{display:flex;align-items:center;gap:9px;padding:10px 12px;margin:0 0 8px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:14px}
+.me-line-av{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;background:#1f6b52}
+.me-line-tx{min-width:0}
+.me-line-tx b{display:block;font-size:.9rem;font-weight:800;color:var(--text)}
+.me-line-tx span{display:block;font-size:.74rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upd-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:6px 0 10px}
+.upd-bar span{display:block;height:100%;width:0;background:var(--green);transition:width .3s ease}
+/* الشريط الجانبي على الكمبيوتر: قايمة رأسية، وجهة واحدة في كل سطر، والاسم ما يتكسرش */
+.sidebar-nav{display:flex;flex-direction:column;flex-wrap:nowrap;gap:6px;align-items:stretch}
+.sidebar-nav-btn{display:flex;flex-direction:row;align-items:center;gap:10px;justify-content:flex-start;width:100%;white-space:nowrap;text-align:right;padding:11px 13px;border-radius:14px;font-size:.9rem;line-height:1.2}
+.sidebar-nav-btn svg{flex:none;width:20px;height:20px}
+.sidebar-nav-btn span,.sidebar-nav-btn{overflow-wrap:normal;word-break:keep-all}
+@media (min-width:821px){.sidebar-nav-btn{min-height:46px}}
