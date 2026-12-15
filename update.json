@@ -1,9 +1,9 @@
 {
-  "version": 245,
-  "versionName": "5.25",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v245/CloverChat-v245.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v245.apk",
+  "version": 246,
+  "versionName": "5.26",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v246/CloverChat-v246.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v246.apk",
   "size": 2981269,
-  "md5": "5ddd65c847a8a78e8e664741544a9688",
-  "note": "سهم زر الرجوع بقى ظاهر جوه المربع المدوّر في هيدر المحادثة."
+  "md5": "a479a0085d17af4cfe8f284abf8d9d75",
+  "note": "المحادثات العادية رجعت تعرض صورة صاحبها في الهيدر، والنجمة والفقاعة في محادثة الذكاء الاصطناعي والعام بس."
 }
