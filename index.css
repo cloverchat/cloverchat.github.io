@@ -1115,8 +1115,8 @@ body{background:var(--bg)}
   .app.open:not(.contacts-mode) .tabbar{display:none}
   .sidebar-nav{display:none}
   .sidebar-bottom{display:none}
-  .side{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
-  .app.open.contacts-mode .pane{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+  .side{padding-bottom:calc(67px + env(safe-area-inset-bottom))}
+  .app.open.contacts-mode .pane{padding-bottom:calc(67px + env(safe-area-inset-bottom))}
 }
 
 
@@ -1339,9 +1339,9 @@ body{background:var(--bg)}
   .contacts-page .page-brand,.settings-page .page-brand{margin:0 -16px}
   /* مساحة محجوزة للتابات العايمة (88 ارتفاع + 10 تحت + 20 فاصل) في كل حاوية بتتزحلق،
      عشان آخر كارت ما يدخلش تحت البار */
-  .list{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
-  .contacts-page{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
-  .settings-page{padding-bottom:calc(16px + env(safe-area-inset-bottom));margin-bottom:-51px}
+  .list{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  .contacts-page{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  .settings-page{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
   .settings-page .set-first{margin-top:32px}
   .settings-page .set-block + .set-block{margin-top:17px}
   .settings-page .set-block + .set-block + .set-block{margin-top:16px}
@@ -1355,7 +1355,7 @@ body{background:var(--bg)}
   /* البروفايل شاشة كاملة: هيدرها ثابت ومساحة التابات محجوزة في آخرها */
   #modal.modal{overscroll-behavior:contain}
   #modal .profile-brand{position:sticky;top:0;z-index:6;background:#0d1916;box-shadow:0 1px 0 rgba(205,232,226,.10)}
-  #modal .profile-card{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+  #modal .profile-card{padding-bottom:calc(83px + env(safe-area-inset-bottom))}
   /* سطر الاصدار جوه نفس ارتفاع الهيدر الثابت: مفيش سطر زيادة ولا تداخل */
   .page-brand .brand-tx,.sidebar-header .brand-tx{justify-content:center}
   .page-brand .brand-ver{font-size:10px;line-height:1.1;margin-top:0}
