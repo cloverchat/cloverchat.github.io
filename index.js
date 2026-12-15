@@ -267,7 +267,7 @@ function toast(t){
 }
 /* في وضع التطبيق (?app=1) الشاشة اللي بتقف في النص هي شاشة الرجوع للتطبيق،
    مش واجهة الموقع: boot بينادي show("app") فبينقلب لشاشة الرجوع طول ما الوضع شغال */
-let appReturnPending=false,appChooserPending=false;
+let appReturnPending=false,appChooserPending=false,appAutoFire=false;
 function show(id){
  if(appReturnPending&&id==="app")id="appReturn";
  else if(appChooserPending&&id==="app")id="chooser";
@@ -291,6 +291,9 @@ async function api(path,body){
 /* Device contacts sync + Contacts Page */
 let contactsSyncing=false;
 const contactsKey=()=>me?"cloverchat_contacts_"+me.uid:null;
+/* هل اتعملت مزامنة قبل كده؟ عشان نفرّق بين «لسه ما زامنتش» و«زامنت وما لقيتش حد» */
+function contactsSynced(){try{return localStorage.getItem(contactsKey()+":synced")==="1";}catch(e){return false;}}
+function contactsMarkSynced(){try{localStorage.setItem(contactsKey()+":synced","1");}catch(e){}}
 function savedContacts(){
  try{return JSON.parse(localStorage.getItem(contactsKey())||"[]").filter(x=>x&&x.uid&&x.uid!==me?.uid);}
  catch{return [];}
@@ -321,7 +324,13 @@ function renderContacts(users,message){
   box.append(row);
  });
  /* سطر واحد زي التطبيق: مفيش عدّادات ولا رسايل نتيجة، والسطر بيظهر بس لما مفيش حاجة */
- status.textContent=users.length?"":"لم تتم مزامنة جهات الاتصال بعد.";
+ /* سطر واحد زي التطبيق بالحرف: «تمت المزامنة: N حساب مطابق» */
+ if(users.length){
+  const n=Number(users.length).toLocaleString("ar-EG");
+  status.textContent="تمت المزامنة: "+n+" حساب مطابق";
+ }else{
+  status.textContent=contactsSynced()?"تمت المزامنة. مفيش حسابات CloverChat مرتبطة بالأرقام اللي في جهات اتصالك.":"لم تتم مزامنة جهات الاتصال بعد.";
+ }
 }
 function loadSavedContacts(){
  const users=savedContacts();
@@ -503,6 +512,45 @@ function markReceipt(chatId,msgId,fields){
 }
 /* محادثة مش مفتوحة: أول ما يوصل فيها كلام جديد، علّم إنه اتسلّم */
 let listSeenTimes=null;
+/* صف Clover AI وصف الشات العام: مكوّن واحد بيتستخدم في القايمة وفي شاشة المحادثة،
+   عشان يبقوا بنفس الشكل بالحرف في المكانين */
+function aiRowEl(){
+ const ai=document.createElement("div");
+ ai.className="row ai-chat-row";ai.setAttribute("role","button");ai.tabIndex=0;
+ ai.innerHTML='<span class="ai-avatar">'+MARK_AI+'</span><div class="t"><b>Clover AI</b><div class="l">مساعدك الذكي</div></div><span class="ai-tag">AI</span>';
+ ai.onclick=()=>openAIChat();
+ ai.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openAIChat();}};
+ return ai;
+}
+/* سطر الشات العام زي التطبيق بالحرف: «أنت: آخر رسالة» من آخر رسالة فعلاً في الشات العام،
+   من غير أي إيموجي ولا جملة ثابتة */
+let globalLast=null;
+function generalLine(){
+ if(!globalLast)return "";
+ const text=String(globalLast.text||"").trim();
+ if(!text)return "";
+ return ((me&&globalLast.uid===me.uid)?"أنت: ":"")+text;
+}
+function setGlobalLast(m){
+ globalLast=m||null;
+ const line=generalLine();
+ document.querySelectorAll('.row[data-chat-id="__global"] .l').forEach(el=>{el.textContent=line;});
+}
+function generalRowEl(active){
+ const g=document.createElement("div");g.className="row"+(active?" on":"");g.dataset.chatId="__global";
+ const ga=document.createElement("span");ga.className="av-mark";ga.innerHTML=MARK_GENERAL;
+ const gt=document.createElement("div");gt.className="t";
+ const gn=document.createElement("b");gn.textContent="🌍 الشات العام";
+ const gl=document.createElement("div");gl.className="l";gl.textContent=generalLine();
+ gt.append(gn,gl);g.append(ga,gt);g.onclick=()=>openChat("__global");
+ return g;
+}
+/* الشريط اللي فوق المحادثة: نفس المكوّنين بالظبط */
+function fillChatPinned(){
+ const box=$("chatPinned");if(!box)return;
+ box.replaceChildren(aiRowEl(),generalRowEl(cur==="__global"));
+}
+
 function markListReceipts(items){
  const now=Date.now();
  if(listSeenTimes===null){
@@ -575,7 +623,10 @@ async function fillUnreadCounts(items,renderId){
  const gseen=lr["__global"]||0;
  try{
   const last=await db.ref("chat").orderByChild("time").limitToLast(1).once("value");
-  let lastTime=0;last.forEach(c=>{const m=c.val()||{};lastTime=Math.max(lastTime,Number(m.time)||0);});
+  let lastTime=0,lastMsg=null;
+  last.forEach(c=>{const m=c.val()||{};const t=Number(m.time)||0;if(!lastMsg||t>=lastTime)lastMsg=m;lastTime=Math.max(lastTime,t);});
+  /* نفس القراءة بتغذّي سطر «أنت: آخر رسالة» في الصف، من غير طلب زيادة */
+  setGlobalLast(lastMsg);
   if(lastTime<=gseen)return;
   const snap=await db.ref("chat").orderByChild("time").startAt(gseen+1).once("value");
   let n=0;snap.forEach(c=>{const m=c.val()||{};if((m.uid||"")!==me.uid)n++;});
@@ -647,6 +698,7 @@ async function syncContacts(phones){
  clean.forEach(user=>byUid.set(user.uid,user));
  const merged=[...byUid.values()];
  localStorage.setItem(contactsKey(),JSON.stringify(merged));
+ contactsMarkSynced();
  const added=clean.filter(user=>!before.some(old=>old.uid===user.uid)).length;
  renderContacts(merged);
 }
@@ -1001,7 +1053,14 @@ function social(provider){
   else if(e.code!=="auth/popup-closed-by-user"&&e.code!=="auth/cancelled-popup-request")toast(e.message||"فشل تسجيل الدخول");
  });
 }
-$("googleBtn").onclick=()=>social(new firebase.auth.GoogleAuthProvider());
+/* جوجل من شاشة الدخول: بنسأل جوجل تعرض اختيار الحساب كل مرة، عشان تقدر تدخل بحساب
+   مختلف بدل ما تفتح على آخر حساب من غير ما تسأل */
+function googleLoginProvider(){
+ const p=new firebase.auth.GoogleAuthProvider();
+ try{p.setCustomParameters({prompt:"select_account"});}catch(e){}
+ return p;
+}
+$("googleBtn").onclick=()=>social(googleLoginProvider());
 $("githubBtn").onclick=()=>social(new firebase.auth.GithubAuthProvider());
 
 async function startTelegramLogin(){
@@ -1094,6 +1153,16 @@ function acctUpsert(u){
  const st=acctState();const i=st.slots.findIndex(x=>x.uid===u.uid);
  if(i>=0)st.slots[i]=Object.assign({},st.slots[i],u);else st.slots.push(u);
  st.slots=st.slots.slice(0,2);acctSave(st);
+}
+/* حساب جديد دخل بدل الحساب الشغال: لو المتصفح متملي بحسابين، بنشيل الحساب اللي كنا
+   شغالين عليه عشان الجديد يلاقي مكان — مش بنسيب الحساب القديم هو اللي بيتعرض */
+function acctUpsertTakeover(u){
+ const st=acctState();
+ if(!st.slots.some(x=>x.uid===u.uid)&&st.slots.length>=2){
+  const i=st.slots.findIndex(x=>x.uid===st.active);
+  st.slots.splice(i>=0?i:0,1);acctSave(st);
+ }
+ acctUpsert(u);
 }
 function altAuth(){
  const a=altApp();
@@ -1438,12 +1507,19 @@ function renderChooser(){
  });
  const add=$("chooserAdd");
  if(add)add.hidden=st.slots.length>=2;
+ /* بنجهّز كود التسليم لكل حساب من دلوقتي، عشان اختيار الحساب نفسه هو اللي يفتح التطبيق */
+ appPrefetchNonces();
 }
 function acctPick(uid){
  /* الجلسة موجودة والتوكن بيتجدّد: بنفتح على تطبيق الحساب ده نفسه، من غير أي تسجيل دخول */
  if(!acctDead[uid]){
   const live=instFor(uid);
-  if(live){setActiveInst(live);acctSetEntered(uid);acctSetActive(uid);location.reload();return;}
+  if(live){
+   setActiveInst(live);acctSetEntered(uid);acctSetActive(uid);
+   /* وضع التطبيق: بنسلّم على نفس ضغطة الاختيار، مش reload وضغطة تانية */
+   if(APP_HANDOFF&&appHandoffFor(uid))return;
+   location.reload();return;
+  }
  }
  acctPickDead(uid);
 }
@@ -1504,7 +1580,13 @@ const APP_PACKAGE="com.alamchat.app";
 /* الكود بيستخدم مرة واحدة وبيموت بعد ٦٠ ثانية، فبنجدده قبل ما يموت */
 const APP_NONCE_TTL=50000;
 let appNonce="",appNonceAt=0,appNonceBusy=false,appNonceTimer=0,appReturnStarted=false;
+/* كود لكل حساب على حدة: شاشة اختيار الحساب بتجهّز كود كل حساب قبل ما المستخدم يضغط،
+   فالتسليم بيحصل على نفس الضغطة بدل ما يستنى طلب شبكة بعدها (كروم بيرفض التنقّل
+   لمخطط مش http من غير إيماءة، فالتسليم بعد انتظار كان بيفشل في صمت) */
+const appNonceMap={},appNonceBusyU={};
 function appNonceFresh(){return !!appNonce&&(Date.now()-appNonceAt)<APP_NONCE_TTL;}
+function appNonceFreshFor(uid){const e=appNonceMap[uid];return !!e&&(Date.now()-e.at)<APP_NONCE_TTL;}
+function appNonceTake(uid){const e=appNonceMap[uid];if(!e||(Date.now()-e.at)>=APP_NONCE_TTL)return "";delete appNonceMap[uid];return e.n;}
 function appIntentUrl(nonce){
  const back=location.origin+location.pathname;
  return "intent://auth?n="+encodeURIComponent(nonce)+"#Intent;scheme=alamchat;package="+APP_PACKAGE+
@@ -1517,17 +1599,36 @@ function appReturnLinks(){
  const plain=$("appReturnPlain");
  if(plain)plain.href=appNonceFresh()?appPlainUrl(appNonce):"#";
 }
-async function appFetchNonce(user){
- if(appNonceBusy)return appNonce;
- appNonceBusy=true;
+async function appFetchNonceFor(user){
+ const uid=user&&user.uid;
+ if(!uid)return "";
+ if(appNonceFreshFor(uid))return appNonceMap[uid].n;
+ if(appNonceBusyU[uid])return (appNonceMap[uid]||{}).n||"";
+ appNonceBusyU[uid]=true;
  try{
   const idToken=await user.getIdToken();
   const r=await fetch(HANDOFF_BASE+"/handoff",{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({idToken:idToken})});
   const d=await r.json().catch(()=>({}));
   if(!d||!d.nonce)throw new Error((d&&(d.err||d.error))||"handoff");
-  appNonce=String(d.nonce);appNonceAt=Date.now();
-  return appNonce;
- }finally{appNonceBusy=false;}
+  appNonceMap[uid]={n:String(d.nonce),at:Date.now()};
+  return appNonceMap[uid].n;
+ }finally{appNonceBusyU[uid]=false;}
+}
+async function appFetchNonce(user){
+ const n=await appFetchNonceFor(user);
+ if(user&&user.uid&&appNonceMap[user.uid]){appNonce=appNonceMap[user.uid].n;appNonceAt=appNonceMap[user.uid].at;}
+ return n;
+}
+/* بنجهّز كود كل حساب محفوظ وجلسه شغالة قبل ما المستخدم يختار */
+function appPrefetchNonces(){
+ if(!APP_HANDOFF)return;
+ try{
+  acctState().slots.forEach(function(s){
+   if(!s||!s.uid||appNonceFreshFor(s.uid))return;
+   const u=activeAuthUser(s.uid);
+   if(u)appFetchNonceFor(u).catch(function(){});
+  });
+ }catch(e){}
 }
 function appStartNonceTimer(user){
  if(appNonceTimer)return;
@@ -1536,6 +1637,34 @@ function appStartNonceTimer(user){
   if(!APP_HANDOFF||!box||box.hidden||document.hidden)return;
   appFetchNonce(user).then(appReturnLinks).catch(function(){});
  },30000);
+}
+/* بننقّل على نفس الضغطة: مفيش انتظار بين اختيار الحساب وفتح التطبيق */
+function appFireIntent(){
+ if(!appNonceFresh())return false;
+ const url=appIntentUrl(appNonce);
+ appNonce="";appNonceAt=0;appReturnLinks();
+ appReturnNote("بنحاول نفتح التطبيق… لو مافتحش، اضغط «ارجع للتطبيق» تاني، أو افتح تطبيق CloverChat من الشاشة الرئيسية.");
+ appOpen(url);
+ return true;
+}
+function appHandoffFor(uid){
+ const user=activeAuthUser(uid);
+ if(!user)return false;
+ appChooserPending=false;appReturnStarted=false;
+ /* الكود جاهز من شاشة الاختيار: بننقّل على نفس الضغطة، من غير أي انتظار */
+ if(appNonceFreshFor(uid)){
+  appAutoFire=false;
+  if(!appHandoffScreen(user))return false;
+  const url=appIntentUrl(appNonceTake(uid));
+  appReturnNote("بنحاول نفتح التطبيق… لو مافتحش، اضغط «ارجع للتطبيق» تاني، أو افتح تطبيق CloverChat من الشاشة الرئيسية.");
+  appReturnLinks();
+  appOpen(url);
+  appFetchNonce(user).then(appReturnLinks).catch(function(){});
+  return true;
+ }
+ appAutoFire=true;
+ try{appHandoff(user);}catch(e){return false;}
+ return true;
 }
 function appReturnTap(user){
  if(!appNonceFresh()){
@@ -1560,18 +1689,23 @@ function appReturnTap(user){
   appFetchNonce(user).then(appReturnLinks).catch(function(){});
  },2000);
 }
-function appHandoff(user){
- if(!APP_HANDOFF||!user||appReturnStarted||appChooserPending)return;
+function appHandoffScreen(user){
+ if(!APP_HANDOFF||!user||appReturnStarted||appChooserPending)return false;
  appReturnStarted=true;
  appReturnPending=true;
  const btn=$("appReturnBtn");
  if(btn)btn.onclick=function(){appReturnTap(user);};
  show("appReturn");
+ return true;
+}
+function appHandoff(user){
+ if(!appHandoffScreen(user))return;
  appReturnNote("بنجهّز رابط الرجوع للتطبيق…");
  appFetchNonce(user).then(function(){
   appReturnLinks();
   appReturnNote("لو التطبيق مافتحش بعد الضغط، اضغط الزرار تاني، أو افتح تطبيق CloverChat من الشاشة الرئيسية.");
   appStartNonceTimer(user);
+  if(appAutoFire){appAutoFire=false;appFireIntent();}
  }).catch(function(e){
   console.warn("App handoff failed",e);
   appReturnNote("تعذر تجهيز رابط الرجوع. اتأكد من الاتصال واضغط «ارجع للتطبيق» عشان نجرّب تاني.");
@@ -1579,6 +1713,8 @@ function appHandoff(user){
  });
 }
 function acctAuthChanged(user,inst){
+ /* البروفايل مفتوح والحساب اتغيّر: الصفوف لازم تتحدّث، مش تفضل على القديم */
+ try{const m=$("modal");if(m&&!m.hidden&&inst===ACTIVE_INST)renderLinked();}catch(e){}
  /* التطبيق التاني مش هو الشغال: بنسجّل بس إنه قال كلمته */
  if(inst!==ACTIVE_INST)return;
  if(!user){
@@ -1588,6 +1724,15 @@ function acctAuthChanged(user,inst){
   /* محاولة دخول خلصت من غير حساب صالح: بنقولها بنفس جملة التطبيق ونعرض «جرّب تاني» */
   if(authAttemptPending()){authAttemptDone();authFailShow();}
   return;
+ }
+ /* سجّلت بحساب مختلف على نفس التطبيق الشغال: الحساب اللي دخل دلوقتي هو اللي يبقى الشغال.
+    من غير ده كان الصفوف وزراير Google وGitHub بيفضلوا على الحساب القديم بعد أي تسجيل بحساب تاني */
+ const actNow=acctActive();
+ if(actNow&&actNow!==user.uid){
+  acctUpsertTakeover({uid:user.uid,inst:inst,email:user.email||""});
+  acctSetActive(user.uid);acctSetEntered(user.uid);
+  /* شاشة اختيار الحساب القديمة مالهاش لازمة: الحساب الجديد هو اللي داخل */
+  const ch=$("chooser");if(ch)ch.hidden=true;
  }
  /* لو شاشة الاختيار لازمة، مفيش بوت تلقائي: بنحدّث الشاشة بس */
  if(chooserNeeded()){renderChooser();return;}
@@ -1697,8 +1842,39 @@ async function boot(){
  const avatar=$("meAv");if(avatar)avatar.src=prof.photo||initialAvatar(prof.name,64);
  show("app");await pullReads(uid);watchList();loadSavedContacts();icons();restoreView();
  acctRefreshHandles();
+ /* مفيش انتظار: السجل بيتكمّل في الخلفية والصفحة بتشتغل عادي */
+ backfillLinkedIdentity(me);
  watchServiceWorkerUpdate();
  maybeShowUpdate();
+}
+/* حساب اتلينك قبل كده والسجل بتاعه ناقص: بنكمّل الإيميل واسم دخول جيت هب من الحساب
+   اللي داخل دلوقتي، مرة واحدة في الجلسة لكل حساب، من غير ما نكتب فوق أي قيمة موجودة،
+   ومن غير ما نستنى النتيجة قبل ما الصفحة تكمّل. */
+const identityBackfilled=Object.create(null);
+async function backfillLinkedIdentity(user){
+ const uid=user&&user.uid;
+ if(!uid||identityBackfilled[uid])return;
+ identityBackfilled[uid]=true;
+ try{
+  const pd=user.providerData||[];
+  const g=pd.find(p=>p.providerId==="google.com");
+  const gh=pd.find(p=>p.providerId==="github.com");
+  const email=g?String(g.email||user.email||"").trim():"";
+  const login=gh?String(gh.displayName||gh.email||"").trim():"";
+  if(!email&&!login)return;
+  const rec=await db.ref("users/"+uid).once("value");
+  const doc=(rec&&rec.val&&rec.val())||{};
+  const write={};
+  if(email&&!String(doc.email||"").trim())write.email=email;
+  if(login&&!String(doc.ghLogin||"").trim())write.ghLogin=login;
+  if(!Object.keys(write).length)return;
+  await db.ref("users/"+uid).update(write);
+  if(me&&me.uid===uid){prof={...(prof||{}),...write};try{renderLinked();}catch(e){}}
+ }catch(e){console.warn("identity backfill",e);}
+}
+function clearLinkedBlock(){
+ try{const l=$("linked");if(l)l.replaceChildren();}catch(e){}
+ try{const a=$("accountsBox");if(a)a.replaceChildren();}catch(e){}
 }
 function stopAll(){
  chatOpenToken++;listRenderToken++;
@@ -1891,18 +2067,8 @@ function watchList(){
    if(renderId!==listRenderToken||!me||!$("chatList"))return;
    resolved.sort((a,b)=>(b.item.time||0)-(a.item.time||0));
    const fragment=document.createDocumentFragment();
-   const ai=document.createElement("div");
-   ai.className="row ai-chat-row";ai.id="aiChatRow";ai.setAttribute("role","button");ai.tabIndex=0;
-   ai.innerHTML='<span class="ai-avatar">'+MARK_AI+'</span><div class="t"><b>Clover AI</b><div class="l">مساعدك الذكي</div></div><span class="ai-tag">AI</span>';
-   ai.onclick=()=>openAIChat();
-   ai.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openAIChat();}};
-   fragment.append(ai);
-   const g=document.createElement("div");g.className="row"+(cur==="__global"?" on":"");g.dataset.chatId="__global";
-   const ga=document.createElement("span");ga.className="av-mark";ga.innerHTML=MARK_GENERAL;
-   const gt=document.createElement("div");gt.className="t";
-   const gn=document.createElement("b");gn.textContent="🌍 الشات العام";
-   const gl=document.createElement("div");gl.className="l";gl.textContent="📌 مجموعة مثبتة للجميع";
-   gt.append(gn,gl);g.append(ga,gt);g.onclick=()=>openChat("__global");fragment.append(g);
+   const aiRow=aiRowEl();aiRow.id="aiChatRow";fragment.append(aiRow);
+   const g=generalRowEl(cur==="__global");fragment.append(g);
    for(const {item,user} of resolved){
     const row=document.createElement("div");row.className="row"+(item.id===cur?" on":"");row.dataset.chatId=item.id;
     const av=document.createElement("img");av.className="av";av.src=user.photo||initialAvatar(user.name,44);av.alt="";av.onerror=()=>av.src=initialAvatar(user.name,44);
@@ -2380,6 +2546,7 @@ async function openChat(uid){
   markChatRead(G?"__global":cur);
   clearChatNotifications(G?"__global":cur);
   $("empty").hidden=true;$("room").hidden=false;$("app").classList.add("open");$("app").classList.remove("contacts-mode");
+  try{fillChatPinned();}catch(e){}
   $("contactsPage").hidden=true;
   $("showChatsBtn").classList.add("active");
   $("showContactsBtn").classList.remove("active");
@@ -2793,12 +2960,30 @@ $("imgIn").onchange=async e=>{
  finally{b.disabled=false;}
 };
 const BRAND={google:'<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',github:'<svg viewBox="0 0 24 24" fill="#e6eeec" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.76-1.32-3.76-1.32-.5-1.29-1.24-1.63-1.24-1.63-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.23 3.27.94.1-.73.39-1.23.71-1.52-2.47-.28-5.07-1.24-5.07-5.51 0-1.22.44-2.21 1.16-2.99-.12-.29-.5-1.42.11-2.96 0 0 .95-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.67.12 2.96.72.78 1.15 1.77 1.15 2.99 0 4.28-2.6 5.22-5.08 5.5.4.35.76 1.02.76 2.07v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>',telegram:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2AABEE"/><path fill="#ffffff" d="M17.2 7.3 5.9 11.7c-.75.3-.74.72-.14.9l2.86.9 1.1 3.35c.13.37.24.5.5.5.25 0 .36-.11.5-.25l1.4-1.36 2.87 2.12c.53.29.9.14 1.03-.49l1.86-8.7c.18-.75-.29-1.09-.78-.87Z"/></svg>'};
+/* الحساب اللي فعلاً داخل دلوقتي: مش بالضرورة اللي على تطبيق فايربيز الافتراضي،
+   لأن فيه أكتر من تطبيق (default/alt) والسويتش بيغيّر الشغال منهم */
+function activeAuthUser(uid){
+ try{
+  const want=uid||(me&&me.uid)||acctActive();
+  const a=(want&&authFor(want))||auth;
+  return (a&&a.currentUser)||null;
+ }catch(e){return (auth&&auth.currentUser)||null;}
+}
+let linkedSeq=0;
 async function renderLinked(){
- const box=$("linked"),current=auth.currentUser;
- if(!box||!current)return;
+ const box=$("linked");
+ if(!box)return;
+ const current=activeAuthUser();
+ /* مفيش مستخدم: بنفضّي البلوك بدل ما نسيب أرقام حساب قديم معروضة */
+ if(!current){box.replaceChildren();return;}
+ /* كل نداء بياخد رقم: النداء الأحدث بس هو اللي بيرسم، عشان نداءين ورا بعض
+    ما يكرروش الصفوف (التحديث بيستنى reload) */
+ const seq=++linkedSeq;
  box.replaceChildren();
  try{await current.reload();}catch(e){console.warn("تعذر تحديث بيانات الحسابات المرتبطة",e);}
- const fresh=auth.currentUser||current;
+ if(seq!==linkedSeq)return;
+ box.replaceChildren();
+ const fresh=activeAuthUser()||current;
  const addButton=(parent,label,action,linked,brand)=>{
   const b=document.createElement("button");b.type="button";b.className="btn ghost"+(linked?" linked":"");b.textContent=label;
   if(brand&&BRAND[brand]){const sp=document.createElement("span");sp.className="prov-ic";sp.innerHTML=BRAND[brand];b.prepend(sp);}
@@ -2812,69 +2997,104 @@ async function renderLinked(){
  for(const item of providers){
   const pd=(fresh.providerData||[]).find(p=>p.providerId===item.id);
   const linked=!!pd;
-  const acct=pd?String(item.id==="github.com"?((prof&&prof.ghLogin)||pd.displayName||pd.email||""):(pd.email||pd.displayName||"")).trim():"";
+  /* القيمة من providerData الحيّة الأول: حساب اتغيّر لازم يبان فورًا.
+     ghLogin المحفوظ بديل بس لما Firebase ميرجّعش يوزر */
+  const acct=pd?String(item.id==="github.com"?((pd.displayName||pd.email)||(prof&&prof.ghLogin)||""):(pd.email||pd.displayName||"")).trim():"";
   const tag=acct?" ("+"\u2066"+acct+"\u2069"+")":"";
-  const rowBtn=addButton(box,linked?item.name+tag:"ربط "+item.name,async e=>{
-   const button=e.currentTarget;button.disabled=true;
-   try{
-    if(linked){
-     const fresh=auth.currentUser;
-     const count=(fresh.providerData||[]).length;
-     if(count<=1)throw new Error("لا يمكن فصل آخر وسيلة دخول لحسابك. اربط وسيلة أخرى أولًا.");
-     if(!await ccDialog({text:"إلغاء ربط "+item.name+tag+"؟",confirm:"إلغاء الربط",cancel:"إلغاء"}))return;
-     await fresh.unlink(item.id);
-     await fresh.reload();
-     toast("تم إلغاء ربط "+item.name);
-    }else{
+  const brand=item.id==="google.com"?"google":"github";
+  const fail=err=>{
+   if(err.code==="auth/credential-already-in-use"||err.code==="auth/email-already-in-use")toast("هذا الحساب مرتبط بحساب CloverChat آخر. لن ندمج الحسابات تلقائيًا.");
+   else if(err.code==="auth/provider-already-linked")toast("هذا الحساب مرتبط بالفعل");
+   else if(err.code==="auth/popup-blocked")toast("اسمح بالنوافذ المنبثقة ثم حاول مرة أخرى");
+   else if(err.code==="auth/requires-recent-login")toast("سجّل الخروج ثم ادخل مجددًا، وبعدها أعد المحاولة");
+   else if(err.code!=="auth/popup-closed-by-user"&&err.code!=="auth/cancelled-popup-request")toast((err&&err.message)||"تعذر تحديث الحساب المرتبط");
+  };
+  if(linked){
+   /* الصف نفسه مش زرار: «إلغاء الربط» زرار حقيقي بيتلمس لوحده، والتأكيد بيسمّي الحساب.
+      النقر على الصف كله بيفتح نفس التأكيد كهدف لمس أكبر، ومفيش أي ضغطة طويلة. */
+   const row=document.createElement("div");
+   row.className="btn ghost linked";
+   if(BRAND[brand]){const sp=document.createElement("span");sp.className="prov-ic";sp.innerHTML=BRAND[brand];row.prepend(sp);}
+   const name=document.createElement("span");name.className="prov-name";name.textContent=item.name+tag;
+   const chip=document.createElement("button");
+   chip.type="button";chip.className="unlink-chip";chip.textContent="إلغاء الربط";chip.title="إلغاء الربط";
+   chip.setAttribute("aria-label","إلغاء ربط "+item.name+tag);
+   const doUnlink=async()=>{
+    chip.disabled=true;
+    try{
+     const f=activeAuthUser()||current;
+     if(((f.providerData||[]).length)<=1)throw new Error("لا يمكن فصل آخر وسيلة دخول لحسابك. اربط وسيلة أخرى أولًا.");
+     /* نفس صيغة التطبيق: «تفصل … عن حسابك؟» والتأكيد «فصل» */
+     if(!await ccDialog({text:"تفصل حساب "+item.name+tag+" عن حسابك؟",confirm:"فصل",cancel:"إلغاء"}))return;
+     await f.unlink(item.id);
+     await f.reload();
+     toast("تم فصل "+item.name);
+     await renderLinked();
+    }catch(err){fail(err);}
+    finally{chip.disabled=false;}
+   };
+   chip.onclick=ev=>{ev.preventDefault();ev.stopPropagation();doUnlink();};
+   row.onclick=ev=>{if(ev.target===chip)return;doUnlink();};
+   row.append(name,chip);
+   box.append(row);
+  }else{
+   addButton(box,"ربط "+item.name,async e=>{
+    const button=e.currentTarget;button.disabled=true;
+    try{
      const result=await auth.currentUser.linkWithPopup(item.make());
      me=result.user;
      await me.reload();
-     try{const gh=result.additionalUserInfo&&result.additionalUserInfo.username;
-      if(item.id==="github.com"&&gh){await db.ref("users/"+me.uid+"/ghLogin").set(gh);prof={...(prof||{}),ghLogin:gh};}}catch(e){}
+     /* هوية الطريقة اللي اتلينكت دلوقتي بتتكتب في سجل الحساب على طول، لأن التطبيق
+        بقى بيعرض اللي في السجل بس؛ ومبنكتبش فوق قيمة موجودة أصلاً */
+     try{
+      const pdNow=me.providerData||[];
+      const gNow=pdNow.find(p=>p.providerId==="google.com")||{};
+      const ghNow=pdNow.find(p=>p.providerId==="github.com")||{};
+      const emNow=item.id==="google.com"?String(gNow.email||me.email||"").trim():"";
+      const ghUser=(result.additionalUserInfo&&result.additionalUserInfo.username)||"";
+      const glNow=item.id==="github.com"?String(ghUser||ghNow.displayName||ghNow.email||"").trim():"";
+      if(emNow||glNow){
+       const curRec=await db.ref("users/"+me.uid).once("value");
+       const docNow=(curRec&&curRec.val&&curRec.val())||{};
+       const writeNow={};
+       if(emNow&&!String(docNow.email||"").trim())writeNow.email=emNow;
+       if(glNow&&!String(docNow.ghLogin||"").trim())writeNow.ghLogin=glNow;
+       if(Object.keys(writeNow).length){
+        await db.ref("users/"+me.uid).update(writeNow);
+        prof={...(prof||{}),...writeNow};
+       }
+      }
+     }catch(e){console.warn("link identity write",e);}
      toast("تم ربط "+item.name+" بحسابك الحالي");
-    }
-    await renderLinked();
-   }catch(err){
-    if(err.code==="auth/credential-already-in-use"||err.code==="auth/email-already-in-use")toast("هذا الحساب مرتبط بحساب CloverChat آخر. لن ندمج الحسابات تلقائيًا.");
-    else if(err.code==="auth/provider-already-linked")toast("هذا الحساب مرتبط بالفعل");
-    else if(err.code==="auth/popup-blocked")toast("اسمح بالنوافذ المنبثقة ثم حاول مرة أخرى");
-    else if(err.code==="auth/requires-recent-login")toast("سجّل الخروج ثم ادخل مجددًا، وبعدها أعد المحاولة");
-    else if(err.code!=="auth/popup-closed-by-user"&&err.code!=="auth/cancelled-popup-request")toast(err.message||"تعذر تحديث الحساب المرتبط");
-   }finally{button.disabled=false;}
-  },linked,item.id==="google.com"?"google":"github");
-  /* الحساب المرتبط لازم يبان إنه بيتفكّ بالضغط عليه، مش زرار سايبه شكله حالة */
-  if(linked){
-   /* الاسم في سبان لوحده يقدر يلف، والتلميح شيب ثابت في سطر واحد */
-   const name=document.createElement("span");
-   name.className="prov-name";
-   Array.from(rowBtn.childNodes).forEach(function(n){if(n.nodeType===3)name.append(n);});
-   rowBtn.append(name);
-   const hint=document.createElement("span");
-   hint.className="unlink-chip";hint.textContent="إلغاء الربط";
-   rowBtn.append(hint);
-   rowBtn.title="إلغاء الربط";
-   rowBtn.setAttribute("aria-label",item.name+tag+" — إلغاء الربط");
+     await renderLinked();
+    }catch(err){fail(err);}
+    finally{button.disabled=false;}
+   },false,brand);
   }
  }
- const tgBtn=addButton(box,myPhone?"Telegram ("+"\u2066"+myPhone+"\u2069"+")":"ربط Telegram",async()=>{
-  if(myPhone){
-   if(!await ccDialog({text:"إلغاء ربط Telegram ("+"\u2066"+myPhone+"\u2069"+")؟",confirm:"إلغاء الربط",cancel:"إلغاء"}))return;
-   try{await api("/phone/unlink",{idToken:await current.getIdToken()});myPhone="";toast("تم إلغاء ربط تلجرام");await renderLinked();}
-   catch(e){toast(e.message||"تعذر إلغاء ربط الرقم");}
-   return;
-  }
-  $("modal").hidden=true;show("plink");
- },!!myPhone,"telegram");
  if(myPhone){
-  const name=document.createElement("span");
-  name.className="prov-name";
-  Array.from(tgBtn.childNodes).forEach(function(n){if(n.nodeType===3)name.append(n);});
-  tgBtn.append(name);
-  const hint=document.createElement("span");
-  hint.className="unlink-chip";hint.textContent="إلغاء الربط";
-  tgBtn.append(hint);
-  tgBtn.title="إلغاء الربط";
-  tgBtn.setAttribute("aria-label","Telegram ("+myPhone+") — إلغاء الربط");
+  const row=document.createElement("div");
+  row.className="btn ghost linked";
+  if(BRAND.telegram){const sp=document.createElement("span");sp.className="prov-ic";sp.innerHTML=BRAND.telegram;row.prepend(sp);}
+  const name=document.createElement("span");name.className="prov-name";name.textContent="Telegram ("+"\u2066"+myPhone+"\u2069"+")";
+  const chip=document.createElement("button");
+  chip.type="button";chip.className="unlink-chip";chip.textContent="إلغاء الربط";chip.title="إلغاء الربط";
+  chip.setAttribute("aria-label","إلغاء ربط Telegram ("+myPhone+")");
+  const doTg=async()=>{
+   chip.disabled=true;
+   try{
+    if(!await ccDialog({text:"تفصل تلجرام عن حسابك؟",confirm:"فصل",cancel:"إلغاء"}))return;
+    await api("/phone/unlink",{idToken:await current.getIdToken()});
+    myPhone="";toast("تم فصل الرقم");await renderLinked();
+   }catch(e){toast((e&&e.message)||"تعذر إلغاء ربط الرقم");}
+   finally{chip.disabled=false;}
+  };
+  chip.onclick=ev=>{ev.preventDefault();ev.stopPropagation();doTg();};
+  row.onclick=ev=>{if(ev.target===chip)return;doTg();};
+  row.append(name,chip);
+  box.append(row);
+ }else{
+  addButton(box,"ربط Telegram",async()=>{$("modal").hidden=true;show("plink");},false,"telegram");
  }
  icons();
 }
@@ -2882,6 +3102,7 @@ async function renderLinked(){
    ويرجّعه لنفس الصفحة بدل ما يخرج من الموقع */
 let profilePushed=false;
 function openProfile(){
+ try{setTab("tabProfile");}catch(e){}
  newPhoto=null;$("pAv").src=prof.photo||initialAvatar(prof.name,104);$("pName").value=prof.name||"";
  $("pBio").value=prof.bio||"";$("pUserIn").value=prof.username||"";
  renderLinked();renderAccounts();$("modal").hidden=false;
@@ -2892,6 +3113,7 @@ function openProfile(){
 function closeProfile(fromPop){
  if($("modal").hidden)return;
  $("modal").hidden=true;
+ try{setTab("tabChats");}catch(e){}
  if(profilePushed){
   profilePushed=false;
   if(!fromPop){try{history.back();}catch(e){}}
@@ -2908,9 +3130,14 @@ function tabAvatar(){
  const nm=(prof&&prof.name)||(me&&me.displayName)||"";
  el.textContent=(String(nm).trim()[0]||"م");
 }
-$("tabChats").onclick=()=>{showChatsPage();setTab("tabChats");};
-$("tabContacts").onclick=()=>{showContactsPage();setTab("tabContacts");};
-$("tabSettings").onclick=()=>{showSettingsPage();};
+/* البروفايل بقى شاشة كاملة، فلما تضغط تاب تاني لازم يقفل الأول */
+function leaveProfileForTab(){
+ const m=$("modal");
+ if(m&&!m.hidden)closeProfile(true);
+}
+$("tabChats").onclick=()=>{leaveProfileForTab();showChatsPage();setTab("tabChats");};
+$("tabContacts").onclick=()=>{leaveProfileForTab();showContactsPage();setTab("tabContacts");};
+$("tabSettings").onclick=()=>{leaveProfileForTab();showSettingsPage();setTab("tabSettings");};
 $("tabProfile").onclick=()=>{setTab("tabProfile");openProfile();};
 $("profBtn").onclick=()=>{showSettingsPage();};
 try{const rb=$("authRetry");if(rb)rb.onclick=()=>{authFailHide();try{location.href=location.pathname+"?app=1";}catch(e){location.reload();}};}catch(e){}
@@ -3066,3 +3293,26 @@ try{
  const sbP=$("showProfileBtn");
  if(sbP)sbP.onclick=()=>{setTab("tabProfile");openProfile();};
 }catch(e){}
+
+/* الاصدار تحت اسم التطبيق في الهيدر: بيتقرا من نفس ملف السكربت اللي الصفحة شغالة عليه
+   (?v=...) فمستحيل يفضل على رقم قديم لو البيلد اتغيّر. لو الرقم مش موجود بنخفي السطر
+   بدل ما نعرض حاجة مش صحيحة. */
+function runningBuster(){
+ try{
+  const el=document.querySelector('script[src*="index.js"]');
+  const m=el&&/[?&]v=([^&]+)/.exec(el.getAttribute("src")||"");
+  return m?decodeURIComponent(m[1]):"";
+ }catch(e){return "";}
+}
+function fillVersion(){
+ const v=runningBuster();
+ document.querySelectorAll("[data-ver]").forEach(function(el){
+  if(!v){el.hidden=true;el.textContent="";return;}
+  /* الرقم بيتعرض LTR جوه جملة عربية، وإلا الشرطة بتقلب ترتيبه */
+  el.textContent="";
+  el.append(document.createTextNode("الإصدار "));
+  const b=document.createElement("bdi");b.dir="ltr";b.textContent=v;el.append(b);
+  el.hidden=false;
+ });
+}
+try{fillVersion();}catch(e){}
