@@ -3213,7 +3213,22 @@ function setTab(id){
 function tabAvatar(){
  const el=$("tabAv");if(!el)return;
  const nm=(prof&&prof.name)||(me&&me.displayName)||"";
- el.textContent=(String(nm).trim()[0]||"م");
+ /* صورة الحساب زي التطبيق: الصورة المحفوظة في البروفايل (مش photoURL من جوجل)،
+    ولو مفيش صورة بنرجع للحرف الأول زي الأول */
+ const photo=(prof&&prof.photo)||"";
+ if(photo){
+  el.textContent="";
+  el.style.backgroundImage="url("+JSON.stringify(photo)+")";
+  el.style.backgroundSize="cover";
+  el.style.backgroundPosition="center";
+  el.style.backgroundRepeat="no-repeat";
+ }else{
+  el.style.backgroundImage="";
+  el.style.backgroundSize="";
+  el.style.backgroundPosition="";
+  el.style.backgroundRepeat="";
+  el.textContent=(String(nm).trim()[0]||"م");
+ }
 }
 /* البروفايل بقى شاشة كاملة، فلما تضغط تاب تاني لازم يقفل الأول */
 function leaveProfileForTab(){
@@ -3252,6 +3267,40 @@ try{
  };
  const lc=localStorage.getItem("cc_upd_last")||"";
  if(lc&&$("updLast"))$("updLast").textContent="آخر تحقق ناجح: "+lc;
+}catch(e){}
+/* الخدمة في الخلفية: الحالة الحقيقية من الـservice worker نفسه، والتشغيل بيوقف ويشغّل الـworker */
+async function swRegistration(){
+ try{
+  if(!("serviceWorker" in navigator))return null;
+  return (await navigator.serviceWorker.getRegistration())||null;
+ }catch(e){return null;}
+}
+async function paintSw(){
+ const sw=$("swToggle"),st=$("swState");
+ const reg=await swRegistration();
+ const on=!!(reg&&(reg.active||navigator.serviceWorker.controller));
+ if(sw)sw.checked=on;
+ if(st)st.textContent=on?"شغالة — بتفضل تستقبل الرسايل في الخلفية":"متوقفة — مش هتستقبل حاجة لحد ما تفتح التطبيق";
+ return on;
+}
+try{
+ const sw=$("swToggle");
+ if(sw)sw.onchange=async()=>{
+  const want=sw.checked;sw.disabled=true;
+  try{
+   if(want){
+    if(!("serviceWorker" in navigator))throw new Error("مفيش دعم للخدمة");
+    await navigator.serviceWorker.register("./sw.js");
+    toast("الخدمة في الخلفية اتشغلت");
+   }else{
+    const reg=await swRegistration();
+    if(reg)await reg.unregister();
+    toast("الخدمة في الخلفية اتوقفت");
+   }
+  }catch(e){toast("تعذر تغيير حالة الخدمة");}
+  finally{sw.disabled=false;await paintSw();}
+ };
+ if(sw)paintSw();
 }catch(e){}
 /* تبديل الحساب من الملف الشخصي: بيفتح شاشة اختيار الحساب الموجودة */
 try{

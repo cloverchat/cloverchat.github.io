@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="https://cloverchat.github.io/assets/images/cloverchat.webp">
 <link rel="preload" as="image" href="https://cloverchat.github.io/assets/images/cloverchat.webp" fetchpriority="high">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="stylesheet" href="./index.css?v=20261215-120">
+<link rel="stylesheet" href="./index.css?v=20261215-121">
 <script defer src="https://unpkg.com/lucide@1.82.0"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -34,8 +34,8 @@
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js"></script>
-<script defer src="./store.js?v=20261215-120"></script>
-<script defer src="./index.js?v=20261215-120"></script>
+<script defer src="./store.js?v=20261215-121"></script>
+<script defer src="./index.js?v=20261215-121"></script>
 </head>
 <body>
 <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -120,7 +120,7 @@
 <aside class="side" aria-label="قائمة المحادثات">
 <header class="sidebar-header">
 <div class="brand">
-<span class="brand-ring"><img src="https://cloverchat.github.io/assets/images/cloverchat.webp" alt="شعار CloverChat" width="22" height="22"></span>
+<span class="brand-ring"><svg class="clover-glyph" role="img" aria-label="شعار CloverChat" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><g fill="#4ecf93"><circle cx="12" cy="7.4" r="4.6"/><circle cx="16.6" cy="12" r="4.6"/><circle cx="12" cy="16.6" r="4.6"/><circle cx="7.4" cy="12" r="4.6"/><path d="M11.3 15.6h1.5l2.2 6.2h-1.8z"/></g></svg></span>
 <span class="brand-tx"><b>CloverChat</b><small class="brand-ver" data-ver hidden></small></span>
 </div>
 <button id="profBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="الإعدادات"><i data-lucide="settings-2" aria-hidden="true"></i></button>
@@ -184,7 +184,7 @@
 </div>
 
 <section id="contactsPage" class="contacts-page" hidden aria-label="جهات الاتصال">
-<div class="page-brand"><span class="brand-ring"><img src="https://cloverchat.github.io/assets/images/cloverchat.webp" alt="" width="22" height="22"></span><span class="brand-tx"><b>CloverChat</b><small class="brand-ver" data-ver hidden></small></span></div>
+<div class="page-brand"><span class="brand-ring"><svg class="clover-glyph" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><g fill="#4ecf93"><circle cx="12" cy="7.4" r="4.6"/><circle cx="16.6" cy="12" r="4.6"/><circle cx="12" cy="16.6" r="4.6"/><circle cx="7.4" cy="12" r="4.6"/><path d="M11.3 15.6h1.5l2.2 6.2h-1.8z"/></g></svg></span><span class="brand-tx"><b>CloverChat</b><small class="brand-ver" data-ver hidden></small></span></div>
 <header class="contacts-page-header">
 <div>
 <h2>جهات الاتصال</h2>
@@ -200,7 +200,7 @@
 </section>
 
 <section id="settingsPage" class="settings-page" hidden aria-label="الإعدادات">
-<div class="page-brand"><span class="brand-ring"><img src="https://cloverchat.github.io/assets/images/cloverchat.webp" alt="" width="22" height="22"></span><span class="brand-tx"><b>CloverChat</b><small class="brand-ver" data-ver hidden></small></span></div>
+<div class="page-brand"><span class="brand-ring"><svg class="clover-glyph" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><g fill="#4ecf93"><circle cx="12" cy="7.4" r="4.6"/><circle cx="16.6" cy="12" r="4.6"/><circle cx="12" cy="16.6" r="4.6"/><circle cx="7.4" cy="12" r="4.6"/><path d="M11.3 15.6h1.5l2.2 6.2h-1.8z"/></g></svg></span><span class="brand-tx"><b>CloverChat</b><small class="brand-ver" data-ver hidden></small></span></div>
 <div class="settings-body">
 <div class="set-block">
 <div class="set-row">
@@ -208,6 +208,13 @@
 <label class="set-switch"><input id="notifyToggle" type="checkbox" role="switch" aria-label="الإشعارات"><span class="set-track" aria-hidden="true"></span></label>
 </div>
 <div id="notifyState" class="set-state"></div>
+</div>
+<div class="set-block">
+<div class="set-row">
+<div class="set-tx"><b>الخدمة في الخلفية</b><span>بتفضل تستقبل الرسايل في الخلفية</span></div>
+<label class="set-switch"><input id="swToggle" type="checkbox" role="switch" aria-label="الخدمة في الخلفية"><span class="set-track" aria-hidden="true"></span></label>
+</div>
+<div id="swState" class="set-state"></div>
 </div>
 <div class="set-block">
 <div class="set-row">
@@ -229,7 +236,7 @@
 <!-- PROFILE MODAL -->
 <div id="modal" class="center modal" hidden>
 <div class="card profile-card" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
-<div class="page-brand profile-brand"><span class="brand-ring"><img src="https://cloverchat.github.io/assets/images/cloverchat.webp" alt="" width="22" height="22"></span><span class="brand-tx"><b>CloverChat</b><small class="brand-ver" data-ver hidden></small></span></div>
+<div class="page-brand profile-brand"><span class="brand-ring"><svg class="clover-glyph" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><g fill="#4ecf93"><circle cx="12" cy="7.4" r="4.6"/><circle cx="16.6" cy="12" r="4.6"/><circle cx="12" cy="16.6" r="4.6"/><circle cx="7.4" cy="12" r="4.6"/><path d="M11.3 15.6h1.5l2.2 6.2h-1.8z"/></g></svg></span><span class="brand-tx"><b>CloverChat</b><small class="brand-ver" data-ver hidden></small></span></div>
 <div class="modal-heading">
 <div><h2 id="profileTitle">ملفك الشخصي</h2></div>
 <button id="pClose" class="icon-btn" type="button" aria-label="رجوع"><i data-lucide="arrow-right" aria-hidden="true"></i></button>
@@ -255,7 +262,7 @@
 <script>
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("./sw.js?v=20261215-120").catch(e=>console.warn("sw failed",e));
+    navigator.serviceWorker.register("./sw.js?v=20261215-121").catch(e=>console.warn("sw failed",e));
   });
 }
 </script>
