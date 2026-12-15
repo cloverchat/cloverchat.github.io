@@ -1,9 +1,9 @@
 {
-  "version": 227,
-  "versionName": "5.07",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v227/CloverChat-v227.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v227.apk",
-  "size": 2977031,
-  "md5": "7c49f32f674539c815fb8ba1bb8698b8",
-  "note": "كل النوافذ المنبثقة بقت بخط التطبيق."
+  "version": 228,
+  "versionName": "5.08",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v228/CloverChat-v228.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v228.apk",
+  "size": 2977173,
+  "md5": "3a42503a53d85694d5e7d3c49e492643",
+  "note": "زر إلغاء الربط ظاهر، والقيم رجعت، والمفاتيح اتظبطت."
 }
