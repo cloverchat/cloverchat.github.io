@@ -1127,6 +1127,23 @@ function acctMigrateKeys(uid){
   if(f)localStorage.removeItem("cc_notify");
  }catch(e){}
 }
+/* هاندل كل حساب في شيت الحسابات لازم ييجي من سجله هو، مش من نسخة متخزنة
+   في المتصفح من وقت تاني. الحساب الشغال بيتحدّث في boot، وده بيكمّل الباقي. */
+async function acctRefreshHandles(){
+ try{
+  const st=acctState();
+  let changed=false;
+  for(const s of st.slots){
+   try{
+    const snap=await db.ref("users/"+s.uid+"/username").once("value");
+    const u=String(snap.val()||"");
+    const want=u?("@"+u):"";
+    if(String(s.handle||"")!==want){s.handle=want;changed=true;}
+   }catch(e){}
+  }
+  if(changed){acctSave(st);try{renderAccounts();}catch(e){}}
+ }catch(e){}
+}
 function acctLabel(s){
  const n=(s&&s.name)||"";
  return n.length?n:"حساب";
@@ -1596,6 +1613,7 @@ async function boot(){
  cache[uid]={uid,...prof};
  const avatar=$("meAv");if(avatar)avatar.src=prof.photo||initialAvatar(prof.name,64);
  show("app");await pullReads(uid);watchList();loadSavedContacts();icons();restoreView();
+ acctRefreshHandles();
  watchServiceWorkerUpdate();
  maybeShowUpdate();
 }
@@ -2713,14 +2731,14 @@ async function renderLinked(){
   const linked=!!pd;
   const acct=pd?String(item.id==="github.com"?((prof&&prof.ghLogin)||pd.displayName||pd.email||""):(pd.email||pd.displayName||"")).trim():"";
   const tag=acct?" ("+"\u2066"+acct+"\u2069"+")":"";
-  addButton(box,linked?item.name+tag:"ربط "+item.name,async e=>{
+  const rowBtn=addButton(box,linked?item.name+tag:"ربط "+item.name,async e=>{
    const button=e.currentTarget;button.disabled=true;
    try{
     if(linked){
      const fresh=auth.currentUser;
      const count=(fresh.providerData||[]).length;
      if(count<=1)throw new Error("لا يمكن فصل آخر وسيلة دخول لحسابك. اربط وسيلة أخرى أولًا.");
-     if(!await ccDialog({text:"هل تريد إلغاء ربط حساب "+item.name+"؟",confirm:"فصل"}))return;
+     if(!await ccDialog({text:"إلغاء ربط "+item.name+tag+"؟",confirm:"إلغاء الربط",cancel:"إلغاء"}))return;
      await fresh.unlink(item.id);
      await fresh.reload();
      toast("تم إلغاء ربط "+item.name);
@@ -2741,16 +2759,40 @@ async function renderLinked(){
     else if(err.code!=="auth/popup-closed-by-user"&&err.code!=="auth/cancelled-popup-request")toast(err.message||"تعذر تحديث الحساب المرتبط");
    }finally{button.disabled=false;}
   },linked,item.id==="google.com"?"google":"github");
+  /* الحساب المرتبط لازم يبان إنه بيتفكّ بالضغط عليه، مش زرار سايبه شكله حالة */
+  if(linked){
+   /* الاسم في سبان لوحده يقدر يلف، والتلميح شيب ثابت في سطر واحد */
+   const name=document.createElement("span");
+   name.className="prov-name";
+   Array.from(rowBtn.childNodes).forEach(function(n){if(n.nodeType===3)name.append(n);});
+   rowBtn.append(name);
+   const hint=document.createElement("span");
+   hint.className="unlink-chip";hint.textContent="إلغاء الربط";
+   rowBtn.append(hint);
+   rowBtn.title="إلغاء الربط";
+   rowBtn.setAttribute("aria-label",item.name+tag+" — إلغاء الربط");
+  }
  }
- addButton(box,myPhone?"Telegram ("+"\u2066"+myPhone+"\u2069"+")":"ربط Telegram",async()=>{
+ const tgBtn=addButton(box,myPhone?"Telegram ("+"\u2066"+myPhone+"\u2069"+")":"ربط Telegram",async()=>{
   if(myPhone){
-   if(!await ccDialog({text:"تفصل تلجرام عن حسابك؟",confirm:"فصل"}))return;
+   if(!await ccDialog({text:"إلغاء ربط Telegram ("+"\u2066"+myPhone+"\u2069"+")؟",confirm:"إلغاء الربط",cancel:"إلغاء"}))return;
    try{await api("/phone/unlink",{idToken:await current.getIdToken()});myPhone="";toast("تم إلغاء ربط تلجرام");await renderLinked();}
    catch(e){toast(e.message||"تعذر إلغاء ربط الرقم");}
    return;
   }
   $("modal").hidden=true;show("plink");
  },!!myPhone,"telegram");
+ if(myPhone){
+  const name=document.createElement("span");
+  name.className="prov-name";
+  Array.from(tgBtn.childNodes).forEach(function(n){if(n.nodeType===3)name.append(n);});
+  tgBtn.append(name);
+  const hint=document.createElement("span");
+  hint.className="unlink-chip";hint.textContent="إلغاء الربط";
+  tgBtn.append(hint);
+  tgBtn.title="إلغاء الربط";
+  tgBtn.setAttribute("aria-label","Telegram ("+myPhone+") — إلغاء الربط");
+ }
  icons();
 }
 /* الملف الشخصي بيفتح على حالة في الهيستوري، عشان زر الرجوع في التلفون يقفله
