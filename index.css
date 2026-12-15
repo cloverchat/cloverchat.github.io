@@ -214,7 +214,7 @@ body.net-down{padding-top:40px}
 .eyebrow{font-size:.62rem;letter-spacing:1.5px;color:var(--green-light);font-weight:900}
 .profile-photo-wrap{width:104px;height:104px;position:relative;margin:9px auto 23px}
 .round{width:104px;height:104px;border-radius:50%;border:3px solid #287b5b;object-fit:cover;box-shadow:0 9px 27px rgba(0,0,0,.25)}
-.photo-edit{position:absolute;bottom:0;right:0;width:36px;height:36px;border:3px solid #1b3035;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#06170d}
+.photo-edit{position:absolute;bottom:0;right:0;width:33px;height:33px;border:3px solid #1b3035;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#06170d}
 .photo-edit svg{width:16px}
 .linked-title{font-size:.83rem;font-weight:900;margin:18px 0 8px;color:#c4d8d3}
 .settings-page .linked-title{font-size:13px;font-weight:800;margin:0 0 8px;color:#c4d8d3}
@@ -1337,6 +1337,14 @@ body{background:var(--bg)}
   .list{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
   .contacts-page{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
   .settings-page{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .settings-page .set-first{margin-top:75px}
+  .settings-page .set-block + .set-block{margin-top:17px}
+  .settings-page .set-block + .set-block + .set-block{margin-top:16px}
+  .settings-page .set-block + .set-block + .set-block + .set-block{margin-top:45px}
+  .settings-page .linked-title{margin:0 0 18px}
+  .settings-page #linked{gap:27px;margin-bottom:0}
+  .settings-page .set-logout{margin:18px 0 0}
+  .settings-page #linked .btn.ghost{min-height:56px}
   /* التوست تحت الهيدر، مش فوقه: الاسم وسطر الإصدار ما يتغطوش أبدًا */
   #toast{top:calc(84px + env(safe-area-inset-top))}
   /* البروفايل شاشة كاملة: هيدرها ثابت ومساحة التابات محجوزة في آخرها */
