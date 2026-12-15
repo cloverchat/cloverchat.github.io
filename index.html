@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="https://cloverchat.github.io/assets/images/cloverchat.webp">
 <link rel="preload" as="image" href="https://cloverchat.github.io/assets/images/cloverchat.webp" fetchpriority="high">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="stylesheet" href="./index.css?v=20261215-103">
+<link rel="stylesheet" href="./index.css?v=20261215-104">
 <script defer src="https://unpkg.com/lucide@1.82.0"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -34,8 +34,8 @@
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js"></script>
-<script defer src="./store.js?v=20261215-103"></script>
-<script defer src="./index.js?v=20261215-103"></script>
+<script defer src="./store.js?v=20261215-104"></script>
+<script defer src="./index.js?v=20261215-104"></script>
 </head>
 <body>
 <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -82,6 +82,18 @@
 <button id="authRetry" class="btn ghost" type="button"><i data-lucide="refresh-cw" aria-hidden="true"></i>جرّب تاني</button>
 </div>
 <div class="auth-footer"><i data-lucide="shield-check" aria-hidden="true"></i><span>اختر طريقة الدخول المناسبة لحسابك</span></div>
+</div>
+</main>
+
+<!-- APP RETURN: the app opened the site with ?app=1, so the way back is a real tap -->
+<main id="appReturn" class="center auth-screen" hidden>
+<div class="card auth-card app-return-card">
+<div class="brand-mark"><img class="logo" src="https://cloverchat.github.io/assets/images/cloverchat.webp" alt="شعار CloverChat" width="120" height="120"></div>
+<h2 class="app-return-title">دخلت بنجاح</h2>
+<p class="app-return-line">اضغط الزرار عشان ترجع للتطبيق وتكمّل من مكانك.</p>
+<button id="appReturnBtn" class="btn primary-btn app-return-btn" type="button"><i data-lucide="arrow-left" aria-hidden="true"></i>ارجع للتطبيق</button>
+<a id="appReturnPlain" class="app-return-plain" href="#">لو الزرار مافتحش التطبيق، جرّب الرابط المباشر</a>
+<p id="appReturnNote" class="app-return-note">لو التطبيق مافتحش بعد الضغط، اضغط الزرار تاني، أو افتح تطبيق CloverChat من الشاشة الرئيسية.</p>
 </div>
 </main>
 
@@ -264,7 +276,7 @@
 <script>
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("./sw.js?v=20261215-103").catch(e=>console.warn("sw failed",e));
+    navigator.serviceWorker.register("./sw.js?v=20261215-104").catch(e=>console.warn("sw failed",e));
   });
 }
 </script>

@@ -265,8 +265,12 @@ function toast(t){
  clearTimeout(toast.t);
  toast.t=setTimeout(()=>e.classList.remove("show"),3500);
 }
+/* في وضع التطبيق (?app=1) الشاشة اللي بتقف في النص هي شاشة الرجوع للتطبيق،
+   مش واجهة الموقع: boot بينادي show("app") فبينقلب لشاشة الرجوع طول ما الوضع شغال */
+let appReturnPending=false;
 function show(id){
- ["chooser","login","plink","setup","app"].forEach(s=>{
+ if(appReturnPending&&id==="app")id="appReturn";
+ ["chooser","login","plink","setup","app","appReturn"].forEach(s=>{
   const e=$(s);
   if(e)e.hidden=s!==id;
  });
@@ -1474,25 +1478,85 @@ function acctChooseAnother(){
 }
 
 /* App handoff: only when the site is opened as ?app=1, which is how the Android app enters.
-   It fires once per tab session after any successful sign-in, and a normal visit never reaches it. */
+   الرجوع للتطبيق لازم يبقى بضغطة من المستخدم: كروم بيرفض تنقّل الصفحة لمخطط مش http(s)
+   من غير إيماءة، فكان الرجوع بيفشل في صمت والتطبيق بيقف مستني ورا التاب. */
 const APP_HANDOFF=/(?:^|[?&])app=1(?:&|$)/.test(location.search);
-const APP_HANDOFF_KEY="cc_app_handoff_done";
-function appHandoff(user){
- if(!APP_HANDOFF||!user)return;
+const APP_PACKAGE="com.alamchat.app";
+/* الكود بيستخدم مرة واحدة وبيموت بعد ٦٠ ثانية، فبنجدده قبل ما يموت */
+const APP_NONCE_TTL=50000;
+let appNonce="",appNonceAt=0,appNonceBusy=false,appNonceTimer=0,appReturnStarted=false;
+function appNonceFresh(){return !!appNonce&&(Date.now()-appNonceAt)<APP_NONCE_TTL;}
+function appIntentUrl(nonce){
+ const back=location.origin+location.pathname;
+ return "intent://auth?n="+encodeURIComponent(nonce)+"#Intent;scheme=alamchat;package="+APP_PACKAGE+
+  ";S.browser_fallback_url="+encodeURIComponent(back)+";end";
+}
+function appPlainUrl(nonce){return "alamchat://auth?n="+encodeURIComponent(nonce);}
+function appOpen(url){location.href=url;}
+function appReturnNote(text){const n=$("appReturnNote");if(n)n.textContent=text;}
+function appReturnLinks(){
+ const plain=$("appReturnPlain");
+ if(plain)plain.href=appNonceFresh()?appPlainUrl(appNonce):"#";
+}
+async function appFetchNonce(user){
+ if(appNonceBusy)return appNonce;
+ appNonceBusy=true;
  try{
-  if(sessionStorage.getItem(APP_HANDOFF_KEY)==="1")return;
-  sessionStorage.setItem(APP_HANDOFF_KEY,"1");
- }catch(e){return;}
- /* الرابط مابقهوش توكن: كود بيستخدم مرة واحدة وبيموت بعد ٦٠ ثانية، والتطبيق بيستبدله بجلسته */
- user.getIdToken().then(idToken=>fetch(HANDOFF_BASE+"/handoff",{
-  method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({idToken:idToken})
- })).then(r=>r.json()).then(d=>{
+  const idToken=await user.getIdToken();
+  const r=await fetch(HANDOFF_BASE+"/handoff",{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({idToken:idToken})});
+  const d=await r.json().catch(()=>({}));
   if(!d||!d.nonce)throw new Error((d&&(d.err||d.error))||"handoff");
-  location.href="alamchat://auth?n="+encodeURIComponent(d.nonce);
- }).catch(e=>{
+  appNonce=String(d.nonce);appNonceAt=Date.now();
+  return appNonce;
+ }finally{appNonceBusy=false;}
+}
+function appStartNonceTimer(user){
+ if(appNonceTimer)return;
+ appNonceTimer=setInterval(function(){
+  const box=$("appReturn");
+  if(!APP_HANDOFF||!box||box.hidden||document.hidden)return;
+  appFetchNonce(user).then(appReturnLinks).catch(function(){});
+ },30000);
+}
+function appReturnTap(user){
+ if(!appNonceFresh()){
+  appReturnNote("بنجهّز رابط جديد… ثانية واحدة.");
+  appFetchNonce(user).then(function(){
+   appReturnLinks();
+   appReturnNote("الرابط اتجهّز. اضغط «ارجع للتطبيق» تاني.");
+  }).catch(function(){
+   appReturnNote("تعذر تجهيز رابط الرجوع. اتأكد من الاتصال واضغط «ارجع للتطبيق» تاني.");
+  });
+  return;
+ }
+ /* الضغطة نفسها هي الإيماءة، فبننقّل على طول من غير أي انتظار */
+ const url=appIntentUrl(appNonce);
+ appNonce="";appNonceAt=0;appReturnLinks();
+ appReturnNote("بنحاول نفتح التطبيق… لو مافتحش، اضغط «ارجع للتطبيق» تاني، أو افتح تطبيق CloverChat من الشاشة الرئيسية.");
+ appOpen(url);
+ /* لو لسه إحنا اللي على الشاشة يبقى التطبيق مافتحش: بنجهّز كود جديد على طول
+    عشان الضغطة الجاية تبقى جاهزة من غير ما يستنى */
+ setTimeout(function(){
+  if(document.hidden)return;
+  appFetchNonce(user).then(appReturnLinks).catch(function(){});
+ },2000);
+}
+function appHandoff(user){
+ if(!APP_HANDOFF||!user||appReturnStarted)return;
+ appReturnStarted=true;
+ appReturnPending=true;
+ const btn=$("appReturnBtn");
+ if(btn)btn.onclick=function(){appReturnTap(user);};
+ show("appReturn");
+ appReturnNote("بنجهّز رابط الرجوع للتطبيق…");
+ appFetchNonce(user).then(function(){
+  appReturnLinks();
+  appReturnNote("لو التطبيق مافتحش بعد الضغط، اضغط الزرار تاني، أو افتح تطبيق CloverChat من الشاشة الرئيسية.");
+  appStartNonceTimer(user);
+ }).catch(function(e){
   console.warn("App handoff failed",e);
-  try{sessionStorage.removeItem(APP_HANDOFF_KEY);}catch(x){}
-  authFailShow();
+  appReturnNote("تعذر تجهيز رابط الرجوع. اتأكد من الاتصال واضغط «ارجع للتطبيق» عشان نجرّب تاني.");
+  appStartNonceTimer(user);
  });
 }
 function acctAuthChanged(user,inst){

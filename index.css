@@ -1157,3 +1157,12 @@ body{background:var(--bg)}
 .sidebar-nav-btn svg{flex:none;width:20px;height:20px}
 .sidebar-nav-btn span,.sidebar-nav-btn{overflow-wrap:normal;word-break:keep-all}
 @media (min-width:821px){.sidebar-nav-btn{min-height:46px}}
+
+/* شاشة الرجوع للتطبيق: زرار حقيقي بإيماءة، والرابط المباشر بديل لو الزرار مافتحش */
+.app-return-card{max-width:430px;text-align:center}
+.app-return-title{font-size:1.3rem;font-weight:900;margin:0 0 6px}
+.app-return-line{color:var(--muted);font-size:.9rem;line-height:1.7;margin:0 0 18px}
+.app-return-btn{width:100%;min-height:50px;font-size:.95rem}
+.app-return-plain{display:inline-block;margin-top:14px;color:var(--green-light);font-size:.82rem;font-weight:700;text-decoration:none}
+.app-return-plain:hover{text-decoration:underline}
+.app-return-note{color:var(--muted);font-size:.78rem;line-height:1.7;margin:14px 0 0}
