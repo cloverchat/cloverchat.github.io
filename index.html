@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="https://cloverchat.github.io/assets/images/cloverchat.webp">
 <link rel="preload" as="image" href="https://cloverchat.github.io/assets/images/cloverchat.webp" fetchpriority="high">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="stylesheet" href="./index.css?v=20261215-118">
+<link rel="stylesheet" href="./index.css?v=20261215-120">
 <script defer src="https://unpkg.com/lucide@1.82.0"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -34,8 +34,8 @@
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js"></script>
-<script defer src="./store.js?v=20261215-118"></script>
-<script defer src="./index.js?v=20261215-118"></script>
+<script defer src="./store.js?v=20261215-120"></script>
+<script defer src="./index.js?v=20261215-120"></script>
 </head>
 <body>
 <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -159,12 +159,7 @@
 <!-- CHAT AREA -->
 <main class="pane" id="chatPane" aria-label="منطقة الدردشة">
 <div id="empty" class="empty-state">
-<div class="empty-art" aria-hidden="true">
-<div class="empty-orbit orbit-one"></div><div class="empty-orbit orbit-two"></div>
-<div class="empty-icon"><i data-lucide="messages-square"></i></div>
-</div>
-<h2>لسه مفيش محادثات.</h2>
-<p class="muted">ابحث باسم مستخدم أو حساب تلجرام وابدأ أول محادثة.</p>
+<p class="muted">لسه مفيش محادثات.<br>ابحث باسم مستخدم أو حساب تلجرام وابدأ أول محادثة.</p>
 </div>
 
 <div id="room" hidden>
@@ -207,20 +202,21 @@
 <section id="settingsPage" class="settings-page" hidden aria-label="الإعدادات">
 <div class="page-brand"><span class="brand-ring"><img src="https://cloverchat.github.io/assets/images/cloverchat.webp" alt="" width="22" height="22"></span><span class="brand-tx"><b>CloverChat</b><small class="brand-ver" data-ver hidden></small></span></div>
 <div class="settings-body">
-<div class="set-card">
+<div class="set-block">
 <div class="set-row">
 <div class="set-tx"><b>الإشعارات</b><span>إشعار لكل رسالة جديدة</span></div>
 <label class="set-switch"><input id="notifyToggle" type="checkbox" role="switch" aria-label="الإشعارات"><span class="set-track" aria-hidden="true"></span></label>
 </div>
 <div id="notifyState" class="set-state"></div>
 </div>
-<div class="set-card">
-<div class="set-row"><div class="set-tx"><b>تحديث الموقع</b><span id="updStatus">آخر نسخة منشورة</span></div><span class="set-version">الإصدار <bdi id="updVer" dir="ltr">—</bdi></span></div>
-<div id="updLast" class="set-state">لسه مفيش تحقق ناجح</div>
-<div id="updBar" class="upd-bar" hidden><span id="updPct"></span></div>
-<button id="updCheck" class="set-btn set-btn-wide" type="button">تحقق من التحديث</button>
+<div class="set-block">
+<div class="set-row">
+<div class="set-tx"><b>تحديث الموقع</b><span id="updVer">الإصدار <bdi dir="ltr">—</bdi></span><span id="updStatus">آخر نسخة منشورة</span><small id="updLast">لسه مفيش تحقق ناجح</small></div>
+<button id="updCheck" class="set-btn" type="button">تحقق</button>
 </div>
-<div class="set-card">
+<div id="updBar" class="upd-bar" hidden><span id="updPct"></span></div>
+</div>
+<div class="set-block">
 <div class="linked-title">الحسابات المرتبطة</div>
 <div id="linked"></div>
 </div>
@@ -259,7 +255,7 @@
 <script>
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("./sw.js?v=20261215-118").catch(e=>console.warn("sw failed",e));
+    navigator.serviceWorker.register("./sw.js?v=20261215-120").catch(e=>console.warn("sw failed",e));
   });
 }
 </script>

@@ -119,7 +119,7 @@ textarea{resize:vertical;min-height:85px}
 .search-wrap kbd{color:var(--muted);font-size:.7rem}
 .list{flex:1;min-height:0;overflow:auto;padding:5px 10px}
 .chats-empty{text-align:center;color:var(--muted);font-size:14px;line-height:1.9;padding:0 32px;margin:50px 0 0;white-space:pre-line}
-.row{display:flex;align-items:center;gap:11px;padding:11px 10px;border-radius:15px;cursor:pointer;transition:var(--transition)}
+.row{display:flex;align-items:center;gap:11px;padding:10px;border-radius:15px;cursor:pointer;transition:var(--transition)}
 .row:hover,.row.on{background:rgba(24,207,121,.1)}
 .row.on{box-shadow:inset 3px 0 var(--green)}
 .av{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover;background:#20373d;border:1px solid rgba(255,255,255,.08)}
@@ -141,12 +141,18 @@ textarea{resize:vertical;min-height:85px}
 .floating-icon{position:absolute;width:40px;height:40px;display:grid;place-items:center;background:#20373d;border:1px solid var(--border);border-radius:14px;color:var(--green-light);box-shadow:0 9px 25px #0005}
 .float-one{top:4px;right:10px}
 .float-two{bottom:5px;left:7px}
+.empty-state{padding:50px 32px 0;justify-content:flex-start}
+.empty-state>p{font-size:14px;line-height:1.85;margin:0;max-width:none;color:var(--muted);text-align:center}
 .empty-state h2{font-size:1.48rem;font-weight:900}
 .empty-state>p{max-width:410px;margin:10px auto 19px;color:var(--muted);font-size:.87rem;line-height:2}
 .empty-hint{display:flex;align-items:center;gap:8px;color:#b5c9c5;font-size:.75rem;padding:10px 16px;background:#20373d;border:1px solid var(--border);border-radius:30px}
 .empty-hint svg{width:15px;color:var(--green-light)}
 #room{height:100%;min-height:0;display:flex;flex-direction:column}
 .chat-header{height:78px;flex:none;position:relative;display:flex;align-items:center;gap:13px;padding:0 24px;background:#152a31;border-bottom:1px solid var(--border)}
+.chat-header .icon-btn.back{border-radius:16px;background:rgba(255,255,255,.058);border:1px solid rgba(255,255,255,.08)}
+.chat-header .peer-avatar{border-radius:50%}
+.chat-header .peer-info{margin-inline-start:auto;text-align:left}
+.chat-header .header-actions{margin-inline-start:12px}
 .peer-avatar{width:45px;height:45px;border-radius:50%}
 .peer-info{min-width:0}
 .peer-info b{font-size:.91rem;font-weight:800;display:block}
@@ -166,8 +172,8 @@ textarea{resize:vertical;min-height:85px}
 .message-composer{min-height:80px;flex:none;display:flex;align-items:center;gap:11px;padding:13px 21px;padding-bottom:max(13px,env(safe-area-inset-bottom));background:rgba(25,43,49,.98);border-top:1px solid var(--border);box-shadow:0 -8px 30px rgba(0,0,0,.08)}
 .message-composer input{margin:0;min-width:0;border:0;border-radius:35px;background:#243a40;padding:15px 19px}
 .message-composer input:focus{background:#29434a}
-.attach-btn{background:linear-gradient(145deg,#24d987,#0bb66e);color:#fff;border:0;border-radius:50%}
-.attach-btn:hover{background:#35df91;color:#fff}
+.attach-btn{background:rgba(255,255,255,.043);color:#fff;border:1px solid rgba(180,224,210,.09);border-radius:50%}
+.attach-btn:hover{background:rgba(255,255,255,.09);color:#fff}
 .send-btn{width:49px;height:49px;flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#24d987,#0bb66e);color:#fff;box-shadow:0 6px 20px rgba(35,190,111,.2);transition:var(--transition)}
 .send-btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
 .send-btn:active{transform:scale(.95)}
@@ -207,10 +213,11 @@ body.net-down{padding-top:40px}
 .eyebrow{font-size:.62rem;letter-spacing:1.5px;color:var(--green-light);font-weight:900}
 .profile-photo-wrap{width:104px;height:104px;position:relative;margin:9px auto 23px}
 .round{width:104px;height:104px;border-radius:50%;border:3px solid #287b5b;object-fit:cover;box-shadow:0 9px 27px rgba(0,0,0,.25)}
-.photo-edit{position:absolute;bottom:0;right:0;width:40px;height:40px;border:3px solid #1b3035;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#06170d}
+.photo-edit{position:absolute;bottom:0;right:0;width:36px;height:36px;border:3px solid #1b3035;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#06170d}
 .photo-edit svg{width:16px}
 .linked-title{font-size:.83rem;font-weight:900;margin:18px 0 8px;color:#c4d8d3}
-#linked{display:grid;gap:8px;margin-bottom:14px}
+.settings-page .linked-title{font-size:13px;font-weight:800;margin:0 0 14px;color:#c4d8d3}
+#linked{display:grid;gap:14px;margin-bottom:12px}
 #linked .btn{margin:0;min-height:44px;font-size:.79rem}
 #linked .btn{direction:rtl}
 #linked .btn .prov-ic{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none}
@@ -218,7 +225,9 @@ body.net-down{padding-top:40px}
 /* ✅ إيموجي حقيقي على سطر الاسم جنبه */
 #linked .btn.linked .prov-ok{flex:0 0 auto;font-size:12px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 /* الحساب المرتبط: الاسم يلف براحته، وشيب إلغاء الربط في سطر واحد جوه الحد */
-#linked .btn.linked{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;min-height:52px;padding:13px 14px}
+#linked .btn.ghost{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:13px 14px;border-radius:26px;background:rgba(25,43,49,.96);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:800;position:relative;margin:0}
+#linked .btn.ghost:not(.linked) .prov-ic{position:absolute;inset-inline-start:13px;top:50%;transform:translateY(-50%)}
+#linked .btn.linked{justify-content:flex-start}
 #linked .btn.linked .prov-tx{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:0;text-align:start}
 #linked .btn.linked .prov-name{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;line-height:1.17;font-size:13px;font-weight:800;color:var(--text)}
 #linked .btn.linked .prov-val{font-size:11px;line-height:1.17;color:var(--muted);direction:ltr;unicode-bidi:isolate;max-width:100%;overflow-wrap:anywhere}
@@ -403,7 +412,7 @@ input:focus,textarea:focus{background:rgba(10,31,33,.85);border-color:rgba(24,20
 .attach-btn:hover{background:rgba(24,207,121,.2);color:#fff}
 .modal{background:rgba(2,10,12,.78);backdrop-filter:blur(16px)}
 .profile-card{border:1px solid rgba(205,232,226,.15);border-radius:27px;box-shadow:0 30px 100px rgba(0,0,0,.5)}
-.round{border-color:#32c98b;box-shadow:0 0 0 7px rgba(24,207,121,.07),0 12px 35px rgba(0,0,0,.3)}
+.round{border-color:#32c98b;box-shadow:none}
 .photo-edit{background:#36e99e}
 #toast{border-radius:13px;background:rgba(19,43,46,.97);border-color:rgba(24,207,121,.3)}
 .create-group-btn{border-radius:9px;background:rgba(24,207,121,.08);border-color:rgba(24,207,121,.22)}
@@ -886,12 +895,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 }
 #modal .profile-card textarea{
  min-height:120px;
- resize:vertical;
+ resize:none;
 }
 #modal #pSave,#modal #pOut{
  width:100%;
  margin-top:10px;
 }
+#modal #pSave{box-shadow:none}
 @media(max-width:480px){
  #modal.modal{padding:10px}
  #modal .profile-card{
@@ -994,7 +1004,7 @@ min-height:52px;
 .contacts-page-header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-bottom:23px;border-bottom:1px solid var(--border)}
 .contacts-page-header h2{font-size:1.45rem;font-weight:900;letter-spacing:-.03em}
 .contacts-page-header p{margin-top:6px;font-size:.83rem}
-.contacts-page-header .btn{width:auto;min-height:46px;margin:0;padding:10px 17px;border:1px solid rgba(24,207,121,.22);background:rgba(24,207,121,.1);color:var(--green-light);font-size:.8rem}
+.contacts-page-header .btn{width:auto;min-height:46px;margin:0;padding:10px 17px;border:1px solid rgba(24,207,121,.22);background:rgba(24,207,121,.1);color:var(--green-light);font-size:13px}
 .contacts-page-header .btn:hover{background:rgba(24,207,121,.18)}
 .contacts-page-header .btn svg{width:17px;height:17px}
 .contacts-status{margin:20px 0;font-size:.82rem;line-height:1.8}
@@ -1111,13 +1121,15 @@ body{background:var(--bg)}
 .settings-page-header h2{font-size:1.45rem;font-weight:900;letter-spacing:-.03em}
 .settings-page-header p{margin-top:6px;font-size:.83rem}
 .settings-body{display:flex;flex-direction:column;margin-top:4px}
-.set-card{background:#192b31;border:1px solid rgba(205,232,226,.17);border-radius:16px;margin-top:14px;overflow:hidden}
-.set-row{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.set-block{margin-top:46px}
+.set-block:first-child{margin-top:30px}
+.set-row{display:flex;align-items:center;gap:12px;padding:0}
 .set-tx{display:flex;flex-direction:column;flex:1;min-width:0}
-.set-tx b{font-size:.94rem;font-weight:700;color:var(--text)}
-.set-tx span{font-size:.75rem;color:var(--muted);margin-top:3px}
+.set-tx b{font-size:14px;font-weight:700;color:var(--text);line-height:1.35}
+.set-tx span{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4}
+.set-tx small{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.4}
 .set-muted{font-size:.69rem!important}
-.set-state{padding:0 16px 12px;font-size:.75rem;color:var(--muted);min-height:1px}
+.set-state{margin-top:2px;font-size:11px;color:var(--muted);min-height:1px}
 .set-switch{position:relative;display:inline-flex;flex:none;cursor:pointer}
 .set-switch input{position:absolute;opacity:0;width:0;height:0}
 .set-track{display:block;width:46px;height:26px;border-radius:20px;background:#2b4148;border:1px solid rgba(205,232,226,.18);position:relative;transition:var(--transition)}
@@ -1125,16 +1137,14 @@ body{background:var(--bg)}
 .set-switch input:checked+.set-track{background:rgba(24,207,121,.85);border-color:rgba(24,207,121,.6)}
 .set-switch input:checked+.set-track::after{right:23px;background:#04241a}
 .set-switch input:focus-visible+.set-track{outline:2px solid var(--green);outline-offset:3px}
-.set-btn{flex:none;min-height:40px;padding:0 14px;border-radius:12px;background:linear-gradient(315deg,#29e49a,#12c47c,#079d70);border:1px solid transparent;color:#fff;font-size:.78rem;font-weight:700;white-space:nowrap}
+.set-btn{flex:none;height:55px;min-width:118px;padding:0 14px;border-radius:15px;background:linear-gradient(315deg,#29e49a,#12c47c,#079d70);border:1px solid transparent;color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
 .set-btn:hover{filter:brightness(1.07)}
-.set-btn-wide{width:calc(100% - 32px);margin:4px 16px 14px}
 .set-acct{margin:0 16px 8px;background:#152429}
-.set-logout{display:flex;align-items:center;justify-content:center;gap:12px;height:55px;margin:16px 0 0;border-radius:15px;background:rgba(255,114,114,.078);border:1px solid rgba(255,114,114,.16);color:#ff9999;font-weight:700;font-size:.88rem;width:100%}
+.set-logout{display:flex;align-items:center;justify-content:center;gap:12px;height:55px;margin:54px 0 0;border-radius:26px;background:rgba(255,114,114,.078);border:1px solid rgba(255,114,114,.16);color:#ff9999;font-weight:700;font-size:.88rem;width:100%}
 .set-logout:hover{background:rgba(255,120,120,.15)}
 .set-logout svg{width:19px;height:19px}
-.set-version{margin:18px 4px 2px;font-size:.7rem;color:var(--muted);text-align:center;opacity:.85}
 @media(max-width:760px){
- .settings-page{padding:19px 14px calc(19px + env(safe-area-inset-bottom))}
+ .settings-page{padding:14px 16px calc(0px + env(safe-area-inset-bottom))}
  .settings-page-header{padding-bottom:18px}
  .set-btn{min-height:42px}
 }
@@ -1231,7 +1241,7 @@ body{background:var(--bg)}
   .contacts-status{margin:20px 0 12px;font-size:13px}
   /* الإعدادات: صفحة padding 14/16/22، الصف 16 فوق، العنوان 14sp، السطر 11sp، الزرار 55 */
   .settings-page{padding:14px 16px 22px}
-  .set-row{padding:14px 16px}
+  .set-row{padding:0}
   .set-tx b{font-size:14px}
   .set-tx span{font-size:11px;margin-top:2px}
   .set-state{font-size:11px}
@@ -1287,7 +1297,7 @@ body{background:var(--bg)}
   .contacts-page-header,.settings-page-header{padding-top:14px}
   .page-brand b{font-size:19px;font-weight:900}
   /* الحسابات المرتبطة: كارت زي التطبيق بدل زرار شفاف */
-  #linked .btn.linked{min-height:52px;border-radius:15px;background:rgba(255,255,255,.04);border:1px solid rgba(205,232,226,.12);padding:13px 14px}
+  #linked .btn.linked{min-height:52px;border-radius:26px;background:rgba(25,43,49,.96);border:1px solid var(--border);padding:13px 14px}
 }
 
 /* ══ تعديلات على مقاس صور التطبيق: البروفايل شاشة كاملة ══ */
@@ -1321,7 +1331,8 @@ body{background:var(--bg)}
   /* مساحة محجوزة للتابات العايمة (88 ارتفاع + 10 تحت + 20 فاصل) في كل حاوية بتتزحلق،
      عشان آخر كارت ما يدخلش تحت البار */
   .list{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
-  .contacts-page,.settings-page{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+  .contacts-page{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+  .settings-page{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
   /* التوست تحت الهيدر، مش فوقه: الاسم وسطر الإصدار ما يتغطوش أبدًا */
   #toast{top:calc(84px + env(safe-area-inset-top))}
   /* البروفايل شاشة كاملة: هيدرها ثابت ومساحة التابات محجوزة في آخرها */

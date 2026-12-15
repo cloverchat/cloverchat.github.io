@@ -349,7 +349,7 @@ function refreshSettings(){
  const sw=$("notifyToggle");if(sw&&sw.type==="checkbox")sw.checked=Notify.on();
  try{Notify.label();}catch(e){}
  /* الإصدار سطر صغير في آخر الصفحة، مش صف: الموقع بيحدّث نفسه لوحده */
- const v=$("updVer");if(v){const ver=siteVersion();if(ver)v.textContent=ver;}
+ const v=$("updVer");if(v){const ver=siteVersion();if(ver)v.textContent="الإصدار "+ver;}
  try{renderAccounts();}catch(e){}
 }
 function showSettingsPage(){
@@ -3244,14 +3244,14 @@ try{
    if(reg&&reg.update)await reg.update();
    const now=new Date().toLocaleString("ar-EG");
    localStorage.setItem("cc_upd_last",now);
-   if(last)last.textContent="آخر تحقق: "+now;
+   if(last)last.textContent="آخر تحقق ناجح: "+now;
    if(st)st.textContent="أنت على آخر نسخة منشورة";
    if(bar){if(pct)pct.style.width="100%";setTimeout(()=>{bar.hidden=true;},600);}
   }catch(e){if(st)st.textContent="تعذر التحقق دلوقتي، جرّب تاني";if(bar)bar.hidden=true;}
   finally{uc.disabled=false;}
  };
  const lc=localStorage.getItem("cc_upd_last")||"";
- if(lc&&$("updLast"))$("updLast").textContent="آخر تحقق: "+lc;
+ if(lc&&$("updLast"))$("updLast").textContent="آخر تحقق ناجح: "+lc;
 }catch(e){}
 /* تبديل الحساب من الملف الشخصي: بيفتح شاشة اختيار الحساب الموجودة */
 try{
