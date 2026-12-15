@@ -1,9 +1,9 @@
 {
-  "version": 226,
-  "versionName": "5.06",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v226/CloverChat-v226.apk",
-  "apkAlt": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v226.apk",
+  "version": 227,
+  "versionName": "5.07",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v227/CloverChat-v227.apk",
+  "apkAlt": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v227.apk",
   "size": 2977031,
-  "md5": "ac0ccca3de48b0291a3b41accddb973f",
-  "note": "إلغاء ربط جوجل وجيت هب من الحسابات المرتبطة، مع صفوف الحسابات زي الصورة."
+  "md5": "7c49f32f674539c815fb8ba1bb8698b8",
+  "note": "كل النوافذ المنبثقة بقت بخط التطبيق."
 }
