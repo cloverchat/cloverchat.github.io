@@ -1,9 +1,9 @@
 {
-  "version": 232,
-  "versionName": "5.12",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v232/CloverChat-v232.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v232.apk",
-  "size": 2977173,
-  "md5": "245253c1069542854ac1602922d84b8b",
-  "note": "المحادثة رجعت من غير كروت فوقها."
+  "version": 235,
+  "versionName": "5.15",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v235/CloverChat-v235.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v235.apk",
+  "size": 2981269,
+  "md5": "c31f1ec2e19c0004a9632ba9f4e811fc",
+  "note": "إلغاء الربط من الزرار بس، والتأكيدات زي بعضها."
 }
