@@ -1,9 +1,9 @@
 {
-  "version": 248,
-  "versionName": "5.28",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v248/CloverChat-v248.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v248.apk",
+  "version": 249,
+  "versionName": "5.29",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v249/CloverChat-v249.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v249.apk",
   "size": 2985365,
-  "md5": "498c3cf0258e1107e17867a340702232",
-  "note": "الحسابات المرتبطة بقت بتقرا حالة الربط من Firebase Auth نفسه، والتليجرام من السيرفر."
+  "md5": "f25377cbc93c361520e835948c6220fb",
+  "note": "الحسابات المرتبطة بقت أسرع: التليجرام بيتحقق أول ما تفتح الإعدادات، والتلات قراءات بتيجي مع بعض."
 }
