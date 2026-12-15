@@ -2123,6 +2123,11 @@ function watchList(){
     const tm=document.createElement("small");tm.className="muted";tm.textContent=fmt(item.time);
     t.append(nm,last);row.append(av,t,tm);row.onclick=()=>openChat(user.uid||item.with);fragment.append(row);
    }
+   if(!resolved.length){
+    const eh=document.createElement("div");eh.className="chats-empty";
+    eh.textContent="لسه مفيش محادثات.\nابحث باسم مستخدم أو حساب تلجرام وابدأ أول محادثة.";
+    fragment.append(eh);
+   }
    $("chatList").replaceChildren(fragment);
    fillMeLine();
    updateTabBadge();
