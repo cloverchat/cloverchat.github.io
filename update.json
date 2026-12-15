@@ -1,9 +1,9 @@
 {
-  "version": 231,
-  "versionName": "5.11",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v231/CloverChat-v231.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v231.apk",
-  "size": 2981269,
-  "md5": "d24c0c31c7745a8c20aefb3fcc31f8cc",
-  "note": "عزل الحسابات، وكروت المحادثة، والإصدار في الهيدر."
+  "version": 232,
+  "versionName": "5.12",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v232/CloverChat-v232.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v232.apk",
+  "size": 2977173,
+  "md5": "245253c1069542854ac1602922d84b8b",
+  "note": "المحادثة رجعت من غير كروت فوقها."
 }
