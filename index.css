@@ -1166,3 +1166,80 @@ body{background:var(--bg)}
 .app-return-plain{display:inline-block;margin-top:14px;color:var(--green-light);font-size:.82rem;font-weight:700;text-decoration:none}
 .app-return-plain:hover{text-decoration:underline}
 .app-return-note{color:var(--muted);font-size:.78rem;line-height:1.7;margin:14px 0 0}
+
+/* ══════════════════════════════════════════════════════════════════════
+   مطابقة أرقام التطبيق v221 — القيم من res/layout و res/drawable في التطبيق.
+   1dp = 1px عند mdpi، فشاشة 360dp = 360px. و1sp = 1px (التطبيق بيكبّر الخط
+   مع إعدادات النظام، والويب ماعندهوش ده، فالمرجع هنا 1sp = 1px).
+   الأرقام دي للموبايل بس: التطبيق مالهوش نسخة ديسكتوب، فالديسكتوب بيفضل
+   تخطيط الموقع زي ما هو.
+   ══════════════════════════════════════════════════════════════════════ */
+@media (max-width:820px){
+  /* الهيدر: 88dp، paddingStart/End 24، الحلقة 40، العنوان 19sp، سطر meLine 11sp */
+  .sidebar-header{height:88px;padding-inline:24px}
+  .brand{gap:18px;padding-inline-start:12px}
+  .brand-ring{width:40px;height:40px}
+  .brand b{font-size:19px}
+  .me-line-tx b{font-size:14px}
+  .me-line-tx span{font-size:11px}
+  /* البحث: 45dp، radius 13، 9/16/15، padding 13، خط 14sp */
+  .search-wrap{height:45px;margin:9px 16px 15px;padding:0 13px;border-radius:13px}
+  .search-wrap input{height:43px;padding:0;font-size:14px}
+  /* صف المحادثة: padding 10، هامش 2، صورة 41، الاسم 13sp، آخر رسالة 11sp */
+  .row{padding:10px;margin:2px 0;gap:10px;border-radius:14px}
+  .row .av{width:41px;height:41px}
+  .row .t b{font-size:13px}
+  .row .l{font-size:11px;margin-top:2px}
+  .unread-badge{min-width:20px;height:20px;padding:0 6px;font-size:10px;border-radius:10px}
+  /* الشريط السفلي: 56dp ملزوق في الأرض، أيقونة 24، نص 10sp، البادج 18 */
+  .tabbar{left:0;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom));padding:0 2px env(safe-area-inset-bottom);border-radius:0;border:0;border-top:1px solid rgba(180,224,210,.12);box-shadow:none;background:#192b31}
+  .tabbar .tab{height:56px;border-radius:0;gap:3px}
+  .tabbar .tab.active{background:none}
+  .tabbar .tab-ic svg{width:24px;height:24px}
+  .tabbar .tab-lb{font-size:10px}
+  .tabbar .tab-badge{font-size:9px;min-width:18px;height:18px;padding:0 4px;line-height:18px}
+  /* شاشة المحادثة: هيدر 72dp padding 13، رجوع 44، صورة 42، الاسم 16sp، اليوزر 12sp */
+  .chat-header{height:72px;padding:0 13px;gap:0}
+  .chat-header .icon-btn{width:44px;height:44px}
+  .peer-avatar{width:42px;height:42px;margin-inline-start:10px}
+  .chat-header .peer-tx{margin-inline-start:13px}
+  #peerName{font-size:16px}
+  #peerUser{font-size:12px}
+  .msgs{padding:8px 12px 12px}
+  /* الكومبوزر: padding 15/10/15/14، مسافة 11، المرفق 45، الحقل 50 radius 17، الإرسال 49 */
+  .message-composer{min-height:0;padding:10px 15px 14px;gap:11px}
+  .attach-btn{width:45px;height:45px}
+  #msgIn{height:50px;padding:0 16px;border-radius:17px;font-size:14px}
+  .send-btn{width:49px;height:49px}
+  /* جهات الاتصال: صفحة padding 18/16/24، الكارت padding 13 radius 15، صورة 43 */
+  .contacts-page{padding:18px 16px 24px}
+  .contacts-page-header h2,.settings-page-header h2{font-size:23px}
+  .contacts-page-header p,.settings-page-header p{font-size:13px}
+  .contacts-grid .row{margin:0 0 11px;padding:13px;border-radius:15px}
+  .contacts-grid .row .av{width:43px;height:43px}
+  .contacts-grid .row .t b{font-size:14px}
+  .contacts-grid .row .l{font-size:12px;margin-top:3px}
+  .contacts-status{margin:20px 0 12px;font-size:13px}
+  /* الإعدادات: صفحة padding 14/16/22، الصف 16 فوق، العنوان 14sp، السطر 11sp، الزرار 55 */
+  .settings-page{padding:14px 16px 22px}
+  .set-row{padding:14px 16px}
+  .set-tx b{font-size:14px}
+  .set-tx span{font-size:11px;margin-top:2px}
+  .set-state{font-size:11px}
+  .set-btn{min-height:55px;border-radius:15px;font-size:13px}
+  /* البروفايل: padding 10/16/22، الصورة 104، اللابل 13sp، الحقول 47 وpadding 14/16 وخط 16sp */
+  #modal .profile-card{padding:10px 16px 22px;border-radius:26px}
+  #pAv{width:104px;height:104px}
+  .field-label{font-size:13px;margin:13px 2px 6px}
+  #pName,#pUserIn,#pBio{min-height:47px;padding:13px 16px;font-size:16px;border-radius:14px}
+  #modal .profile-card .btn{min-height:55px;border-radius:15px;font-size:14px}
+  /* صف الحساب في شيت الحسابات: padding 22/13، صورة 44، الاسم 16sp، الإيميل 13sp */
+  .acct-row{padding:13px 22px;gap:14px}
+  .acct-row .acct-av{width:44px;height:44px}
+  .acct-nm{font-size:16px}
+  .acct-ph{font-size:13px;margin-top:3px}
+  /* نوافذ التأكيد: padding 20، radius 20، العنوان 16sp، الأزرار 14sp */
+  .cc-dialog{padding:20px;border-radius:20px}
+  .cc-dialog-text{font-size:16px}
+  .cc-dialog-btn{font-size:14px}
+}
