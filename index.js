@@ -39,10 +39,26 @@ try{auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});}cat
 const WORKER="https://still-frost-fc39.eldinalam91.workers.dev";
 const NOAV="https://i.imgur.com/HeIi0wU.png";
 /* زي التطبيق (UiKt.initialsOf + Avatars.letter): لو مفيش صورة، دايرة خضرا فيها أول حرف من الاسم */
+/* دايرة الحرف زي التطبيق بالحرف (AvatarFill.java): أول حرف أو رقم في الاسم، كبير،
+   واللون من نفس الستة ألوان اللي التطبيق بيختار منها بنفس طريقة hashCode بتاعته */
+const AV_PALETTE=["#2fb98a","#3aa0c9","#7b6cd9","#c9822f","#c05a8a","#4aa96c"];
+function avInitial(name){
+ const s=String(name==null?"":name).trim();
+ for(let i=0;i<s.length;i++){const ch=s[i];if(/[\p{L}\p{N}]/u.test(ch))return ch.toUpperCase();}
+ return "?";
+}
+function javaHash(str){
+ let h=0;for(let i=0;i<str.length;i++){h=(Math.imul(31,h)+str.charCodeAt(i))|0;}
+ return h;
+}
+function avColor(name){
+ const k=avInitial(name);
+ return AV_PALETTE[Math.abs(javaHash(k))%AV_PALETTE.length];
+}
 function initialAvatar(name,size){
- const ch=(String(name||"").trim()[0]||"م");
+ const ch=avInitial(name).replace(/[<&>]/g,"");
  const px=Math.max(24,Number(size)||64);
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+px+'" height="'+px+'"><rect width="100%" height="100%" rx="50%" fill="#1f6b52"/><text x="50%" y="50%" dy=".35em" font-size="'+Math.round(px*0.44)+'" font-family="Tajawal,Arial,sans-serif" font-weight="700" fill="#d9ffe9" text-anchor="middle">'+ch.replace(/[<&>]/g,"")+'</text></svg>';
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+px+'" height="'+px+'"><circle cx="'+(px/2)+'" cy="'+(px/2)+'" r="'+(px/2)+'" fill="'+avColor(name)+'"/><text x="50%" y="50%" dy=".35em" font-size="'+Math.round(px*0.44)+'" font-family="Tajawal,Arial,sans-serif" font-weight="700" fill="#04241a" text-anchor="middle">'+ch+'</text></svg>';
  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
 }
 const LOGO="https://cloverchat.github.io/assets/images/cloverchat.webp";
