@@ -1,9 +1,9 @@
 {
-  "version": 222,
-  "versionName": "5.02",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v222/CloverChat-v222.apk",
-  "apkAlt": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v222.apk",
-  "size": 2972858,
-  "md5": "57fc35db9a879c1629390a6badbb70bb",
-  "note": "إصلاح كراش شاشة الملف الشخصي، مع الحسابات المرتبطة بأيقونات الخدمات وخط واحد في كل الشاشات."
+  "version": 223,
+  "versionName": "5.03",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v223/CloverChat-v223.apk",
+  "apkAlt": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v223.apk",
+  "size": 2972935,
+  "md5": "e38d69d583d17fb28ab43c77e8f24085",
+  "note": "الحسابات المرتبطة: أيقونة الخدمة والاسم والحساب بين قوسين وعلامة صح، وخط واحد في كل الشاشات."
 }
