@@ -1,9 +1,9 @@
 {
-  "version": 213,
-  "versionName": "4.93",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v213/CloverChat-v213.apk",
-  "apkAlt": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v213.apk",
-  "size": 2964520,
-  "md5": "7c4b803338ba625b4e130dc2a556c289",
-  "note": "طريقة التحديث القديمة زي ما كانت، والتحميل من جيت هب."
+  "version": 214,
+  "versionName": "4.94",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v214/CloverChat-v214.apk",
+  "apkAlt": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v214.apk",
+  "size": 2968762,
+  "md5": "9d10115fb8fc894c13e83aa61c12514a",
+  "note": "طريقة التحديث رجعت زي ما كانت: بتنزيل وبعدها المثبّت بيفتح لوحده، وزرار واحد بنص واحد."
 }
