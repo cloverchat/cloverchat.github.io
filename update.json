@@ -1,9 +1,9 @@
 {
-  "version": 242,
-  "versionName": "5.22",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v242/CloverChat-v242.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v242.apk",
+  "version": 243,
+  "versionName": "5.23",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v243/CloverChat-v243.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v243.apk",
   "size": 2981269,
-  "md5": "e8af796dba29c5e9e8aa93513edc4d53",
-  "note": "إصلاحات الملف الشخصي والإعدادات والحسابات المرتبطة."
+  "md5": "fadd0cf3f1c47442aee4f9d0b7b17b3b",
+  "note": "أيقونة محادثة الذكاء الاصطناعي والشات العام في القايمة بقت هي نفس الأيقونة اللي في المحادثة نفسها."
 }
