@@ -1,9 +1,9 @@
 {
-  "version": 235,
-  "versionName": "5.15",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v235/CloverChat-v235.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v235.apk",
+  "version": 239,
+  "versionName": "5.19",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v239/CloverChat-v239.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v239.apk",
   "size": 2981269,
-  "md5": "c31f1ec2e19c0004a9632ba9f4e811fc",
-  "note": "إلغاء الربط من الزرار بس، والتأكيدات زي بعضها."
+  "md5": "f680cbe43e6441c9187c07850296eaed",
+  "note": "الحسابات المرتبطة في الإعدادات، والصف هو الزرار."
 }
