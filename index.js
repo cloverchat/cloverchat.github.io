@@ -1868,6 +1868,24 @@ function ghLoginValue(pd,pr){
  const stored=String((pr&&pr.ghLogin)||"").trim();
  return ghLoginLooks(stored)?stored:"";
 }
+/* اسم دخول جيت هب مش مضمون إنه في providerData: التطبيق بيقراه من مستند المستخدم
+   في Firestore (users/{uid} ثم نفس المسار في الريلتايم كبديل)، فبنجيب نفس المصدر
+   هنا مرة واحدة ونحفظه في الذاكرة بدل ما الصف يطلع من غير اسم. */
+const ghDocCache=Object.create(null);
+async function ghLoginFromFirestore(uid){
+ if(!uid)return "";
+ if(uid in ghDocCache)return ghDocCache[uid];
+ let out="";
+ try{
+  const fs=ACTIVE_APP.firestore();
+  const snap=await fs.collection("users").doc(uid).get();
+  const data=(snap&&snap.exists)?(snap.data()||{}):{};
+  const raw=String(data.ghLogin||"").trim();
+  if(ghLoginLooks(raw))out=raw;
+ }catch(e){console.warn("firestore ghLogin",e);}
+ ghDocCache[uid]=out;
+ return out;
+}
 async function backfillLinkedIdentity(user){
  const uid=user&&user.uid;
  if(!uid||identityBackfilled[uid])return;
@@ -1879,7 +1897,8 @@ async function backfillLinkedIdentity(user){
   const email=g?String(g.email||user.email||"").trim():"";
   /* اسم الدخول بس: لو مفيش اسم دخول حقيقي مش بنكتب الإيميل مكانه */
   const login=gh?String(gh.displayName||"").trim():"";
-  const loginOk=ghLoginLooks(login)?login:"";
+  let loginOk=ghLoginLooks(login)?login:"";
+  if(gh&&!loginOk)loginOk=await ghLoginFromFirestore(uid);
   /* بنقرا السجل لو فيه إيميل نكتبه أو جيت هب مربوط (حتى لو مفيش اسم دخول،
      عشان نشيل قيمة غلط اتكتبت زمان) */
   if(!email&&!gh)return;
@@ -3025,7 +3044,11 @@ async function renderLinked(){
   const linked=!!pd;
   /* القيمة من providerData الحيّة الأول: حساب اتغيّر لازم يبان فورًا.
      ghLogin المحفوظ بديل بس لما Firebase ميرجّعش يوزر */
-  const acct=pd?String(item.id==="github.com"?ghLoginValue(pd,prof):(pd.email||pd.displayName||"")).trim():"";
+  let acct=pd?String(item.id==="github.com"?ghLoginValue(pd,prof):(pd.email||pd.displayName||"")).trim():"";
+  if(linked&&item.id==="github.com"&&!acct){
+   acct=await ghLoginFromFirestore((fresh&&fresh.uid)||(current&&current.uid)||"");
+   if(acct&&!ghLoginLooks(prof&&prof.ghLogin))prof={...(prof||{}),ghLogin:acct};
+  }
   const tag=acct?" ("+"\u2066"+acct+"\u2069"+")":"";
   const brand=item.id==="google.com"?"google":"github";
   const fail=err=>{
