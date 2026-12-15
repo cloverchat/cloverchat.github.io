@@ -1,9 +1,9 @@
 {
-  "version": 216,
-  "versionName": "4.96",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v216/CloverChat-v216.apk",
-  "apkAlt": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v216.apk",
+  "version": 217,
+  "versionName": "4.97",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v217/CloverChat-v217.apk",
+  "apkAlt": "https://cloverchat-dl.eldinalam91.workers.dev/CloverChat-v217.apk",
   "size": 2968762,
-  "md5": "7c901b7de2cf728fe265d390e9e9dcab",
-  "note": "طريقة التحديث رجعت زي ما كانت: بتنزيل وبعدها المثبّت بيفتح لوحده، وزرار واحد بنص واحد."
+  "md5": "749f419d8eac95811fd3a2c74097bcce",
+  "note": "حسابات تسجيل الدخول بقت تعرض الإيميل واسم حساب جيت هب بين قوسين مع أيقونة كل خدمة، وصف Telegram بالحروف اللاتينية والرقم بين قوسين، وأسماء التابات بقت تبان كاملة."
 }
