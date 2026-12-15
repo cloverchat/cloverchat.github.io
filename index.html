@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="https://cloverchat.github.io/assets/images/cloverchat.webp">
 <link rel="preload" as="image" href="https://cloverchat.github.io/assets/images/cloverchat.webp" fetchpriority="high">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="stylesheet" href="./index.css?v=20261215-128b">
+<link rel="stylesheet" href="./index.css?v=20261215-129">
 <script defer src="https://unpkg.com/lucide@1.82.0"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -34,8 +34,8 @@
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js"></script>
-<script defer src="./store.js?v=20261215-128b"></script>
-<script defer src="./index.js?v=20261215-128b"></script>
+<script defer src="./store.js?v=20261215-129"></script>
+<script defer src="./index.js?v=20261215-129"></script>
 </head>
 <body>
 <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -62,8 +62,8 @@
 <div class="or"><span>أو</span></div>
 <button id="telegramBtn" class="btn provider-btn telegram-btn" type="button"><span class="provider-icon telegram-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#229ED9" fill-rule="evenodd" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span><span>تسجيل الدخول عبر Telegram</span><i data-lucide="arrow-left" aria-hidden="true"></i></button>
 <div id="codeBox" class="code-box" hidden>
-<p class="muted small">افتح بوت CloverChat على Telegram واضغط Start لاستلام كود الدخول.</p>
-<label class="field-label" for="codeIn">كود Telegram</label>
+<p class="muted small">افتح بوت <bdi>CloverChat</bdi> على <bdi>Telegram</bdi> واضغط <bdi>Start</bdi> لاستلام كود الدخول.</p>
+<label class="field-label" for="codeIn">كود تلجرام</label>
 <input id="codeIn" inputmode="numeric" maxlength="6" dir="ltr" placeholder="000000" autocomplete="one-time-code">
 <button id="codeBtn" class="btn primary-btn" type="button">تأكيد وتسجيل الدخول</button>
 </div>
@@ -257,7 +257,7 @@
 <script>
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("./sw.js?v=20261215-128b").catch(e=>console.warn("sw failed",e));
+    navigator.serviceWorker.register("./sw.js?v=20261215-129").catch(e=>console.warn("sw failed",e));
   });
 }
 </script>

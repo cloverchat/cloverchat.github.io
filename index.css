@@ -779,16 +779,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .provider-icon{width:36px;height:36px;border-radius:11px;background:#fff!important;display:grid;place-items:center;flex:0 0 auto;box-shadow:0 2px 7px #0002}
 .provider-icon svg{display:block!important;width:22px!important;height:22px!important}
 /* الأوكتوكات بياخد الـviewBox كله، فبيبقى أصغر من الجي عشان يبان حواليه أبيض زي باقي الشارات */
-.github-icon svg{width:18px!important;height:18px!important}
+.github-icon svg{width:20px!important;height:20px!important}
 .google-icon svg{width:23px!important;height:23px!important}
 .github-icon{background:#fff!important;color:#181717!important}
 .github-icon svg{stroke:none!important}
 .telegram-icon{background:#fff!important;color:#229ED9!important}
+.telegram-icon svg{width:20px!important;height:20px!important}
+/* لوحة كود تلجرام مفتوحة: صف تلجرام يهدى ويبان مضغوط بدل ما ينافس زر التأكيد */
+.auth-card:has(#codeBox:not([hidden])) #telegramBtn{background:rgba(24,207,121,.09);border-color:rgba(24,207,121,.42);box-shadow:inset 0 1px rgba(255,255,255,.02)}
+.auth-card:has(#codeBox:not([hidden])) #telegramBtn>span:nth-child(2){color:rgba(237,245,244,.72)}
+.auth-card:has(#codeBox:not([hidden])) #telegramBtn .provider-icon{opacity:.7}
 .github-icon img{width:22px;height:22px;object-fit:contain;display:block}
 
 
 /* CloverChat responsive UI refinement */
-.auth-screen{width:100%;min-height:calc(100dvh / var(--z));padding:clamp(14px,3vw,42px);overflow-y:auto}
+.auth-screen{width:100%;min-height:calc(100vh / var(--z));height:calc(100vh / var(--z));max-height:calc(100vh / var(--z));padding:clamp(14px,3vw,42px);overflow-y:auto;overscroll-behavior:contain}
 .auth-card{width:min(100%,920px);max-width:920px;margin:auto}
 .auth-card .btn{min-height:56px}
 .github-icon img{width:24px;height:24px;object-fit:contain;display:block}
