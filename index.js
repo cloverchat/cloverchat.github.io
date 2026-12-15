@@ -267,7 +267,7 @@ function toast(t){
 }
 /* في وضع التطبيق (?app=1) الشاشة اللي بتقف في النص هي شاشة الرجوع للتطبيق،
    مش واجهة الموقع: boot بينادي show("app") فبينقلب لشاشة الرجوع طول ما الوضع شغال */
-let appReturnPending=false,appChooserPending=false,appAutoFire=false;
+let appReturnPending=false,appChooserPending=false;
 function show(id){
  if(appReturnPending&&id==="app")id="appReturn";
  else if(appChooserPending&&id==="app")id="chooser";
@@ -503,31 +503,6 @@ function markReceipt(chatId,msgId,fields){
 }
 /* محادثة مش مفتوحة: أول ما يوصل فيها كلام جديد، علّم إنه اتسلّم */
 let listSeenTimes=null;
-/* صف Clover AI وصف الشات العام: مكوّن واحد بيتستخدم في القايمة وفي شاشة المحادثة،
-   عشان يبقوا بنفس الشكل بالحرف في المكانين */
-function aiRowEl(){
- const ai=document.createElement("div");
- ai.className="row ai-chat-row";ai.setAttribute("role","button");ai.tabIndex=0;
- ai.innerHTML='<span class="ai-avatar">'+MARK_AI+'</span><div class="t"><b>Clover AI</b><div class="l">مساعدك الذكي</div></div><span class="ai-tag">AI</span>';
- ai.onclick=()=>openAIChat();
- ai.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openAIChat();}};
- return ai;
-}
-function generalRowEl(active){
- const g=document.createElement("div");g.className="row"+(active?" on":"");g.dataset.chatId="__global";
- const ga=document.createElement("span");ga.className="av-mark";ga.innerHTML=MARK_GENERAL;
- const gt=document.createElement("div");gt.className="t";
- const gn=document.createElement("b");gn.textContent="🌍 الشات العام";
- const gl=document.createElement("div");gl.className="l";gl.textContent="📌 مجموعة مثبتة للجميع";
- gt.append(gn,gl);g.append(ga,gt);g.onclick=()=>openChat("__global");
- return g;
-}
-/* الشريط اللي فوق المحادثة: نفس المكوّنين بالظبط */
-function fillChatPinned(){
- const box=$("chatPinned");if(!box)return;
- box.replaceChildren(aiRowEl(),generalRowEl(cur==="__global"));
-}
-
 function markListReceipts(items){
  const now=Date.now();
  if(listSeenTimes===null){
@@ -1468,12 +1443,7 @@ function acctPick(uid){
  /* الجلسة موجودة والتوكن بيتجدّد: بنفتح على تطبيق الحساب ده نفسه، من غير أي تسجيل دخول */
  if(!acctDead[uid]){
   const live=instFor(uid);
-  if(live){
-   setActiveInst(live);acctSetEntered(uid);acctSetActive(uid);
-   /* وضع التطبيق: بنسلّم على نفس ضغطة الاختيار، مش reload وضغطة تانية */
-   if(APP_HANDOFF&&appHandoffFor(uid))return;
-   location.reload();return;
-  }
+  if(live){setActiveInst(live);acctSetEntered(uid);acctSetActive(uid);location.reload();return;}
  }
  acctPickDead(uid);
 }
@@ -1567,22 +1537,6 @@ function appStartNonceTimer(user){
   appFetchNonce(user).then(appReturnLinks).catch(function(){});
  },30000);
 }
-/* بننقّل على نفس الضغطة: مفيش انتظار بين اختيار الحساب وفتح التطبيق */
-function appFireIntent(){
- if(!appNonceFresh())return false;
- const url=appIntentUrl(appNonce);
- appNonce="";appNonceAt=0;appReturnLinks();
- appReturnNote("بنحاول نفتح التطبيق… لو مافتحش، اضغط «ارجع للتطبيق» تاني، أو افتح تطبيق CloverChat من الشاشة الرئيسية.");
- appOpen(url);
- return true;
-}
-function appHandoffFor(uid){
- const user=activeAuthUser(uid);
- if(!user)return false;
- appChooserPending=false;appReturnStarted=false;appAutoFire=true;
- try{appHandoff(user);}catch(e){return false;}
- return true;
-}
 function appReturnTap(user){
  if(!appNonceFresh()){
   appReturnNote("بنجهّز رابط جديد… ثانية واحدة.");
@@ -1618,7 +1572,6 @@ function appHandoff(user){
   appReturnLinks();
   appReturnNote("لو التطبيق مافتحش بعد الضغط، اضغط الزرار تاني، أو افتح تطبيق CloverChat من الشاشة الرئيسية.");
   appStartNonceTimer(user);
-  if(appAutoFire){appAutoFire=false;appFireIntent();}
  }).catch(function(e){
   console.warn("App handoff failed",e);
   appReturnNote("تعذر تجهيز رابط الرجوع. اتأكد من الاتصال واضغط «ارجع للتطبيق» عشان نجرّب تاني.");
@@ -1626,8 +1579,6 @@ function appHandoff(user){
  });
 }
 function acctAuthChanged(user,inst){
- /* البروفايل مفتوح والحساب اتغيّر: الصفوف لازم تتحدّث، مش تفضل على القديم */
- try{const m=$("modal");if(m&&!m.hidden&&inst===ACTIVE_INST)renderLinked();}catch(e){}
  /* التطبيق التاني مش هو الشغال: بنسجّل بس إنه قال كلمته */
  if(inst!==ACTIVE_INST)return;
  if(!user){
@@ -1748,10 +1699,6 @@ async function boot(){
  acctRefreshHandles();
  watchServiceWorkerUpdate();
  maybeShowUpdate();
-}
-function clearLinkedBlock(){
- try{const l=$("linked");if(l)l.replaceChildren();}catch(e){}
- try{const a=$("accountsBox");if(a)a.replaceChildren();}catch(e){}
 }
 function stopAll(){
  chatOpenToken++;listRenderToken++;
@@ -1944,8 +1891,18 @@ function watchList(){
    if(renderId!==listRenderToken||!me||!$("chatList"))return;
    resolved.sort((a,b)=>(b.item.time||0)-(a.item.time||0));
    const fragment=document.createDocumentFragment();
-   const aiRow=aiRowEl();aiRow.id="aiChatRow";fragment.append(aiRow);
-   const g=generalRowEl(cur==="__global");fragment.append(g);
+   const ai=document.createElement("div");
+   ai.className="row ai-chat-row";ai.id="aiChatRow";ai.setAttribute("role","button");ai.tabIndex=0;
+   ai.innerHTML='<span class="ai-avatar">'+MARK_AI+'</span><div class="t"><b>Clover AI</b><div class="l">مساعدك الذكي</div></div><span class="ai-tag">AI</span>';
+   ai.onclick=()=>openAIChat();
+   ai.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openAIChat();}};
+   fragment.append(ai);
+   const g=document.createElement("div");g.className="row"+(cur==="__global"?" on":"");g.dataset.chatId="__global";
+   const ga=document.createElement("span");ga.className="av-mark";ga.innerHTML=MARK_GENERAL;
+   const gt=document.createElement("div");gt.className="t";
+   const gn=document.createElement("b");gn.textContent="🌍 الشات العام";
+   const gl=document.createElement("div");gl.className="l";gl.textContent="📌 مجموعة مثبتة للجميع";
+   gt.append(gn,gl);g.append(ga,gt);g.onclick=()=>openChat("__global");fragment.append(g);
    for(const {item,user} of resolved){
     const row=document.createElement("div");row.className="row"+(item.id===cur?" on":"");row.dataset.chatId=item.id;
     const av=document.createElement("img");av.className="av";av.src=user.photo||initialAvatar(user.name,44);av.alt="";av.onerror=()=>av.src=initialAvatar(user.name,44);
@@ -2423,7 +2380,6 @@ async function openChat(uid){
   markChatRead(G?"__global":cur);
   clearChatNotifications(G?"__global":cur);
   $("empty").hidden=true;$("room").hidden=false;$("app").classList.add("open");$("app").classList.remove("contacts-mode");
-  try{fillChatPinned();}catch(e){}
   $("contactsPage").hidden=true;
   $("showChatsBtn").classList.add("active");
   $("showContactsBtn").classList.remove("active");
@@ -2837,30 +2793,12 @@ $("imgIn").onchange=async e=>{
  finally{b.disabled=false;}
 };
 const BRAND={google:'<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',github:'<svg viewBox="0 0 24 24" fill="#e6eeec" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.76-1.32-3.76-1.32-.5-1.29-1.24-1.63-1.24-1.63-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.23 3.27.94.1-.73.39-1.23.71-1.52-2.47-.28-5.07-1.24-5.07-5.51 0-1.22.44-2.21 1.16-2.99-.12-.29-.5-1.42.11-2.96 0 0 .95-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.67.12 2.96.72.78 1.15 1.77 1.15 2.99 0 4.28-2.6 5.22-5.08 5.5.4.35.76 1.02.76 2.07v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>',telegram:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2AABEE"/><path fill="#ffffff" d="M17.2 7.3 5.9 11.7c-.75.3-.74.72-.14.9l2.86.9 1.1 3.35c.13.37.24.5.5.5.25 0 .36-.11.5-.25l1.4-1.36 2.87 2.12c.53.29.9.14 1.03-.49l1.86-8.7c.18-.75-.29-1.09-.78-.87Z"/></svg>'};
-/* الحساب اللي فعلاً داخل دلوقتي: مش بالضرورة اللي على تطبيق فايربيز الافتراضي،
-   لأن فيه أكتر من تطبيق (default/alt) والسويتش بيغيّر الشغال منهم */
-function activeAuthUser(uid){
- try{
-  const want=uid||(me&&me.uid)||acctActive();
-  const a=(want&&authFor(want))||auth;
-  return (a&&a.currentUser)||null;
- }catch(e){return (auth&&auth.currentUser)||null;}
-}
-let linkedSeq=0;
 async function renderLinked(){
- const box=$("linked");
- if(!box)return;
- const current=activeAuthUser();
- /* مفيش مستخدم: بنفضّي البلوك بدل ما نسيب أرقام حساب قديم معروضة */
- if(!current){box.replaceChildren();return;}
- /* كل نداء بياخد رقم: النداء الأحدث بس هو اللي بيرسم، عشان نداءين ورا بعض
-    ما يكرروش الصفوف (التحديث بيستنى reload) */
- const seq=++linkedSeq;
+ const box=$("linked"),current=auth.currentUser;
+ if(!box||!current)return;
  box.replaceChildren();
  try{await current.reload();}catch(e){console.warn("تعذر تحديث بيانات الحسابات المرتبطة",e);}
- if(seq!==linkedSeq)return;
- box.replaceChildren();
- const fresh=activeAuthUser()||current;
+ const fresh=auth.currentUser||current;
  const addButton=(parent,label,action,linked,brand)=>{
   const b=document.createElement("button");b.type="button";b.className="btn ghost"+(linked?" linked":"");b.textContent=label;
   if(brand&&BRAND[brand]){const sp=document.createElement("span");sp.className="prov-ic";sp.innerHTML=BRAND[brand];b.prepend(sp);}
@@ -2874,15 +2812,13 @@ async function renderLinked(){
  for(const item of providers){
   const pd=(fresh.providerData||[]).find(p=>p.providerId===item.id);
   const linked=!!pd;
-  /* القيمة من providerData الحيّة الأول: حساب اتغيّر لازم يبان فورًا.
-     ghLogin المحفوظ بديل بس لما Firebase ميرجّعش يوزر */
-  const acct=pd?String(item.id==="github.com"?((pd.displayName||pd.email)||(prof&&prof.ghLogin)||""):(pd.email||pd.displayName||"")).trim():"";
+  const acct=pd?String(item.id==="github.com"?((prof&&prof.ghLogin)||pd.displayName||pd.email||""):(pd.email||pd.displayName||"")).trim():"";
   const tag=acct?" ("+"\u2066"+acct+"\u2069"+")":"";
   const rowBtn=addButton(box,linked?item.name+tag:"ربط "+item.name,async e=>{
    const button=e.currentTarget;button.disabled=true;
    try{
     if(linked){
-     const fresh=activeAuthUser()||current;
+     const fresh=auth.currentUser;
      const count=(fresh.providerData||[]).length;
      if(count<=1)throw new Error("لا يمكن فصل آخر وسيلة دخول لحسابك. اربط وسيلة أخرى أولًا.");
      if(!await ccDialog({text:"إلغاء ربط "+item.name+tag+"؟",confirm:"إلغاء الربط",cancel:"إلغاء"}))return;
@@ -2946,7 +2882,6 @@ async function renderLinked(){
    ويرجّعه لنفس الصفحة بدل ما يخرج من الموقع */
 let profilePushed=false;
 function openProfile(){
- try{setTab("tabProfile");}catch(e){}
  newPhoto=null;$("pAv").src=prof.photo||initialAvatar(prof.name,104);$("pName").value=prof.name||"";
  $("pBio").value=prof.bio||"";$("pUserIn").value=prof.username||"";
  renderLinked();renderAccounts();$("modal").hidden=false;
@@ -2957,7 +2892,6 @@ function openProfile(){
 function closeProfile(fromPop){
  if($("modal").hidden)return;
  $("modal").hidden=true;
- try{setTab("tabChats");}catch(e){}
  if(profilePushed){
   profilePushed=false;
   if(!fromPop){try{history.back();}catch(e){}}
@@ -2974,14 +2908,9 @@ function tabAvatar(){
  const nm=(prof&&prof.name)||(me&&me.displayName)||"";
  el.textContent=(String(nm).trim()[0]||"م");
 }
-/* البروفايل بقى شاشة كاملة، فلما تضغط تاب تاني لازم يقفل الأول */
-function leaveProfileForTab(){
- const m=$("modal");
- if(m&&!m.hidden)closeProfile(true);
-}
-$("tabChats").onclick=()=>{leaveProfileForTab();showChatsPage();setTab("tabChats");};
-$("tabContacts").onclick=()=>{leaveProfileForTab();showContactsPage();setTab("tabContacts");};
-$("tabSettings").onclick=()=>{leaveProfileForTab();showSettingsPage();setTab("tabSettings");};
+$("tabChats").onclick=()=>{showChatsPage();setTab("tabChats");};
+$("tabContacts").onclick=()=>{showContactsPage();setTab("tabContacts");};
+$("tabSettings").onclick=()=>{showSettingsPage();};
 $("tabProfile").onclick=()=>{setTab("tabProfile");openProfile();};
 $("profBtn").onclick=()=>{showSettingsPage();};
 try{const rb=$("authRetry");if(rb)rb.onclick=()=>{authFailHide();try{location.href=location.pathname+"?app=1";}catch(e){location.reload();}};}catch(e){}
