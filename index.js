@@ -2750,6 +2750,9 @@ async function openChat(uid){
    const b=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
    if(a===b)return "اليوم";
    if(a===b-86400000)return "أمس";
+   /* زي واتساب: خلال آخر أسبوع اسم اليوم، وبعد كده التاريخ */
+   const ago=Math.round((b-a)/86400000);
+   if(ago>1&&ago<7)return d.toLocaleDateString("ar-EG",{weekday:"long"});
    return d.toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});
   }
   function ensureDaySep(time,line){
