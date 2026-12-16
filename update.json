@@ -1,9 +1,9 @@
 {
-  "version": 270,
-  "versionName": "5.50",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v270/CloverChat-v270.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v270.apk",
-  "size": 3579657,
-  "md5": "6fae7b180ab57ec594b0d1aaf9efb374",
-  "note": "شاشة الملف الشخصي بقت زي واتساب: شريط فيه رجوع والعنوان وعلامة صح، صورة دائرية بكاميرا صغيرة، وصفوف بخطوط رفيعة. وكمان التطبيق بقى بيتحقق من التحديث لوحده، ووقت التنزيل بيطلع إشعار بشريط تقدّم وزر إلغاء."
+  "version": 271,
+  "versionName": "5.51",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v271/CloverChat-v271.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v271.apk",
+  "size": 3583753,
+  "md5": "906d07ddda5fc2b6240454dfae4a86f9",
+  "note": "شاشة الملف الشخصي اتصلحت: بقت شاشة كاملة بشريط فيه رجوع والعنوان وعلامة صح، وصورة دائرية كبيرة عليها كاميرا صغيرة، وتلات صفوف (الاسم، نبذة عنك، اسم المستخدم) كل واحد بعنوانه وقلمه وخط رفيع، والقيم كلها على اليمين. مفيش علامة استفهام في الصورة، والكيبورد مش بيفتح لوحده لما الشاشة تفتح."
 }
