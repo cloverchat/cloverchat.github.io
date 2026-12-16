@@ -1,9 +1,9 @@
 {
-  "version": 251,
-  "versionName": "5.31",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v251/CloverChat-v251.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v251.apk",
-  "size": 2985365,
-  "md5": "9610e44a480d3e0ba93d8329d830e4ad",
-  "note": "لو نافذة تأكيد الخروج نفسها فشلت، التطبيق مايعملش خروج: الجلسة بتفضل زي ما هي"
+  "version": 252,
+  "versionName": "5.32",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v252/CloverChat-v252.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v252.apk",
+  "size": 2989547,
+  "md5": "67434cf1cdda0c8eb33b3776c9387617",
+  "note": "شاشة الملف الشخصي بقت تظهر كاملة من غير تمرير جوه نفسها، وزرار الحفظ باين فوق الشريط السفلي"
 }
