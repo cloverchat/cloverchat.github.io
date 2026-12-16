@@ -1,9 +1,9 @@
 {
-  "version": 265,
-  "versionName": "5.45",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v265/CloverChat-v265.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v265.apk",
+  "version": 266,
+  "versionName": "5.46",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v266/CloverChat-v266.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v266.apk",
   "size": 3571179,
-  "md5": "a2b7f283e4321783ab30b912295a29bc",
-  "note": "الكاميرا بقت بتفتح: خدمة CameraX اللي كانت ناقصة من المانيفست بقت معلنة. وقبل أندرويد 10 الشيت بيفتح بالشريط والمعرض من غير شريط كاميرا بدل ما يقع."
+  "md5": "0e5bfbb79543a9b59283ee1a1795e789",
+  "note": "التحديث: الملف اللي نزل بيتراجع بالحجم قبل البصمة، ولو مش مطابق بيتنزّل تاني لوحده مرة واحدة من غير ما تدوس حاجة، ومفيش ملف ناقص بيفضل على الجهاز."
 }
