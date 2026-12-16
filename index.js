@@ -1612,6 +1612,38 @@ function appReturnLinks(){
  const plain=$("appReturnPlain");
  if(plain)plain.href=appNonceFresh()?appPlainUrl(appNonce):"#";
 }
+/* إعادة المحاولة قبل إعلان الفشل: أول محاولة على طول، وبعدها ٤٠٠ مللي ثم ١٢٠٠ مللي.
+   السبب إن الـ DNS على الموبايل بيفشل أول مرة والراديو لسه صاحي، والمحاولة التانية بتنجح. */
+const HANDOFF_BACKOFF=[0,400,1200];
+/* ملاحظة الفشل بتقول المطلوب، مش اللي حصل: مفيش اسم سيرفر ولا كلام إنجليزي */
+const APP_HANDOFF_FAIL="تعذر الاتصال. اتأكد من الإنترنت واضغط «ارجع للتطبيق» عشان نجرّب تاني.";
+const APP_HANDOFF_CONNECTING="بنتصل… بنجهّز رابط الرجوع للتطبيق";
+function handoffNetError(e){
+ if(!e)return true;
+ if(typeof navigator!=="undefined"&&navigator.onLine===false)return true;
+ const t=String(e.message||e.name||e)+" "+String(e.code||"");
+ return /network|fetch|load failed|name not resolved|dns|unavailable|timeout|timed out|connection|offline|abort/i.test(t);
+}
+async function handoffPost(user){
+ let lastErr=null;
+ for(let i=0;i<HANDOFF_BACKOFF.length;i++){
+  if(HANDOFF_BACKOFF[i])await new Promise(r=>setTimeout(r,HANDOFF_BACKOFF[i]));
+  try{
+   const idToken=await user.getIdToken();
+   const r=await fetch(HANDOFF_BASE+"/handoff",{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({idToken:idToken})});
+   const d=await r.json().catch(()=>({}));
+   if(d&&d.nonce)return String(d.nonce);
+   lastErr=new Error(String((d&&(d.err||d.error))||"handoff"));
+   /* السيرفر رد ورفض الطلب: مش مشكلة شبكة، فالتكرار مش هيفيد */
+   if(r.ok||r.status<500)throw lastErr;
+   if(!handoffNetError(lastErr))throw lastErr;
+  }catch(e){
+   lastErr=e;
+   if(!handoffNetError(e))throw e;
+  }
+ }
+ throw lastErr||new Error("handoff");
+}
 async function appFetchNonceFor(user){
  const uid=user&&user.uid;
  if(!uid)return "";
@@ -1619,12 +1651,9 @@ async function appFetchNonceFor(user){
  if(appNonceBusyU[uid])return (appNonceMap[uid]||{}).n||"";
  appNonceBusyU[uid]=true;
  try{
-  const idToken=await user.getIdToken();
-  const r=await fetch(HANDOFF_BASE+"/handoff",{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({idToken:idToken})});
-  const d=await r.json().catch(()=>({}));
-  if(!d||!d.nonce)throw new Error((d&&(d.err||d.error))||"handoff");
-  appNonceMap[uid]={n:String(d.nonce),at:Date.now()};
-  return appNonceMap[uid].n;
+  const n=await handoffPost(user);
+  appNonceMap[uid]={n:n,at:Date.now()};
+  return n;
  }finally{appNonceBusyU[uid]=false;}
 }
 async function appFetchNonce(user){
@@ -1681,12 +1710,12 @@ function appHandoffFor(uid){
 }
 function appReturnTap(user){
  if(!appNonceFresh()){
-  appReturnNote("بنجهّز رابط جديد… ثانية واحدة.");
+  appReturnNote(APP_HANDOFF_CONNECTING);
   appFetchNonce(user).then(function(){
    appReturnLinks();
-   appReturnNote("الرابط اتجهّز. اضغط «ارجع للتطبيق» تاني.");
+   appReturnNote("");
   }).catch(function(){
-   appReturnNote("تعذر تجهيز رابط الرجوع. اتأكد من الاتصال واضغط «ارجع للتطبيق» تاني.");
+   appReturnNote(APP_HANDOFF_FAIL);
   });
   return;
  }
@@ -1713,15 +1742,16 @@ function appHandoffScreen(user){
 }
 function appHandoff(user){
  if(!appHandoffScreen(user))return;
- appReturnNote("بنجهّز رابط الرجوع للتطبيق…");
+ appReturnNote(APP_HANDOFF_CONNECTING);
  appFetchNonce(user).then(function(){
   appReturnLinks();
-  appReturnNote("لو التطبيق مافتحش بعد الضغط، اضغط الزرار تاني، أو افتح تطبيق CloverChat من الشاشة الرئيسية.");
+  /* نجحت المحاولة: الملاحظة تتشال بالكامل، مفيش أي أثر للفشل على الشاشة */
+  appReturnNote("");
   appStartNonceTimer(user);
   if(appAutoFire){appAutoFire=false;appFireIntent();}
  }).catch(function(e){
   console.warn("App handoff failed",e);
-  appReturnNote("تعذر تجهيز رابط الرجوع. اتأكد من الاتصال واضغط «ارجع للتطبيق» عشان نجرّب تاني.");
+  appReturnNote(APP_HANDOFF_FAIL);
   appStartNonceTimer(user);
  });
 }
