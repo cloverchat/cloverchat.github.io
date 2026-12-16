@@ -1,9 +1,9 @@
 {
-  "version": 257,
-  "versionName": "5.37",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v257/CloverChat-v257.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v257.apk",
+  "version": 258,
+  "versionName": "5.38",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v258/CloverChat-v258.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v258.apk",
   "size": 2989547,
-  "md5": "ee07c6cc75c84811d7f02b137ed3b1d0",
-  "note": "صف التحديث بقى بيقول اسم الإصدار الجديد صح بدل ما كان بينزله فاضي"
+  "md5": "21a5cc4c8f88eb0f8911a873db1fb996",
+  "note": "زرار التحديث بقى تثبيت بعد ما الملف ينزل ويتأكد، وبيفتح المثبّت على طول، ومش بينزّل تاني"
 }
