@@ -1,9 +1,9 @@
 {
-  "version": 264,
-  "versionName": "5.44",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v264/CloverChat-v264.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v264.apk",
+  "version": 265,
+  "versionName": "5.45",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v265/CloverChat-v265.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v265.apk",
   "size": 3571179,
-  "md5": "a6f6df38f498ab79e41d0b29d5f4d6a1",
-  "note": "شريط آخر الصور بقى جوه الشيت من مكتبة الجهاز نفسها، الأحدث الأول، والمختار بإطار أخضر — والشيت بيكبر على قد الشريط، والسحب لفوق بيعمل تلاشي للمفاتيح."
+  "md5": "a2b7f283e4321783ab30b912295a29bc",
+  "note": "الكاميرا بقت بتفتح: خدمة CameraX اللي كانت ناقصة من المانيفست بقت معلنة. وقبل أندرويد 10 الشيت بيفتح بالشريط والمعرض من غير شريط كاميرا بدل ما يقع."
 }
