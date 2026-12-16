@@ -902,8 +902,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
  padding:26px;
  border-radius:28px;
 }
-#modal .modal-heading{margin-bottom:17px}
-#modal .profile-photo-wrap{margin:9px auto 23px}
+#modal .modal-heading{margin-bottom:12px}
+#modal .profile-photo-wrap{margin:9px auto 12px}
 #modal .profile-card input:not([type=file]),
 #modal .profile-card textarea{
  width:100%;
@@ -916,7 +916,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
  width:100%;
  margin-top:10px;
 }
-#modal #pSave{box-shadow:none}
+#modal #pSave{box-shadow:none;margin-top:8px}
+#modal .field-label{margin:10px 2px 5px}
+#modal .profile-card textarea{min-height:96px}
 @media(max-width:480px){
  #modal.modal{padding:10px}
  #modal .profile-card{
@@ -1325,7 +1327,7 @@ body{background:var(--bg)}
   /* البروفايل شاشة كاملة زي التطبيق، والتابات تحت باينة.
      المودال نفسه مبيتزحلقش: هو إطار بطول معروف، والكارت هو اللي بيتزحلق جواه.
      كده التمرير شغال باللمس على أي متصفح، ومش معتمد على dvh. */
-  #modal.modal{display:block;z-index:5;padding:0;overflow:hidden;background:#0d1916;backdrop-filter:none;
+  #modal.modal{display:block;z-index:7;padding:0;overflow:hidden;background:#0d1916;backdrop-filter:none;
     height:calc(100vh / var(--z));height:calc(100svh / var(--z));height:calc(100dvh / var(--z));max-height:calc(100vh / var(--z));max-height:calc(100dvh / var(--z));min-height:0}
   #modal .profile-card{width:100%;max-width:100%;max-height:100%;height:100%;min-height:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;padding:0 16px calc(96px + env(safe-area-inset-bottom));
     overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -1365,7 +1367,7 @@ body{background:var(--bg)}
   /* البروفايل شاشة كاملة: هيدرها ثابت ومساحة التابات محجوزة في آخرها */
   #modal.modal{overscroll-behavior:contain}
   #modal .profile-brand{position:sticky;top:0;z-index:6;background:#0d1916;box-shadow:0 1px 0 rgba(205,232,226,.10)}
-  #modal .profile-card{padding-bottom:calc(83px + env(safe-area-inset-bottom))}
+  #modal .profile-card{padding-bottom:16px}
   /* سطر الاصدار جوه نفس ارتفاع الهيدر الثابت: مفيش سطر زيادة ولا تداخل */
   .page-brand .brand-tx,.sidebar-header .brand-tx{justify-content:center}
   .page-brand .brand-ver{font-size:10px;line-height:1.1;margin-top:0}
