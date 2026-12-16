@@ -1,9 +1,9 @@
 {
-  "version": 267,
-  "versionName": "5.47",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v267/CloverChat-v267.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v267.apk",
+  "version": 268,
+  "versionName": "5.48",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v268/CloverChat-v268.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v268.apk",
   "size": 3571179,
-  "md5": "edc811ada7b9477a5c2347e787f09220",
-  "note": "شيت الصور بقى زي جوجل ماسدجز: الكاميرا هي الشيت نفسه من الحرف للحرف، والقفل فوق على اليمين، وصورة المعرض والتصوير وتبديل الكاميرا فوق المعاينة، والشريط في آخر الشيت، والسحب لفوق بيفتح منتقي النظام على الشاشة كلها."
+  "md5": "54be7e528c40f172b16900ef9dcf9f85",
+  "note": "شيت الصور بقى صف واحد فيه آخر صورك وتايل الكاميرا، والكاميرا بقت كاميرا التلفون نفسها وترجع الصورة للشات زي المعرض."
 }
