@@ -1,9 +1,9 @@
 {
-  "version": 263,
-  "versionName": "5.43",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v263/CloverChat-v263.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v263.apk",
-  "size": 3567083,
-  "md5": "33f1cf7f0b1d27c3dd95564ef9dfec78",
-  "note": "شيت الصور: شبكة المعرض بقت جوه الشيت من غير أي صلاحية، والسحب لفوق بيوسّعها، والكاميرا بتفتح فعلاً — ولو مش قادرة تفتح الشريط بيختفي بدل شاشة سودا."
+  "version": 264,
+  "versionName": "5.44",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v264/CloverChat-v264.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v264.apk",
+  "size": 3571179,
+  "md5": "a6f6df38f498ab79e41d0b29d5f4d6a1",
+  "note": "شريط آخر الصور بقى جوه الشيت من مكتبة الجهاز نفسها، الأحدث الأول، والمختار بإطار أخضر — والشيت بيكبر على قد الشريط، والسحب لفوق بيعمل تلاشي للمفاتيح."
 }
