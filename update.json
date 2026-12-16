@@ -1,9 +1,9 @@
 {
-  "version": 262,
-  "versionName": "5.42",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v262/CloverChat-v262.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v262.apk",
+  "version": 263,
+  "versionName": "5.43",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v263/CloverChat-v263.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v263.apk",
   "size": 3567083,
-  "md5": "be7b690aeea70bd02427b88ef564d0dc",
-  "note": "إصلاح وقفتين في شيت الصور: موارد مكتبة الكاميرا بقت في البناء، وكل الكلاسات المولّدة بقت بتدخل التطبيق."
+  "md5": "33f1cf7f0b1d27c3dd95564ef9dfec78",
+  "note": "شيت الصور: شبكة المعرض بقت جوه الشيت من غير أي صلاحية، والسحب لفوق بيوسّعها، والكاميرا بتفتح فعلاً — ولو مش قادرة تفتح الشريط بيختفي بدل شاشة سودا."
 }
