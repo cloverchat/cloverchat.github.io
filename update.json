@@ -1,9 +1,9 @@
 {
-  "version": 261,
-  "versionName": "5.41",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v261/CloverChat-v261.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v261.apk",
-  "size": 3448299,
-  "md5": "d86cdb2c58d8d788b18354d58c5a28ca",
-  "note": "إصلاح وقفة التطبيق اللي حصلت في 5.40: مكتبة الكاميرا كانت بتنادي دالة مش موجودة في نسخة lifecycle القديمة اللي جوه التطبيق."
+  "version": 262,
+  "versionName": "5.42",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v262/CloverChat-v262.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v262.apk",
+  "size": 3567083,
+  "md5": "be7b690aeea70bd02427b88ef564d0dc",
+  "note": "إصلاح وقفتين في شيت الصور: موارد مكتبة الكاميرا بقت في البناء، وكل الكلاسات المولّدة بقت بتدخل التطبيق."
 }
