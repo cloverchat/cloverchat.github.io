@@ -1,9 +1,9 @@
 {
-  "version": 259,
-  "versionName": "5.39",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v259/CloverChat-v259.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v259.apk",
-  "size": 3005931,
-  "md5": "7d0f6a072a2c343ea7e302b2a0ec94e1",
-  "note": "شيت واحد للصور: كاميرا حية فوق وشبكة صورك تحتها، و\"إلى اسم اللي بتبعتله\" — من غير ما التطبيق يشوف باقي صورك."
+  "version": 260,
+  "versionName": "5.40",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v260/CloverChat-v260.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v260.apk",
+  "size": 3448299,
+  "md5": "eec320ce3ab490e950ee8a07cd62ad50",
+  "note": "شيت الصور بقى زي جوجل ماسدجز: كاميرا حية كاملة الشاشة، وتحتها شيت معرضك ٣ في الصف، واسحب لفوق توسّعه. مافيش كاميرا النظام خالص."
 }
