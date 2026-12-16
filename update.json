@@ -1,9 +1,9 @@
 {
-  "version": 268,
-  "versionName": "5.48",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v268/CloverChat-v268.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v268.apk",
-  "size": 3571179,
-  "md5": "54be7e528c40f172b16900ef9dcf9f85",
-  "note": "شيت الصور بقى صف واحد فيه آخر صورك وتايل الكاميرا، والكاميرا بقت كاميرا التلفون نفسها وترجع الصورة للشات زي المعرض."
+  "version": 269,
+  "versionName": "5.49",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v269/CloverChat-v269.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v269.apk",
+  "size": 3575275,
+  "md5": "d083b1d1b9adf7704fbdbb6cf9259820",
+  "note": "صورة الملف الشخصي بقت شاشة لوحدها: الصورة كبيرة في النص، وفوقها رجوع والعنوان ومشاركة وقلم، والقلم بيفتح شيت فيه الكاميرا والمعرض."
 }
