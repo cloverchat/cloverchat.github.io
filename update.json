@@ -1,9 +1,9 @@
 {
-  "version": 269,
-  "versionName": "5.49",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v269/CloverChat-v269.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v269.apk",
-  "size": 3575275,
-  "md5": "d083b1d1b9adf7704fbdbb6cf9259820",
-  "note": "صورة الملف الشخصي بقت شاشة لوحدها: الصورة كبيرة في النص، وفوقها رجوع والعنوان ومشاركة وقلم، والقلم بيفتح شيت فيه الكاميرا والمعرض."
+  "version": 270,
+  "versionName": "5.50",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v270/CloverChat-v270.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v270.apk",
+  "size": 3579657,
+  "md5": "6fae7b180ab57ec594b0d1aaf9efb374",
+  "note": "شاشة الملف الشخصي بقت زي واتساب: شريط فيه رجوع والعنوان وعلامة صح، صورة دائرية بكاميرا صغيرة، وصفوف بخطوط رفيعة. وكمان التطبيق بقى بيتحقق من التحديث لوحده، ووقت التنزيل بيطلع إشعار بشريط تقدّم وزر إلغاء."
 }
