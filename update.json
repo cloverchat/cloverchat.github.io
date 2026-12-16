@@ -1,9 +1,9 @@
 {
-  "version": 255,
-  "versionName": "5.35",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v255/CloverChat-v255.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v255.apk",
+  "version": 256,
+  "versionName": "5.36",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v256/CloverChat-v256.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v256.apk",
   "size": 2989547,
-  "md5": "2b048530accbf3b385257e9ba0b9cd6e",
-  "note": "صورة الملف الشخصي بقت أكبر شوية، والباقي زي ما هو"
+  "md5": "ced77fcdc6d6e82098231e64db2f2b8c",
+  "note": "شاشة الملف الشخصي بقت ثابتة: مفيش تمرير جوه الشاشة، وكل حاجة ظاهرة"
 }
