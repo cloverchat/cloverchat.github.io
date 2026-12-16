@@ -1,9 +1,9 @@
 {
-  "version": 258,
-  "versionName": "5.38",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v258/CloverChat-v258.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v258.apk",
-  "size": 2989547,
-  "md5": "21a5cc4c8f88eb0f8911a873db1fb996",
-  "note": "زرار التحديث بقى تثبيت بعد ما الملف ينزل ويتأكد، وبيفتح المثبّت على طول، ومش بينزّل تاني"
+  "version": 259,
+  "versionName": "5.39",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v259/CloverChat-v259.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v259.apk",
+  "size": 3005931,
+  "md5": "7d0f6a072a2c343ea7e302b2a0ec94e1",
+  "note": "شيت واحد للصور: كاميرا حية فوق وشبكة صورك تحتها، و\"إلى اسم اللي بتبعتله\" — من غير ما التطبيق يشوف باقي صورك."
 }
