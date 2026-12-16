@@ -1,9 +1,9 @@
 {
-  "version": 260,
-  "versionName": "5.40",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v260/CloverChat-v260.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v260.apk",
+  "version": 261,
+  "versionName": "5.41",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v261/CloverChat-v261.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v261.apk",
   "size": 3448299,
-  "md5": "eec320ce3ab490e950ee8a07cd62ad50",
-  "note": "شيت الصور بقى زي جوجل ماسدجز: كاميرا حية كاملة الشاشة، وتحتها شيت معرضك ٣ في الصف، واسحب لفوق توسّعه. مافيش كاميرا النظام خالص."
+  "md5": "d86cdb2c58d8d788b18354d58c5a28ca",
+  "note": "إصلاح وقفة التطبيق اللي حصلت في 5.40: مكتبة الكاميرا كانت بتنادي دالة مش موجودة في نسخة lifecycle القديمة اللي جوه التطبيق."
 }
