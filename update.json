@@ -1,9 +1,9 @@
 {
-  "version": 250,
-  "versionName": "5.30",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v250/CloverChat-v250.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v250.apk",
+  "version": 251,
+  "versionName": "5.31",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v251/CloverChat-v251.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v251.apk",
   "size": 2985365,
-  "md5": "2d5ca8281e9f3e8c519e5fbf6b22e90a",
-  "note": "تسجيل الخروج بقى بيسألك الأول قبل ما تخرج."
+  "md5": "9610e44a480d3e0ba93d8329d830e4ad",
+  "note": "لو نافذة تأكيد الخروج نفسها فشلت، التطبيق مايعملش خروج: الجلسة بتفضل زي ما هي"
 }
