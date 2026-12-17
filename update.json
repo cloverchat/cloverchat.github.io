@@ -1,9 +1,9 @@
 {
-  "version": 280,
-  "versionName": "5.60",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v280/CloverChat-v280.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v280.apk",
+  "version": 281,
+  "versionName": "5.61",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v281/CloverChat-v281.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v281.apk",
   "size": 3587849,
-  "md5": "af8c11c15dac251eccfd68ebf713be69",
-  "note": "التطبيق كان بيقفل عند الفتح في التحديث اللي فات، وده اتصلح. وتحديث التطبيق بقى يفتح المثبّت على طول من غير ما يسألك تفتحه بإيه. وزرارين تغيير الصورة بقوا في صف واحد تحت الصورة: كاميرا وبعدها قلم."
+  "md5": "d36c259b8713da5f9e30de5239757919",
+  "note": "شارة الكاميرا رجعت جوه الصورة زي الأول، والقلم بقى في شاشة الصورة الكبيرة. وصلّحنا جملة شاشة الدخول اللي كانت النقطة فيها في أول السطر بدل آخره."
 }
