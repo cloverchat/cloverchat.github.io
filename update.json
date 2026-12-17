@@ -1,9 +1,9 @@
 {
-  "version": 278,
-  "versionName": "5.58",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v278/CloverChat-v278.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v278.apk",
+  "version": 280,
+  "versionName": "5.60",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v280/CloverChat-v280.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v280.apk",
   "size": 3587849,
-  "md5": "c3fe752f49d362e0fae450ba76c2690b",
-  "note": "لما تختار صورة جديدة بقت بتتحفظ على طول من غير ما تدوس حفظ. وشارة الكاميرا الخضرا رجعت زي الأول ومعاها قلم، والاتنين بيفتحوا اختيارين: الكاميرا أو المعرض. وزرار الرجوع في شاشة الصورة بيرجعك للي جيت منه. والتطبيق بقى ينفع يتحوّل لكارت الذاكرة من إعدادات الموبايل."
+  "md5": "af8c11c15dac251eccfd68ebf713be69",
+  "note": "التطبيق كان بيقفل عند الفتح في التحديث اللي فات، وده اتصلح. وتحديث التطبيق بقى يفتح المثبّت على طول من غير ما يسألك تفتحه بإيه. وزرارين تغيير الصورة بقوا في صف واحد تحت الصورة: كاميرا وبعدها قلم."
 }
