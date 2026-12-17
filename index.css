@@ -130,6 +130,15 @@ textarea{resize:vertical;min-height:85px}
 .av{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover;background:#20373d;border:1px solid rgba(255,255,255,.08)}
 .row .t{flex:1;min-width:0;text-align:right}
 .row .av{width:41px;height:41px}
+/* سكيلتون للقايمة وهي بتفتح: صفوف بنفس مقاس الصفوف الحقيقية، فمفيش قفزة لما توصل البيانات */
+.sk-row{display:flex;align-items:center;gap:11px;padding:12px 11px;margin:3px 0}
+.sk-av{width:41px;height:41px;border-radius:50%;background:rgba(255,255,255,.07);flex:none}
+.sk-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+.sk-l1{width:42%;height:11px;border-radius:6px;background:rgba(255,255,255,.085)}
+.sk-l2{width:68%;height:10px;border-radius:6px;background:rgba(255,255,255,.05)}
+.sk-row,.sk-av,.sk-l1,.sk-l2{animation:skPulse 1.15s ease-in-out infinite}
+@keyframes skPulse{0%,100%{opacity:.55}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sk-row,.sk-av,.sk-l1,.sk-l2{animation:none}}
 .row .t b{font-size:.81rem;font-weight:800;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .l{color:var(--muted);font-size:.69rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 .row small{font-size:.63rem;color:var(--muted);white-space:nowrap}

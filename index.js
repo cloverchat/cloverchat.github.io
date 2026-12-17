@@ -862,9 +862,58 @@ const DELETED_NAME="حساب محذوف";
 function realName(u){return u&&u.name&&u.name!==DELETED_NAME?u.name:"";}
 function realPhoto(u){return u&&u.photo?u.photo:"";}
 
-async function getUser(uid){
+/* كاش البروفايلات في المتصفح: القايمة بتقرا بروفايل كل محادثة من الداتابيز،
+   والكاش القديم كان في الرام بس فكل فتح جديد بيدفع نفس التكلفة.
+   بنعرض من الكاش فورًا وبنحدّث في الخلفية، فالاسم أو الصورة لو اتغيروا يبانوا على طول. */
+const UPC_TTL=7*86400000;
+/* البروفايل اللي اتقرا قريب مش محتاج قراءة تانية: ده اللي بيخلّي إعادة الفتح من غير أي طلب */
+const UPC_FRESH=30*60000;
+function upcKey(){return "cc_up_"+((me&&me.uid)||"anon");}
+function upcAll(){try{return JSON.parse(localStorage.getItem(upcKey())||"{}")||{};}catch(e){return {};}}
+function upcGet(uid){
+ try{
+  const e=upcAll()[uid];
+  if(!e||!e.u||!e.u.name)return null;
+  if(Date.now()-(e.t||0)>UPC_TTL)return null;
+  return e.u;
+ }catch(e){return null;}
+}
+function upcAge(uid){try{const e=upcAll()[uid];return e?Date.now()-(e.t||0):1e12;}catch(e){return 1e12;}}
+function upcPut(uid,u){
+ try{
+  if(!u||!u.name)return;
+  const a=upcAll();a[uid]={u:u,t:Date.now()};
+  const ks=Object.keys(a);
+  if(ks.length>400){ks.sort((x,y)=>(a[x].t||0)-(a[y].t||0)).slice(0,ks.length-400).forEach(k=>{delete a[k];});}
+  localStorage.setItem(upcKey(),JSON.stringify(a));
+ }catch(e){}
+}
+function patchChatRow(chatId,user){
+ try{
+  const row=document.querySelector('.row[data-chat-id="'+String(chatId).replace(/"/g,'')+'"]');
+  if(!row||!user)return;
+  const nm=row.querySelector("b");if(nm&&user.name)nm.textContent=user.name;
+  const av=row.querySelector("img.av");if(av&&user.photo)av.src=user.photo;
+ }catch(e){}
+}
+async function getUser(uid,onFresh){
  if(!uid)throw new Error("معرف المستخدم غير صالح");
  if(!cache[uid]){
+  const hit=upcGet(uid);
+  if(hit){
+   cache[uid]=hit;
+   if(upcAge(uid)<UPC_FRESH)return hit;
+   /* التحديث في الخلفية: مفيش انتظار، ولو الاسم أو الصورة اتغيروا بنبلّغ اللي طلب */
+   db.ref("users/"+uid).once("value").then(s2=>{
+    const data=s2.val()||{};
+    if(!data.name)return;
+    const fresh={uid,...data,name:data.name,photo:data.photo||"",username:data.username||""};
+    const changed=fresh.name!==hit.name||fresh.photo!==hit.photo||fresh.username!==hit.username;
+    cache[uid]=fresh;upcPut(uid,fresh);
+    if(changed&&typeof onFresh==="function")onFresh(fresh);
+   }).catch(()=>{});
+   return hit;
+  }
   const s=await db.ref("users/"+uid).once("value");
   const data=s.val()||{};
   const entry={
@@ -875,7 +924,7 @@ async function getUser(uid){
    username:data.username||""
   };
   /* بنخزّن بس البروفايل اللي فيه اسم حقيقي، عشان البديل ما يثبتش في الكاش */
-  if(entry.name)cache[uid]=entry;
+  if(entry.name){cache[uid]=entry;upcPut(uid,entry);}
   else return {uid,name:DELETED_NAME,photo:"",username:entry.username};
  }
  return cache[uid];
@@ -2180,8 +2229,24 @@ function clearChatNotifications(chatId){
  }catch(e){}
 }
 
+/* سكيلتون القايمة: بيتشال أول ما أول صف حقيقي يترسم */
+function chatListSkeleton(){
+ const box=$("chatList");
+ if(!box||box.querySelector(".row")||box.querySelector(".sk-row"))return;
+ const f=document.createDocumentFragment();
+ for(let i=0;i<5;i++){
+  const r=document.createElement("div");r.className="sk-row";r.setAttribute("aria-hidden","true");
+  const a=document.createElement("div");a.className="sk-av";
+  const t=document.createElement("div");t.className="sk-t";
+  const l1=document.createElement("div");l1.className="sk-l1";
+  const l2=document.createElement("div");l2.className="sk-l2";
+  t.append(l1,l2);r.append(a,t);f.append(r);
+ }
+ box.replaceChildren(f);
+}
 function watchList(){
  if(listRef)listRef.off();
+ chatListSkeleton();
  listRef=db.ref("userChats/"+me.uid);
  listRef.on("value",async s=>{
   const renderId=++listRenderToken,box=$("chatList");
@@ -2195,7 +2260,7 @@ function watchList(){
    Notify.check(items);
    try{markListReceipts(items);}catch(e){console.warn("receipts list",e);}
    const resolved=await Promise.all(items.map(async item=>{
-    try{return {item,user:await getUser(item.with)};}
+    try{return {item,user:await getUser(item.with,u=>patchChatRow(item.id,u))};}
     catch(e){console.error("تعذر تحميل المستخدم:",item.with,e);return {item,user:{uid:item.with,name:"مستخدم",photo:"",username:""}};}
    }));
    if(renderId!==listRenderToken||!me||!$("chatList"))return;
@@ -2205,7 +2270,7 @@ function watchList(){
    const g=generalRowEl(cur==="__global");fragment.append(g);
    for(const {item,user} of resolved){
     const row=document.createElement("div");row.className="row"+(item.id===cur?" on":"");row.dataset.chatId=item.id;
-    const av=document.createElement("img");av.className="av";av.src=user.photo||initialAvatar(user.name,44);av.alt="";av.onerror=()=>av.src=initialAvatar(user.name,44);
+    const av=document.createElement("img");av.className="av";av.loading="lazy";av.decoding="async";av.src=user.photo||initialAvatar(user.name,44);av.alt="";av.onerror=()=>av.src=initialAvatar(user.name,44);
     const t=document.createElement("div");t.className="t";
     const nm=document.createElement("b");nm.textContent=user.name||user.username||"مستخدم";
     const last=document.createElement("div");last.className="l";last.textContent=item.last||"";
@@ -2293,7 +2358,7 @@ function buildLinkCard(raw){
    const yc=document.createElement("a");
    yc.className="wa-card wa-card-yt";yc.href=raw;yc.target="_blank";yc.rel="noopener noreferrer";yc.dir="rtl";
    const im=document.createElement("img");
-   im.src="https://i.ytimg.com/vi/"+vid+"/hqdefault.jpg";
+   im.loading="lazy";im.decoding="async";im.src="https://i.ytimg.com/vi/"+vid+"/hqdefault.jpg";
    im.alt="";im.loading="lazy";im.referrerPolicy="no-referrer";
    im.onerror=()=>{im.style.display="none";};
    const yb=document.createElement("span");yb.className="wa-card-body";
@@ -2579,7 +2644,7 @@ function renderAIMessage(rec){
  if(msg.key)line.dataset.messageId=msg.key;
  line.style.touchAction="pan-y";
  const av=document.createElement("img");
- av.className="message-avatar";
+ av.className="message-avatar";av.decoding="async";
  av.src=mine?(prof?.photo||initialAvatar(prof?.name,64)):LOGO;
  av.alt=mine?"أنت":"Clover AI";
  const d=document.createElement("div");
