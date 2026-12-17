@@ -1,9 +1,9 @@
 {
-  "version": 271,
-  "versionName": "5.51",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v271/CloverChat-v271.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v271.apk",
+  "version": 272,
+  "versionName": "5.52",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v272/CloverChat-v272.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v272.apk",
   "size": 3583753,
-  "md5": "906d07ddda5fc2b6240454dfae4a86f9",
-  "note": "شاشة الملف الشخصي اتصلحت: بقت شاشة كاملة بشريط فيه رجوع والعنوان وعلامة صح، وصورة دائرية كبيرة عليها كاميرا صغيرة، وتلات صفوف (الاسم، نبذة عنك، اسم المستخدم) كل واحد بعنوانه وقلمه وخط رفيع، والقيم كلها على اليمين. مفيش علامة استفهام في الصورة، والكيبورد مش بيفتح لوحده لما الشاشة تفتح."
+  "md5": "832fbd51efe3ac7c927724472ed77697",
+  "note": "الكاميرا بقت شغالة: زرار الكاميرا في شيت المرفقات بقى بيظهر، وبيفتح كاميرا الموبايل، والصورة بترجع للتطبيق بدل ما كانت بتضيع في السكوت. وكمان التطبيق بقى بيقولك بهدوء لما مفيش نت، ومش بيستنى 45 ثانية على شبكة واقعة."
 }
