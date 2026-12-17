@@ -1,9 +1,9 @@
 {
-  "version": 273,
-  "versionName": "5.53",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v273/CloverChat-v273.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v273.apk",
+  "version": 274,
+  "versionName": "5.54",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v274/CloverChat-v274.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v274.apk",
   "size": 3583753,
-  "md5": "979fdc1ed5d29b7cc49403fd5b27a67a",
-  "note": "صفحة الملف الشخصي رجعت زي ما كانت: الصناديق الغامقة والعنوان فوق كل واحد وزرار الحفظ الأخضر تحت. والكاميرا شغالة: زرار الكاميرا بيظهر وبيفتح كاميرا الموبايل والصورة بترجع للتطبيق. والتطبيق بيقولك بهدوء لما مفيش نت من غير ما يعلّق."
+  "md5": "d4b75903d2a4237781035f5107102bc1",
+  "note": "صفحة الملف الشخصي بقت تفتح عادي من غير ما التطبيق يقفل. وسطر «مفيش نت» بقى ما يظهرش غير لما النت يقطع فعلاً مرتين ورا بعض، فمش هيقولك مفيش نت وانت متصل."
 }
