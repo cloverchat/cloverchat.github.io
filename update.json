@@ -1,9 +1,9 @@
 {
-  "version": 281,
-  "versionName": "5.61",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v281/CloverChat-v281.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v281.apk",
+  "version": 282,
+  "versionName": "5.62",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v282/CloverChat-v282.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v282.apk",
   "size": 3587849,
-  "md5": "d36c259b8713da5f9e30de5239757919",
-  "note": "شارة الكاميرا رجعت جوه الصورة زي الأول، والقلم بقى في شاشة الصورة الكبيرة. وصلّحنا جملة شاشة الدخول اللي كانت النقطة فيها في أول السطر بدل آخره."
+  "md5": "1b402d2d96dd8c0af939b338a0c6163b",
+  "note": "النقطة في جملة شاشة الدخول بقت بعد اسم CloverChat زي ما لازم، وشارة الكاميرا في ركن الصورة والقلم في شاشة الصورة الكبيرة زي 281."
 }
