@@ -1,9 +1,9 @@
 {
-  "version": 276,
-  "versionName": "5.56",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v276/CloverChat-v276.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v276.apk",
+  "version": 277,
+  "versionName": "5.57",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v277/CloverChat-v277.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v277.apk",
   "size": 3587849,
-  "md5": "f0eb5cf35046bf7f85d7be8ec6a465f2",
-  "note": "صورة الملف الشخصي بقت بتظهر بحجمها الأصلي وبإطار مربع بحواف مدوّرة بسيطة، ومن غير زرار مشاركة."
+  "md5": "e5d6a1b83ec9c6a843b71a31df6eb55e",
+  "note": "زرار تغيير الصورة بقى بيفتح اختيارين واضحين: الكاميرا أو المعرض. وصورة الملف الشخصي بتظهر بحجمها الأصلي وبإطار مربع بحواف مدوّرة، ومن غير زرار مشاركة."
 }
