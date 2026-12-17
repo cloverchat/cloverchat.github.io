@@ -2777,6 +2777,10 @@ async function openChat(uid){
      والترتيب بالوقت هنا في الصفحة، والعرض بيقف على آخر رسالة. */
   let renderQueue=Promise.resolve(),pinned=true,initialDone=false,initialTimer=null,pinFrame=0;
   const seen=new Set(),order=[];
+  /* زي واتساب: آخر صفحة رسائل بس عند الفتح، والأقدم بتتجاب لما يوصل لفوق */
+  const PAGE=40;
+  let pagingOlder=false,noMoreOlder=false;
+  const pagedIn=new Set();
   /* الكاش: رسائل المحادثة دي اللي محفوظة من آخر مرة، بتتعرض فورًا قبل أي شبكة */
   const roomKey=G?"__global":cur;
   const cachedRoom=msgCacheRoom(roomKey);
@@ -2809,6 +2813,7 @@ async function openChat(uid){
     pinFrame=0;
     if(!stillOpen())return;
     pinned=box.scrollHeight-box.scrollTop-box.clientHeight<120;
+    if(initialDone&&box.scrollTop<90&&box.scrollHeight>box.clientHeight+60)loadOlder();
    });
   };
   box.addEventListener("scroll",box._ccScroll,{passive:true});
@@ -2918,15 +2923,48 @@ async function openChat(uid){
    },()=>{});
    msgRef.on("child_removed",s=>{
     if(!stillOpen())return;
-    const ci=liveEntries.findIndex(x=>x.k===s.key);
-    if(ci>=0){liveEntries.splice(ci,1);scheduleCacheSave();}
-    seen.delete(s.key);
-    const i=order.findIndex(x=>x.key===s.key);
-    if(i>=0){order[i].el.remove();order.splice(i,1);}
+    const goneKey=s.key;
+    /* الرسالة ممكن تخرج من نافذة آخر صفحة لما تيجي رسالة جديدة: مش اتمسحت.
+       بنسأل عليها مرة واحدة، وبنشيلها من الشاشة بس لو اتمسحت فعلًا. */
+    roomRef.child(goneKey).once("value").then(sn=>{
+     if(sn.val())return;
+     if(!stillOpen())return;
+     const ci=liveEntries.findIndex(x=>x.k===goneKey);
+     if(ci>=0){liveEntries.splice(ci,1);scheduleCacheSave();}
+     seen.delete(goneKey);
+     const i=order.findIndex(x=>x.key===goneKey);
+     if(i>=0){order[i].el.remove();order.splice(i,1);}
+    }).catch(()=>{});
    });
   }
-  msgRef=G?db.ref("chat"):db.ref("chats/"+cur+"/messages");
+  const roomRef=G?db.ref("chat"):db.ref("chats/"+cur+"/messages");
+  msgRef=roomRef.orderByChild("time").limitToLast(PAGE);
   attachMessages();
+  async function loadOlder(){
+   if(pagingOlder||noMoreOlder||!stillOpen())return;
+   const oldest=order.length?order[0].time:0;
+   if(!oldest)return;
+   pagingOlder=true;
+   const beforeH=box.scrollHeight,fromTop=box.scrollTop;
+   try{
+    const snap=await roomRef.orderByChild("time").endAt(oldest-1).limitToLast(PAGE).once("value");
+    const rows=[];
+    snap.forEach(c=>{rows.push({key:c.key,v:c.val()});});
+    if(!rows.length){noMoreOlder=true;return;}
+    for(const r of rows){
+     if(!r.v||seen.has(r.key))continue;
+     seen.add(r.key);pagedIn.add(r.key);
+     cacheRemember(r.key,r.v);
+     renderQueue=renderQueue.then(()=>renderChatMessage({key:r.key,val:()=>r.v},{cache:true})).catch(()=>{});
+    }
+    await renderQueue;
+    if(!stillOpen())return;
+    /* العميل مايتحركش: بنرجّع مكانه بنفس الفرق */
+    box.scrollTop=box.scrollHeight-beforeH+fromTop;
+   }catch(e){
+    console.warn("older page failed",e);noMoreOlder=true;
+   }finally{pagingOlder=false;}
+  }
   setTimeout(finishInitial,1500);
   async function renderChatMessage(s,opts){
    if(!stillOpen())return;
