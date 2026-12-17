@@ -977,6 +977,49 @@ const fmt=t=>t?new Date(t).toLocaleTimeString("ar-EG",{
 /* العلامات زي التطبيق بالظبط: ✓ اتبعتت، ✓✓ وصلت، ✓✓ زرقا اتقرأت، و⏳ وهي بتتبعت.
    نفس حقول التطبيق dlv / rd ونفس لونه الأزرق #4DA3FF. */
 const pendingMsgs=new Set();
+/* ===== طابور الرسائل اللي اتكتبت من غير نت =====
+   في تخزين حقيقي (localStorage) مش في كاش، ومفيش حد أقصى: رسالة مستنية عمرها ما تتشال. */
+const OUTBOX_KEY="cc_outbox_v1";
+let outboxBusy=false,echoMessage=null;
+function outboxAll(){try{const a=JSON.parse(localStorage.getItem(OUTBOX_KEY)||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}}
+function outboxSave(a){try{localStorage.setItem(OUTBOX_KEY,JSON.stringify(a));return true;}catch(e){console.warn("outbox save",e);return false;}}
+function outboxAdd(item){
+ const a=outboxAll();
+ if(a.some(x=>x&&x.id===item.id))return;
+ a.push(item);outboxSave(a);
+}
+function outboxDrop(id){outboxSave(outboxAll().filter(x=>x&&x.id!==id));}
+function isNetErr(err){
+ try{if(navigator.onLine===false)return true;}catch(e){}
+ const raw=String((err&&(err.code||err.message))||"");
+ return /network|offline|unavailable|timeout|disconnected|connection|failed to get/i.test(raw);
+}
+async function flushOutbox(){
+ if(outboxBusy)return;
+ if(!me||!me.uid)return;            /* مفيش حساب داخل: منبعتش باسم حد */
+ outboxBusy=true;
+ try{
+  for(const it of outboxAll()){
+   if(!it||!it.id||it.failed)continue;
+   try{
+    if(it.global)await db.ref("chat/"+it.id).set(it.payload);
+    else await db.ref().update(it.up);
+    outboxDrop(it.id);pendingMsgs.delete(it.id);
+    try{refreshStamp(it.id);}catch(e){}
+   }catch(err){
+    if(isNetErr(err))break;              /* لسه مفيش نت: الباقي يستنى */
+    /* فشل مش بسبب الشبكة (صلاحيات مثلًا): الرسالة تفضل في الطابور، متتسمحش ولا تتشال */
+    outboxSave(outboxAll().map(x=>(x&&x.id===it.id)?{...x,failed:true}:x));
+    pendingMsgs.delete(it.id);
+    try{refreshStamp(it.id);}catch(e){}
+    try{showSendFailure(it.id,it.global?"__global":it.chat,it.global?it.payload:(it.up||{})["chats/"+it.chat+"/messages/"+it.id],err);}catch(e){}
+   }
+  }
+ }finally{outboxBusy=false;}
+}
+try{
+ if(navigator.onLine!==false&&outboxAll().length)setTimeout(()=>{flushOutbox();},1500);
+}catch(e){}
 /* الرسالة اللي ما اتبعتتش: علامة واضحة تحت الفقاعة، وإعادة محاولة أو حذف — مش ⏳ للأبد */
 function showSendFailure(id,chatId,m,err){
  const line=messageLine(id);
@@ -2247,6 +2290,7 @@ function chatListSkeleton(){
 function watchList(){
  if(listRef)listRef.off();
  chatListSkeleton();
+ try{if(outboxAll().length)setTimeout(()=>{flushOutbox();},900);}catch(e){}
  listRef=db.ref("userChats/"+me.uid);
  listRef.on("value",async s=>{
   const renderId=++listRenderToken,box=$("chatList");
@@ -2937,9 +2981,21 @@ async function openChat(uid){
     }).catch(()=>{});
    });
   }
+  /* الرسائل المستنية في الطابور بتتعرض في المحادثة وهي مستنية، وبتفضل بعد أي إعادة تحميل */
+  echoMessage=(key,val)=>{try{renderQueue=renderQueue.then(()=>renderChatMessage({key:key,val:()=>val},{cache:true})).catch(()=>{});}catch(e){}};
   const roomRef=G?db.ref("chat"):db.ref("chats/"+cur+"/messages");
   msgRef=roomRef.orderByChild("time").limitToLast(PAGE);
   attachMessages();
+  try{
+   const queued=outboxAll().filter(it=>it&&it.id&&(G?it.global:(it.chat===cur)));
+   for(const it of queued){
+    const payload=it.global?it.payload:((it.up||{})["chats/"+it.chat+"/messages/"+it.id]);
+    if(!payload)continue;
+    pendingMsgs.add(it.id);
+    seen.add(it.id);
+    echoMessage(it.id,payload);
+   }
+  }catch(e){}
   async function loadOlder(){
    if(pagingOlder||noMoreOlder||!stillOpen())return;
    const oldest=order.length?order[0].time:0;
@@ -3096,7 +3152,15 @@ async function push(m){
   if(r&&r.key){
    pendingMsgs.add(r.key);
    const payload={uid:sender.uid,name:senderProfile.name||"مستخدم",photo:senderProfile.photo||"",...m,time:TS()};
-   Promise.resolve(r).then(()=>{pendingMsgs.delete(r.key);refreshStamp(r.key);},err=>{pendingMsgs.delete(r.key);refreshStamp(r.key);showSendFailure(r.key,"__global",payload,err);});
+   Promise.resolve(r).then(()=>{pendingMsgs.delete(r.key);refreshStamp(r.key);},err=>{
+    if(isNetErr(err)){
+     outboxAdd({id:r.key,global:true,payload:payload,ts:Date.now()});
+     if(echoMessage)echoMessage(r.key,payload);
+     refreshStamp(r.key);
+     return;
+    }
+    pendingMsgs.delete(r.key);refreshStamp(r.key);showSendFailure(r.key,"__global",payload,err);
+   });
   }
   notifyNow("");return r;
  }
@@ -3110,10 +3174,18 @@ async function push(m){
   await db.ref().update(up);
  }catch(err){
   ok=false;
+  if(isNetErr(err)){
+   /* اتكتبت من غير نت: بتستنى في الطابور بالعربية اللي جوه المحادثة، وبتتبعت لوحدها */
+   const payload=up["chats/"+targetChat+"/messages/"+id];
+   outboxAdd({id:id,chat:targetChat,peer:targetPeer.uid,up:up,ts:Date.now()});
+   if(echoMessage)echoMessage(id,payload);
+   refreshStamp(id);
+   toast("مفيش نت — الرسالة هتتبعت لوحدها لما يرجع");
+   return;
+  }
   showSendFailure(id,targetChat,up["chats/"+targetChat+"/messages/"+id],err);
  }finally{
-  pendingMsgs.delete(id);
-  refreshStamp(id);
+  if(ok){pendingMsgs.delete(id);refreshStamp(id);}
  }
  if(!ok)return;
  notifyNow(targetPeer.uid);
@@ -3556,7 +3628,7 @@ function netLine(show,text){
  if(text)el.textContent=text;
  document.body.classList.add("net-down");
 }
-window.addEventListener("online",()=>netLine(false));
+window.addEventListener("online",()=>{netLine(false);try{flushOutbox();}catch(e){}});
 window.addEventListener("offline",()=>netLine(true,"النت قطع — الرسائل هتتبعت لما يرجع"));
 try{netLine(!navigator.onLine,"النت قطع — الرسائل هتتبعت لما يرجع");}catch(e){}
 window.addEventListener("error",e=>{

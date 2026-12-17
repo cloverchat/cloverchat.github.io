@@ -5,12 +5,16 @@ try{
   importScripts("https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js","https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js");
 }catch(e){}
 
-const CACHE="cloverchat-20261215-136";
+const CACHE="cloverchat-20261215-137";
 /* كاش صور منفصل وثابت الإصدار: صورة نزلت مرة مش بتتنزّل تاني، والكاش محدود العدد */
 const IMG_CACHE="cloverchat-img-v1";
 const IMG_MAX=160;
 const LOGO="https://cloverchat.github.io/assets/images/cloverchat.webp";
-const SHELL=["./","./index.html","./index.css?v=20261213-89","./index.js?v=20261213-89","./store.js?v=20261213-89","./assets/images/cloverchat.webp","./assets/fonts/Tajawal-Regular.ttf","./assets/fonts/Tajawal-Bold.ttf","./assets/fonts/Tajawal-ExtraBold.ttf"];
+/* رقم النسخة بييجي من نفس الرابط اللي الصفحة بتحمّل بيه الـ sw، فمستحيل يتفرّقوا:
+   لو الـ sw اتسجّل بـ ?v=136 يبقى الكاش بيحفظ ملفات 136 بالظبط. */
+const V=(()=>{try{return (new URL(self.location.href)).searchParams.get("v")||"";}catch(e){return "";}})();
+const withV=u=>V?(u+"?v="+V):u;
+const SHELL=["./","./index.html",withV("./index.css"),withV("./index.js"),withV("./store.js"),"./assets/images/cloverchat.webp","./assets/fonts/Tajawal-Regular.ttf","./assets/fonts/Tajawal-Bold.ttf","./assets/fonts/Tajawal-ExtraBold.ttf"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>null)))).then(()=>self.skipWaiting()));
 });
