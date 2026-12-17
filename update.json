@@ -1,9 +1,9 @@
 {
-  "version": 272,
-  "versionName": "5.52",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v272/CloverChat-v272.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v272.apk",
+  "version": 273,
+  "versionName": "5.53",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v273/CloverChat-v273.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v273.apk",
   "size": 3583753,
-  "md5": "832fbd51efe3ac7c927724472ed77697",
-  "note": "الكاميرا بقت شغالة: زرار الكاميرا في شيت المرفقات بقى بيظهر، وبيفتح كاميرا الموبايل، والصورة بترجع للتطبيق بدل ما كانت بتضيع في السكوت. وكمان التطبيق بقى بيقولك بهدوء لما مفيش نت، ومش بيستنى 45 ثانية على شبكة واقعة."
+  "md5": "979fdc1ed5d29b7cc49403fd5b27a67a",
+  "note": "صفحة الملف الشخصي رجعت زي ما كانت: الصناديق الغامقة والعنوان فوق كل واحد وزرار الحفظ الأخضر تحت. والكاميرا شغالة: زرار الكاميرا بيظهر وبيفتح كاميرا الموبايل والصورة بترجع للتطبيق. والتطبيق بيقولك بهدوء لما مفيش نت من غير ما يعلّق."
 }
