@@ -1,9 +1,9 @@
 {
-  "version": 274,
-  "versionName": "5.54",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v274/CloverChat-v274.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v274.apk",
-  "size": 3583753,
-  "md5": "d4b75903d2a4237781035f5107102bc1",
-  "note": "صفحة الملف الشخصي بقت تفتح عادي من غير ما التطبيق يقفل. وسطر «مفيش نت» بقى ما يظهرش غير لما النت يقطع فعلاً مرتين ورا بعض، فمش هيقولك مفيش نت وانت متصل."
+  "version": 275,
+  "versionName": "5.55",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v275/CloverChat-v275.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v275.apk",
+  "size": 3587849,
+  "md5": "d9a0a42275432f9823bdea4ad1f2e3e0",
+  "note": "جهات الاتصال بقت بتوريك اسم صاحب الرقم زي ما هو محفوظ في موبايلك بين قوسين جنب اسم الحساب، ولو الرقم مش عندك مفيش قوسين خالص. وصفحة الملف الشخصي بتفتح عادي من غير ما التطبيق يقفل، وسطر «مفيش نت» ما بقاش يظهر وانت متصل."
 }
