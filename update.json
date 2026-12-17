@@ -1,9 +1,9 @@
 {
-  "version": 282,
-  "versionName": "5.62",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v282.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v282/CloverChat-v282.apk",
-  "size": 3587849,
-  "md5": "1b402d2d96dd8c0af939b338a0c6163b",
-  "note": "النقطة في جملة شاشة الدخول بقت بعد اسم CloverChat زي ما لازم، وشارة الكاميرا في ركن الصورة والقلم في شاشة الصورة الكبيرة زي 281."
+  "version": 283,
+  "versionName": "5.63",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v283.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v283/CloverChat-v283.apk",
+  "size": 3591945,
+  "md5": "b29ea52b28885e73067755e907fd6886",
+  "note": "شارة الكاميرا بقت دايرة خضرا مليانة والكاميرا البيضا جواها، وصورة الملف الشخصي في الشريط السفلي بقت صورتك بدل الحرف."
 }
