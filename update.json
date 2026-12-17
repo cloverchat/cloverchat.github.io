@@ -1,9 +1,9 @@
 {
-  "version": 284,
-  "versionName": "5.64",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v284.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v284/CloverChat-v284.apk",
+  "version": 285,
+  "versionName": "5.65",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v285.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v285/CloverChat-v285.apk",
   "size": 3591945,
-  "md5": "2603c76354257b63558f283588c7d7cc",
-  "note": "شارة الكاميرا بقت دايرة خضرا مليانة والكاميرا البيضا جواها، ومقاسها تلت الصورة. وصورة التاب بقت بتتحمّل من نفس مكان صورة الملف الشخصي."
+  "md5": "9bef100d27c73377ccd2178b0174cd1a",
+  "note": "شارة الكاميرا بقت دايرة خضرا مليانة فعلاً. وصفحة الصورة الكبيرة بقت بتحمّل صورتك. والتحديث مابقاش يعرض إصدار إنت شغال عليه أصلاً، والاسم من جهات الاتصال بقى جنب اسم الحساب بين قوسين."
 }
