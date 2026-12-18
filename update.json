@@ -1,9 +1,9 @@
 {
-  "version": 293,
-  "versionName": "5.73",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v293.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v293/CloverChat-v293.apk",
+  "version": 294,
+  "versionName": "5.74",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v294.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v294/CloverChat-v294.apk",
   "size": 3596041,
-  "md5": "b48c3d7a6086157aaeff1f0b0f7110b4",
-  "note": "شيلنا صلاحيتين من التطبيق مالهمش لازمة أصلاً (إدارة حساب الجهاز)، فبقى بيطلب 11 صلاحية بس. مفيش أي تغيير تاني في التحديث ده."
+  "md5": "371c31d5db7167abf418758f53883e25",
+  "note": "شارة الكاميرا في صفحة الملف الشخصي والقلم في شاشة الصورة بقوا الاتنين بيفتحوا قائمة فيها الكاميرا أو المعرض، والضغط على الصورة نفسها مبيعملش حاجة. مفيش أي تغيير تاني في التحديث ده."
 }
