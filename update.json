@@ -1,9 +1,9 @@
 {
-  "version": 287,
-  "versionName": "5.67",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v287.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v287/CloverChat-v287.apk",
-  "size": 3591945,
-  "md5": "358bc8aa1fd74fb3430efdd7bbdf8765",
-  "note": "صورة الملف الشخصي الكبيرة بقت بتفتح. والحساب بقى ليه نشاط مصادقة عشان يظهر في إدارة الحسابات. وصورتك في الشريط مابقتش تقلب حرف لما تتنقل بين التابات."
+  "version": 288,
+  "versionName": "5.68",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v288.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v288/CloverChat-v288.apk",
+  "size": 3596041,
+  "md5": "5794c6184c125d0a82c6bdecc90a5807",
+  "note": "إصلاح ظهور الحساب في إدارة الحسابات: اسم النوع بقى مورد نصي، ونشاط المصادقة بيكمّل عقد النظام. وفي شاشة الإعدادات تقرير بحالة الحساب عشان تشوفها."
 }
