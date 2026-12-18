@@ -1,9 +1,9 @@
 {
-  "version": 295,
-  "versionName": "5.75",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v295.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v295/CloverChat-v295.apk",
+  "version": 296,
+  "versionName": "5.76",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v296.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v296/CloverChat-v296.apk",
   "size": 3596041,
-  "md5": "26ab1b350ac73c5e418cd697209ee459",
-  "note": "صفحة الملف الشخصي بقت بتتحرك فوق وتحت لما المحتوى يطول، وشريط التابات تحت بيفضل مكانه. مفيش أي تغيير تاني في التحديث ده."
+  "md5": "ebcc9e8ffd4f1aba588ef7536c0f1889",
+  "note": "التطبيق مبقاش يسجّل خروج لما ميكونش في نت: مفيش نت يعني حالة مش معروفة، مش جلسة بايظة. الخروج بقى بس لما السيرفر يرد رد قاطع إن الجلسة انتهت. مفيش أي تغيير تاني في التحديث ده."
 }
