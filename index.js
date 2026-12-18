@@ -273,6 +273,17 @@ function watchServiceWorkerUpdate(){
 function icons(){
  if(window.lucide?.createIcons)window.lucide.createIcons();
 }
+/* رسالة الخطأ عربية زي باقي الموقع: نص فايربيز الإنجليزي ما بيتعرضش للمستخدم.
+   الرسالة بتقول اللي حصل، ومش بتخفي إن فيه خطأ. */
+function errCodeOf(e){return String((e&&(e.code||e.name))||"");}
+function arabicError(e,fallback){
+ const code=errCodeOf(e),msg=String((e&&e.message)||"");
+ if(/auth\/(user-token-expired|invalid-credential|invalid-user-token|user-disabled|user-not-found|requires-recent-login|invalid-refresh-token|user-mismatch)/i.test(code))return "محتاج تسجيل دخول عشان تكمّل. سجّل دخولك وجرّب تاني.";
+ if(code==="auth/network-request-failed"||(typeof navigator!=="undefined"&&navigator.onLine===false)||/network|offline|unavailable|timeout|failed to get/i.test(msg))return "النت قطع. جرّب تاني لما يرجع.";
+ if(/permission-denied|permission_denied/i.test(code))return "الخادم رفض الطلب. جرّب تاني.";
+ if(/quota|too many requests/i.test(msg))return "الخادم مشغول دلوقتي. جرّب تاني بعد شوية.";
+ return fallback||"حصل خطأ. جرّب تاني.";
+}
 function toast(t){
  const e=$("toast");
  if(!e)return;
@@ -819,9 +830,9 @@ $("syncContactsBtn").onclick=async()=>{
    return;
   }
   console.error("Contacts sync:",e);
-  const reason=(e&&e.message)||"خطأ غير متوقع";
-  status.textContent="تعذرت المزامنة: "+reason+". نتائجك المحفوظة زي ما هي.";
-  toast(reason);
+  const ar=arabicError(e,"تعذرت المزامنة");
+  status.textContent=ar+" نتائجك المحفوظة زي ما هي.";
+  toast(ar);
  }finally{
   contactsSyncing=false;
   button.disabled=false;
@@ -2390,7 +2401,7 @@ $("findIn").addEventListener("keydown",async e=>{
   if(!uid)return toast("مفيش مستخدم بالبيانات دي");
   if(uid===me.uid)return toast("ده حسابك 😄");
   e.target.value="";openChat(uid);
- }catch(err){toast(err.message||"تعذر البحث عن المستخدم");}
+ }catch(err){toast(arabicError(err,"تعذر البحث عن المستخدم. جرّب تاني."));}
 });
 
 /* علامات التنسيق زي واتساب، والشرطة العكسية بتخلي العلامة حرف عادي */
@@ -3436,7 +3447,7 @@ async function renderLinked(){
     if(!await ccDialog({text:"متأكد إنك عايز تلغي ربط Telegram؟",confirm:"إلغاء الربط",cancel:"إلغاء",okFirst:true}))return;
     await api("/phone/unlink",{idToken:await current.getIdToken()});
     myPhone="";toast("تم فصل الرقم");await renderLinked();
-   }catch(e){toast((e&&e.message)||"تعذر إلغاء ربط الرقم");}
+   }catch(e){toast(arabicError(e,"تعذر إلغاء ربط الرقم. جرّب تاني."));}
    finally{row.disabled=false;}
   };
   row.onclick=doTg;
@@ -3621,7 +3632,7 @@ $("plBtn").onclick=async()=>{
    }
   }
   throw new Error("انتهت مهلة انتظار مشاركة جهة الاتصال. ابدأ المحاولة مرة أخرى.");
- }catch(e){if(tgWindow&&!tgWindow.closed)tgWindow.close();$("plBox").hidden=true;toast(e.message||"تعذر ربط تلجرام");}
+ }catch(e){if(tgWindow&&!tgWindow.closed)tgWindow.close();$("plBox").hidden=true;toast(arabicError(e,"تعذر ربط تلجرام. جرّب تاني."));}
  finally{b.disabled=false;}
 };
 $("plCodeBtn").onclick=()=>toast("شارك جهة الاتصال من جوه محادثة البوت في تلجرام؛ مفيش كود.");
