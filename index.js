@@ -2935,37 +2935,6 @@ async function openChat(uid){
    box.insertBefore(line,order[i]?order[i].el:null);
    order.splice(i,0,{key,time,el:line});
   }
-  /* فواصل الأيام زي واتساب: اليوم / أمس / التاريخ */
-  const dayKeys=Object.create(null);
-  function dayKeyOf(t){const d=new Date(t||Date.now());return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();}
-  function dayLabelOf(t){
-   const d=new Date(t||Date.now()),n=new Date();
-   const a=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
-   const b=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
-   if(a===b)return "اليوم";
-   if(a===b-86400000)return "أمس";
-   /* زي واتساب: خلال آخر أسبوع اسم اليوم، وبعد كده التاريخ */
-   const ago=Math.round((b-a)/86400000);
-   if(ago>1&&ago<7)return d.toLocaleDateString("ar-EG",{weekday:"long"});
-   return d.toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});
-  }
-  function ensureDaySep(time,line){
-   const k=dayKeyOf(time);
-   let sep=dayKeys[k];
-   if(!sep){
-    sep=document.createElement("div");
-    sep.className="date-sep";
-    sep.dataset.day=k;
-    const sp=document.createElement("span");
-    sp.textContent=dayLabelOf(time);
-    sep.append(sp);
-    dayKeys[k]=sep;
-    box.insertBefore(sep,line);
-    return;
-   }
-   if(!sep.isConnected){box.insertBefore(sep,line);return;}
-   if(sep.compareDocumentPosition(line)&Node.DOCUMENT_POSITION_PRECEDING){box.insertBefore(sep,line);}
-  }
   function onMsgErr(err){
    msgFailed=true;
    clearTimeout(msgStatusTimer);
@@ -3188,7 +3157,6 @@ const mtime=msOfMsg(m);
 line._ccMsg=m;line._ccTime=mtime;
 d.append(buildStamp(m,mtime,pendingMsgs.has(s.key)));
 insertMessageLine(line,mtime,s.key);
-ensureDaySep(mtime,line);
 if(initialDone&&pinned)box.scrollTop=box.scrollHeight;
   }
  }catch(e){if(openId===chatOpenToken){console.error(e);toast("تعذر فتح المحادثة");}}
