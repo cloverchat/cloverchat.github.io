@@ -1517,7 +1517,7 @@ body{background:var(--bg)}
      الصف في التطبيق أعلى ~١١٪ من الموقع. بمقياس صوره (الهيدر 124px = 88dp يعني
      المقياس 1.409) صف التطبيق 98/1.409 = 69.6dp، فالموقع لازم يبقى 70 كمسافة:
      صف 68 + هامش 2. المسافة بقت 70 بدل 65. */
-  .list .row,#aiChatRow{min-height:68px}
+  
 
 
   /* التابات: التطبيق عنده pill لكل تاب — tab_idle خلفية rgba(255,255,255,.035)
@@ -1541,7 +1541,10 @@ body{background:var(--bg)}
   /* عنوان الهيدر: التطبيق sans-serif-black (Roboto Black) مش Tajawal،
      وعشان كده عرضه عند التطبيق أوسع ٣٠٪ من الموقع */
   .sidebar-header .brand-tx b,.page-brand .brand-tx b,.profile-brand .brand-tx b{
-    font-family:Roboto,"Roboto Black","Noto Sans",system-ui,sans-serif;font-weight:900;letter-spacing:-.02em}
+    font-family:Roboto,"Noto Sans",system-ui,sans-serif;font-weight:900;letter-spacing:-.02em}
+  /* صف المحادثة: مسافة الصف في التطبيق 71.5 (صوره: فرق 1.5px للصف عند مقياس 1.409
+     يعني ~1.06px)، فالصف 69 + هامش 2 = 71. */
+  .list .row,#aiChatRow{min-height:69px}
 
   /* المحادثة: اسم الطرف 16sp bold، واليوزرنيم من غير هامش */
   .peer-info b{font-weight:700}
