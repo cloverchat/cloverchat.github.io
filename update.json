@@ -4,6 +4,6 @@
   "apk": "https://cloverchat.github.io/downloads/CloverChat-v290.apk",
   "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v290/CloverChat-v290.apk",
   "size": 3596041,
-  "md5": "a46ef048e311cd2919aa1922a319bea1",
-  "note": "شيلنا شريط حالة الحساب من الإعدادات. والتطبيق مابقاش يطلب أي صلاحية للصور أو الكاميرا: الصورة بتتغير من كاميرا الموبايل أو من المعرض مباشرة، ولو الكاميرا اتلغت بيفتح المعرض."
+  "md5": "bae572b163ad9ee686a5b17dbc49871b",
+  "note": "شيلنا شريط حالة الحساب من شاشة الإعدادات. مفيش أي تغيير تاني في التحديث ده."
 }
