@@ -1,9 +1,9 @@
 {
-  "version": 299,
-  "versionName": "5.79",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v299.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v299/CloverChat-v299.apk",
+  "version": 300,
+  "versionName": "5.80",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v300.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v300/CloverChat-v300.apk",
   "size": 3596041,
-  "md5": "f5d9b4f374dd06600891e6192433dc79",
-  "note": "قائمة \"الجديد في هذا التحديث\" بقت تظهر مع كل تحديث، وبتقول اللي اتغير في الإصدار اللي نزّلته بالظبط. مفيش أي تغيير تاني في التحديث ده."
+  "md5": "825b1589d02675f67d37410bced2c3de",
+  "note": "إصلاح للخدمة في الخلفية بعد التحديث: الريسيفر بقى بيوصله حدث التحديث فعلاً، فالخدمة ترجع لوحدها لو كانت مشغّلة. مفيش أي تغيير تاني في التحديث ده."
 }
