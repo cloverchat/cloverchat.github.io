@@ -3680,13 +3680,14 @@ function runningBuster(){
   return m?decodeURIComponent(m[1]):"";
  }catch(e){return "";}
 }
+/* رقم الإصدار اللي بيتعرض زي التطبيق بالحرف: 5.80، من غير أي بادئة.
+   الـcache-buster بيفضل للكاش والـSW بس، مش للعرض. */
+const APP_VER="5.80";
 function fillVersion(){
- const v=runningBuster();
+ const v=APP_VER||runningBuster();
  document.querySelectorAll("[data-ver]").forEach(function(el){
   if(!v){el.hidden=true;el.textContent="";return;}
-  /* الرقم بيتعرض LTR جوه جملة عربية، وإلا الشرطة بتقلب ترتيبه */
   el.textContent="";
-  el.append(document.createTextNode("الإصدار "));
   const b=document.createElement("bdi");b.dir="ltr";b.textContent=v;el.append(b);
   el.hidden=false;
  });
