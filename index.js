@@ -728,11 +728,6 @@ async function syncContacts(phones){
  renderContacts(merged);
 }
 /* مزامنة جهات اتصال Google (People API) + اختيار جهات الاتصال من الجهاز كبديل */
-/* مزامنة جوجل متقفلة مؤقتًا (18 ديسمبر 2026): جوجل بتعتبر contacts.readonly صلاحية حساسة،
-   وأي حساب جديد كان بيشوف قبل شاشة الموافقة تحذير «لم يخضع هذا التطبيق لمراجعة Google».
-   التحذير بيختفي خالص لما الطلب ما يبقاش فيه الصلاحية دي، والكود كله تحت زي ما هو.
-   لما يبقى فيه نطاق موثّق والمراجعة تخلص: رجّع العلم ده true وخلاص، من غير أي تغيير تاني. */
-const CONTACTS_GOOGLE_ON=false;
 const CONTACTS_SCOPE="https://www.googleapis.com/auth/contacts.readonly";
 let contactsTokenClient=null,contactsTokenWaiter=null;
 function googleContactsReady(){
@@ -804,7 +799,7 @@ $("syncContactsBtn").onclick=async()=>{
  contactsSyncing=true;
  button.disabled=true;
  try{
-  if(CONTACTS_GOOGLE_ON&&await waitForGoogleContacts(4000)){
+  if(await waitForGoogleContacts(4000)){
    status.textContent="جارٍ طلب صلاحية جهات اتصال Google...";
    const token=await requestGoogleContactsToken();
    status.textContent="جارٍ قراءة جهات اتصال Google...";
