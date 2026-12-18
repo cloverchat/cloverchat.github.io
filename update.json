@@ -1,9 +1,9 @@
 {
-  "version": 288,
-  "versionName": "5.68",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v288.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v288/CloverChat-v288.apk",
+  "version": 289,
+  "versionName": "5.69",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v289.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v289/CloverChat-v289.apk",
   "size": 3596041,
-  "md5": "5794c6184c125d0a82c6bdecc90a5807",
-  "note": "إصلاح ظهور الحساب في إدارة الحسابات: اسم النوع بقى مورد نصي، ونشاط المصادقة بيكمّل عقد النظام. وفي شاشة الإعدادات تقرير بحالة الحساب عشان تشوفها."
+  "md5": "09b55d8f12bae1f330fb8d5a83942115",
+  "note": "زرار الكاميرا في صورة البروفايل بقى يفتح الكاميرا على طول، والضغط على الصورة نفسها بيفتح المعرض. وشيت المرفقات فيه تايل الكاميرا ظاهر دايمًا. والحساب في إدارة الحسابات: التقرير بقى يوضّح اسم النوع اللي النظام شايفه. وصورتك في التاب مابقتش تقلب حرف لما تتنقل، ومفتاح الإشعارات بقى يعكس الحقيقة."
 }
