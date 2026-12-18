@@ -1505,6 +1505,19 @@ body{background:var(--bg)}
   .tabbar .tab-lb{white-space:normal;overflow:hidden;text-overflow:ellipsis;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
 
+
+  /* ألوان الخلفيات من التطبيق نفسه: هيدر #152a31 (header_bar) والقايمة
+     #101c20 (bg_deep). الهيدر في الموقع كان شفاف فبياخد لون الصفحة الأغمق،
+     والقايمة كانت بتاخد تدرّج أخضر زيادة من .ambient. */
+  header.sidebar-header{background:#152a31}
+  .ambient{display:none}
+  body,#app,aside.side,.list{background-color:#101c20}
+
+  /* صف المحادثة: من قياس صوره (المقاسين 576 عرض، صف الموقع 88px والتطبيق 98px)
+     الصف في التطبيق أعلى ~١١٪ من الموقع. الصف بقى 70 (والهامش 2 بيتطبق مرة)،
+     فالمسافة بين صفين بقت 72 بدل 65. */
+  .list .row,#aiChatRow{min-height:70px}
+
   /* المحادثة: اسم الطرف 16sp bold، واليوزرنيم من غير هامش */
   .peer-info b{font-weight:700}
   #peerUser{margin-top:0}
