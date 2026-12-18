@@ -1,9 +1,9 @@
 {
-  "version": 296,
-  "versionName": "5.76",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v296.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v296/CloverChat-v296.apk",
+  "version": 297,
+  "versionName": "5.77",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v297.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v297/CloverChat-v297.apk",
   "size": 3596041,
-  "md5": "ebcc9e8ffd4f1aba588ef7536c0f1889",
-  "note": "التطبيق مبقاش يسجّل خروج لما ميكونش في نت: مفيش نت يعني حالة مش معروفة، مش جلسة بايظة. الخروج بقى بس لما السيرفر يرد رد قاطع إن الجلسة انتهت. مفيش أي تغيير تاني في التحديث ده."
+  "md5": "2b0f4c0eb903bd681f0568c388bcedfc",
+  "note": "لو خرجت من الكاميرا من غير ما تصوّر، التطبيق بيرجعك مكانك زي ما هو من غير ما يفتح المعرض. لو الجهاز مفيهوش تطبيق كاميرا، بيفتح منتقي الصور. مفيش أي تغيير تاني في التحديث ده."
 }
