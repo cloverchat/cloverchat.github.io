@@ -1531,19 +1531,32 @@ function acctSettled(uid){
 function acctLive(uid){const a=authFor(uid);return !!(a&&a.currentUser&&a.currentUser.uid===uid);}
 /* الجلسة اللي التوكن بتاعها مش بيتجدّد مش جلسة: لازم تتحسب "محتاج تسجيل دخول" قبل ما
    الضغط يوديه لتطبيق كل قراءة فيه هتفشل */
-const acctChecked=Object.create(null),acctDead=Object.create(null),acctChecking=Object.create(null);
+const acctChecked=Object.create(null),acctDead=Object.create(null),acctChecking=Object.create(null),acctUnknown=Object.create(null);
+/* التوكن هو اللي يقول الجلسة شغالة ولا لأ، مش وجود currentUser.
+   "dead" يعني التوكن مش بيتجدّد (جلسة اتقفلت من جهاز تاني، كلمة السر اتغيرت، الجلسة خلصت).
+   "unknown" يعني الشبكة مقطوعة: مبنحكمش على الجلسة من غير اتصال. */
+function acctVerify(uid,user){
+ const u=user||(acctLive(uid)?authFor(uid).currentUser:null);
+ if(!u||typeof u.getIdToken!=="function")return Promise.resolve("unknown");
+ let p;
+ try{p=u.getIdToken(true);}catch(e){p=Promise.reject(e);}
+ return Promise.resolve(p).then(()=>"live").catch(e=>{
+  const code=String((e&&e.code)||"");
+  if(code==="auth/network-request-failed"||navigator.onLine===false)return "unknown";
+  if(/user-token-expired|invalid-credential|invalid-user-token|user-disabled|user-not-found|token-revoked|requires-recent-login|user-mismatch|invalid-refresh-token/i.test(code))return "dead";
+  return "unknown";
+ });
+}
 function refreshChooser(){}
 function acctCheck(uid){
  if(acctChecked[uid]||acctChecking[uid])return acctChecking[uid]||Promise.resolve(acctDead[uid]===true);
  const a=acctLive(uid)?authFor(uid):null;
  if(!a){acctChecked[uid]=true;return Promise.resolve(true);}
- let p;
- try{p=a.currentUser.getIdToken(true);}catch(e){p=Promise.reject(e);}
- acctChecking[uid]=p.then(()=>false).catch(e=>{
-  const code=(e&&e.code)||"";
-  /* النت مقطوع مش عطل في الجلسة: مبنحكمش عليها من غير اتصال */
-  if(code==="auth/network-request-failed"||navigator.onLine===false)return false;
-  acctDead[uid]=true;return true;
+ acctChecking[uid]=acctVerify(uid,a.currentUser).then(v=>{
+  if(v==="dead"){acctDead[uid]=true;delete acctUnknown[uid];}
+  else if(v==="unknown"){delete acctDead[uid];acctUnknown[uid]=true;}
+  else {delete acctDead[uid];delete acctUnknown[uid];}
+  return v==="dead";
  }).then(dead=>{
   delete acctChecking[uid];
   acctChecked[uid]=true;
@@ -1557,7 +1570,7 @@ function acctReady(uid){
  if(acctChecked[uid])return true;
  if(!acctLive(uid)){acctChecked[uid]=true;return true;}
  acctCheck(uid);
- setTimeout(()=>{if(!acctChecked[uid]){acctChecked[uid]=true;refreshChooser();}},3000);
+ setTimeout(()=>{if(!acctChecked[uid]){acctChecked[uid]=true;acctUnknown[uid]=true;refreshChooser();}},3000);
  return false;
 }
 const APP_SIGNIN_KEY="cc_app_signin_tried";
@@ -1587,7 +1600,7 @@ function renderChooser(){
  const st=acctState();
  st.slots.forEach(s=>{
   const row=document.createElement("button");
-  row.type="button";row.className="acct-row chooser-row";
+  row.type="button";row.className="acct-row chooser-row";row.dataset.uid=s.uid;
   const av=document.createElement("img");av.className="acct-av";av.alt="";
   av.src=s.photo||initialAvatar(acctLabel(s),44);
   const tx=document.createElement("div");tx.className="acct-tx";
@@ -1615,16 +1628,32 @@ function renderChooser(){
  /* بنجهّز كود التسليم لكل حساب من دلوقتي، عشان اختيار الحساب نفسه هو اللي يفتح التطبيق */
  appPrefetchNonces();
 }
+function acctEnter(uid){
+ const live=instFor(uid);
+ if(!live)return false;
+ setActiveInst(live);acctSetEntered(uid);acctSetActive(uid);
+ /* وضع التطبيق: بنسلّم على نفس ضغطة الاختيار، مش reload وضغطة تانية */
+ if(APP_HANDOFF&&appHandoffFor(uid))return true;
+ location.reload();return true;
+}
 function acctPick(uid){
- /* الجلسة موجودة والتوكن بيتجدّد: بنفتح على تطبيق الحساب ده نفسه، من غير أي تسجيل دخول */
- if(!acctDead[uid]){
-  const live=instFor(uid);
-  if(live){
-   setActiveInst(live);acctSetEntered(uid);acctSetActive(uid);
-   /* وضع التطبيق: بنسلّم على نفس ضغطة الاختيار، مش reload وضغطة تانية */
-   if(APP_HANDOFF&&appHandoffFor(uid))return;
-   location.reload();return;
-  }
+ /* الجلسة اللي التوكن بتاعها اتأكد إنه بيتجدّد هي بس اللي بتدخل على طول */
+ if(acctDead[uid])return acctPickDead(uid);
+ if(acctChecked[uid]&&!acctUnknown[uid]){if(acctEnter(uid))return;}
+ if(!acctChecked[uid]&&acctChecking[uid]){
+  /* فيه تحقق شغال دلوقتي: بنستناه بدل ما ندخل بالظن */
+  acctChecking[uid].then(dead=>{if(dead){renderChooser();return;}if(!acctEnter(uid))acctPickDead(uid);});
+  return;
+ }
+ if(acctUnknown[uid]||!acctChecked[uid]){
+  /* مش متأكدين من الجلسة: بنسأل التوكن قبل ما ندخل، والضغطة دي مش بتفتح بوب-أب */
+  const row=document.querySelector('.chooser-row[data-uid="'+String(uid).replace(/"/g,"")+'"]');
+  if(row){row.disabled=true;row.classList.add("acct-wait");}
+  acctCheck(uid).then(dead=>{
+   if(dead){renderChooser();return;}
+   if(!acctEnter(uid))acctPickDead(uid);
+  }).catch(()=>{if(!acctEnter(uid))acctPickDead(uid);});
+  return;
  }
  acctPickDead(uid);
 }
@@ -1884,6 +1913,16 @@ function acctAuthChanged(user,inst){
  acctUpsert({uid:user.uid,inst:inst,email:user.email||""});
  acctChecked[user.uid]=true;delete acctDead[user.uid];
  authAttemptDone();
+ /* الجلسة بتتحقق من التوكن: لو مش بيتجدّد، الحساب مش داخل، وبنرجّعه لتسجيل الدخول */
+ acctVerify(user.uid,user).then(v=>{
+  if(v!=="dead")return;
+  acctDead[user.uid]=true;
+  try{refreshChooser();}catch(e){}
+  const a=authFor(user.uid);
+  if(!a)return;
+  /* بنقفل الجلسة الميتة: onAuthStateChanged هيمشي بمساره المعتاد للتسجيل */
+  Promise.resolve(a.signOut()).catch(()=>{});
+ });
  appHandoff(user);
  boot().catch(e=>{console.error(e);toast("تعذر تحميل الحساب. حاول تاني.");});
 }
