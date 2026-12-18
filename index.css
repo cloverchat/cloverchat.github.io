@@ -1494,6 +1494,13 @@ body{background:var(--bg)}
   #modal #pSave{margin-top:6px;margin-bottom:6px}
   #modal .profile-card{padding-bottom:22px}
 
+
+  /* الأوزان: التطبيق bold = 700 (Tajawal Bold)، والموقع كان 800 (ExtraBold) في
+     العناوين واللابل والأزرار، فبنرجّعها 700 في الشاشات دي */
+  .field-label,#modal #pSave,.contacts-page-header .btn,.contacts-page .contacts-page-header h2{font-weight:700}
+  /* آخر رسالة في صف Clover AI: 11sp زي باقي الصفوف */
+  .ai-chat-row .l{font-size:11px}
+
   /* المحادثة: اسم الطرف 16sp bold، واليوزرنيم من غير هامش */
   .peer-info b{font-weight:700}
   #peerUser{margin-top:0}
