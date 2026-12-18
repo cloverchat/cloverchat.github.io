@@ -1519,6 +1519,30 @@ body{background:var(--bg)}
      صف 68 + هامش 2. المسافة بقت 70 بدل 65. */
   .list .row,#aiChatRow{min-height:68px}
 
+
+  /* التابات: التطبيق عنده pill لكل تاب — tab_idle خلفية rgba(255,255,255,.035)
+     وtab_active خلفية rgba(32,216,135,.12) بحد rgba(32,216,135,.20)، والاتنين
+     radius 12. (كنت شلتهم قبل كده على تعليمات قديمة، والصورة بتقول إنهم موجودين.) */
+  .tabbar .tab{background:rgba(255,255,255,.035);border:1px solid transparent;border-radius:12px}
+  .tabbar .tab.active{background:rgba(32,216,135,.12);border-color:rgba(32,216,135,.20);
+    border-radius:12px;box-shadow:none;color:#55e99d}
+
+  /* علامة البراند: التطبيق دايرة 40dp جواها الكلوفر 22dp (header_ring + ic_clover) */
+  .brand-ring img.clover-img,.brand-ring .clover-img{width:22px;height:22px}
+
+  /* أيقونة البحث: في التطبيق drawableStart، يعني في RTL على أول الحقل جنب النص،
+     مش ملزوقة في الطرف التاني */
+  .search-wrap svg{order:-1;flex:0 0 auto}
+  .search-wrap input{flex:1 1 auto}
+
+  /* صورة الصف: التطبيق avatar_circle — دايرة #20373d بحد 1dp #2bb4e0d2 */
+  .list .row img.av{border:1px solid rgba(180,224,210,.17);background:#20373d}
+
+  /* عنوان الهيدر: التطبيق sans-serif-black (Roboto Black) مش Tajawal،
+     وعشان كده عرضه عند التطبيق أوسع ٣٠٪ من الموقع */
+  .sidebar-header .brand-tx b,.page-brand .brand-tx b,.profile-brand .brand-tx b{
+    font-family:Roboto,"Roboto Black","Noto Sans",system-ui,sans-serif;font-weight:900;letter-spacing:-.02em}
+
   /* المحادثة: اسم الطرف 16sp bold، واليوزرنيم من غير هامش */
   .peer-info b{font-weight:700}
   #peerUser{margin-top:0}
