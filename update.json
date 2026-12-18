@@ -1,9 +1,9 @@
 {
-  "version": 289,
-  "versionName": "5.69",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v289.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v289/CloverChat-v289.apk",
+  "version": 290,
+  "versionName": "5.70",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v290.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v290/CloverChat-v290.apk",
   "size": 3596041,
-  "md5": "09b55d8f12bae1f330fb8d5a83942115",
-  "note": "زرار الكاميرا في صورة البروفايل بقى يفتح الكاميرا على طول، والضغط على الصورة نفسها بيفتح المعرض. وشيت المرفقات فيه تايل الكاميرا ظاهر دايمًا. والحساب في إدارة الحسابات: التقرير بقى يوضّح اسم النوع اللي النظام شايفه. وصورتك في التاب مابقتش تقلب حرف لما تتنقل، ومفتاح الإشعارات بقى يعكس الحقيقة."
+  "md5": "a46ef048e311cd2919aa1922a319bea1",
+  "note": "شيلنا شريط حالة الحساب من الإعدادات. والتطبيق مابقاش يطلب أي صلاحية للصور أو الكاميرا: الصورة بتتغير من كاميرا الموبايل أو من المعرض مباشرة، ولو الكاميرا اتلغت بيفتح المعرض."
 }
