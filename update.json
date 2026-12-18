@@ -1,9 +1,9 @@
 {
-  "version": 294,
-  "versionName": "5.74",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v294.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v294/CloverChat-v294.apk",
+  "version": 295,
+  "versionName": "5.75",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v295.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v295/CloverChat-v295.apk",
   "size": 3596041,
-  "md5": "371c31d5db7167abf418758f53883e25",
-  "note": "شارة الكاميرا في صفحة الملف الشخصي والقلم في شاشة الصورة بقوا الاتنين بيفتحوا قائمة فيها الكاميرا أو المعرض، والضغط على الصورة نفسها مبيعملش حاجة. مفيش أي تغيير تاني في التحديث ده."
+  "md5": "26ab1b350ac73c5e418cd697209ee459",
+  "note": "صفحة الملف الشخصي بقت بتتحرك فوق وتحت لما المحتوى يطول، وشريط التابات تحت بيفضل مكانه. مفيش أي تغيير تاني في التحديث ده."
 }
