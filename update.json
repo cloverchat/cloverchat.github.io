@@ -1,9 +1,9 @@
 {
-  "version": 290,
-  "versionName": "5.70",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v290.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v290/CloverChat-v290.apk",
+  "version": 291,
+  "versionName": "5.71",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v291.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v291/CloverChat-v291.apk",
   "size": 3596041,
-  "md5": "bae572b163ad9ee686a5b17dbc49871b",
-  "note": "شيلنا شريط حالة الحساب من شاشة الإعدادات. مفيش أي تغيير تاني في التحديث ده."
+  "md5": "9d174d16c9ffabb1b8c234dbe04a0c8d",
+  "note": "المعرض بقى بيفتح من منتقي الصور بتاع النظام، وشيلنا صلاحيات الصور والتخزين من التطبيق. مفيش أي تغيير تاني في التحديث ده."
 }
