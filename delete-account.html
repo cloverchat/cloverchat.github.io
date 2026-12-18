@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حذف الحساب — CloverChat</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0 0 56px;
+    background: #0d1512; color: #e6efe9;
+    font-family: Tajawal, "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.9; font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+  }
+  .bar {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 16px; background: #0d1512f2; backdrop-filter: blur(6px);
+    border-bottom: 1px solid #1b2721;
+  }
+  .bar .name { font-weight: 700; font-size: 15px; letter-spacing: .2px; }
+  .langs { display: flex; gap: 6px; }
+  .langs button {
+    font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    background: #16231c; color: #b9d3c2; border: 1px solid #24352b;
+  }
+  .langs button[aria-pressed="true"] { background: #1e3a2a; color: #d7f5e2; border-color: #2f5a41; }
+  main { max-width: 720px; margin: 0 auto; padding: 22px 18px 0; }
+  h1 { font-size: 23px; line-height: 1.4; margin: 6px 0 4px; }
+  h2 { font-size: 17px; margin: 26px 0 6px; color: #9fe6b8; }
+  p, li { margin: 8px 0; }
+  ol { padding-inline-start: 22px; }
+  .meta { color: #8fa598; font-size: 13.5px; margin: 0 0 18px; }
+  a { color: #6fd18e; }
+  .btn {
+    display: inline-block; margin: 10px 0 4px; padding: 12px 18px; border-radius: 12px;
+    background: #1e3a2a; border: 1px solid #2f5a41; color: #d7f5e2; text-decoration: none; font-weight: 600;
+  }
+  .note { background: #111c17; border: 1px solid #1e2a24; border-radius: 12px; padding: 12px 15px; margin: 16px 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <span class="name">CloverChat</span>
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" data-lang="ar" aria-pressed="true">العربية</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</div>
+
+<main>
+
+<section id="lang-ar" lang="ar" dir="rtl">
+  <h1>حذف الحساب والبيانات — CloverChat</h1>
+  <p class="meta">آخر تحديث: 18 ديسمبر 2026</p>
+
+  <p>لو عايز تمسح حسابك ورسائلك من CloverChat، الخطوات بسيطة:</p>
+  <ol>
+    <li>افتح طلب جديد على صفحة المشروع.</li>
+    <li>اكتب في العنوان «حذف حساب»، واكتب في الطلب اسم المستخدم بتاعك في التطبيق.</li>
+    <li>هنرد على الطلب ونمسح بياناتك من قاعدة البيانات.</li>
+  </ol>
+  <a class="btn" href="https://github.com/acrft/cloverchat-android/issues/new">افتح طلب حذف حساب</a>
+
+  <h2>إيه اللي بيتمسح</h2>
+  <p>بيانات حسابك (الاسم، اسم المستخدم، الصورة، معرّف الدخول)، رسائلك، جهات الاتصال المتزامنة، ورمز الإشعارات.</p>
+
+  <h2>إيه اللي بيفضل</h2>
+  <p>الرسائل اللي بعتها لناس تانية ممكن تفضل عندهم، لأنها بقت جزء من محادثتهم.</p>
+
+  <h2>على الموبايل</h2>
+  <p>مسح التطبيق أو مسح بياناته من إعدادات الأندرويد بيمسح النسخة المحفوظة على جهازك، وده مش محتاج أي طلب.</p>
+
+  <div class="note">لو عندك أكتر من حساب على نفس الجهاز، اكتب اسم المستخدم بتاع كل حساب عايز تمسحه.</div>
+</section>
+
+<section id="lang-en" lang="en" dir="ltr" hidden>
+  <h1>Delete your account and data — CloverChat</h1>
+  <p class="meta">Last updated 18 December 2026</p>
+
+  <p>To delete your CloverChat account and messages:</p>
+  <ol>
+    <li>Open a new request on the project page.</li>
+    <li>Title it "Delete account" and include your username in the app.</li>
+    <li>We will reply and delete your data from the database.</li>
+  </ol>
+  <a class="btn" href="https://github.com/acrft/cloverchat-android/issues/new">Open a deletion request</a>
+
+  <h2>What is deleted</h2>
+  <p>Your account details (name, username, photo, sign-in identifier), your messages, synced contacts, and your push token.</p>
+
+  <h2>What is kept</h2>
+  <p>Messages you already sent to other people may stay with them, because they are part of that conversation.</p>
+
+  <h2>On your phone</h2>
+  <p>Uninstalling the app or clearing its data in Android settings removes the local copy, and needs no request.</p>
+
+  <div class="note">If you have more than one account on the same phone, name each username you want deleted.</div>
+</section>
+
+</main>
+
+<script>
+(function () {
+  var ar = document.getElementById('lang-ar'), en = document.getElementById('lang-en');
+  var buttons = document.querySelectorAll('.langs button');
+  function set(lang, push) {
+    var isAr = lang === 'ar';
+    ar.hidden = !isAr; en.hidden = isAr;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
+    try { if (push) history.replaceState(null, '', '#' + lang); } catch (e) {}
+  }
+  buttons.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.lang, true); }); });
+  var saved = (location.hash || '').replace('#', '');
+  set(saved === 'en' ? 'en' : 'ar', false);
+})();
+</script>
+</body>
+</html>

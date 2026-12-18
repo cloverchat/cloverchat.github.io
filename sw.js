@@ -5,7 +5,7 @@ try{
   importScripts("https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js","https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js");
 }catch(e){}
 
-const CACHE="cloverchat-20261218-232";
+const CACHE="cloverchat-20261218-235";
 /* كاش صور منفصل وثابت الإصدار: صورة نزلت مرة مش بتتنزّل تاني، والكاش محدود العدد */
 const IMG_CACHE="cloverchat-img-v1";
 const IMG_MAX=160;
@@ -46,7 +46,13 @@ self.addEventListener("fetch",e=>{
   if(url.origin!==location.origin)return;
   const isDoc=req.mode==="navigate"||(req.headers.get("accept")||"").includes("text/html");
   if(isDoc){
-    e.respondWith(fetch(req).then(res=>{const c=res.clone();caches.open(CACHE).then(x=>x.put("./index.html",c));return res;}).catch(()=>caches.match("./index.html",{ignoreSearch:true})));
+    /* الكاش بيتكتب للصفحة الرئيسية بس: قبل كده أي صفحة تتفتح (زي privacy.html)
+       كانت بتتحفظ مكان index.html، فالموقع أوفلاين كان بيفتح صفحة الخصوصية. */
+    const isAppPage=url.pathname==="/"||url.pathname==="/index.html"||url.pathname.endsWith("/index.html");
+    e.respondWith(fetch(req).then(res=>{
+      if(isAppPage){const c=res.clone();caches.open(CACHE).then(x=>x.put("./index.html",c));}
+      return res;
+    }).catch(()=>caches.match("./index.html",{ignoreSearch:true})));
     return;
   }
   /* مطابقة بالظبط بالـ?v= بتاعها، عشان النسخة الجديدة ما تتسابش من الكاش القديم */

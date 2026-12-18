@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سياسة الخصوصية — CloverChat</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0 0 56px;
+    background: #0d1512; color: #e6efe9;
+    font-family: Tajawal, "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.9; font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+  }
+  .bar {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 16px; background: #0d1512f2; backdrop-filter: blur(6px);
+    border-bottom: 1px solid #1b2721;
+  }
+  .bar .name { font-weight: 700; font-size: 15px; letter-spacing: .2px; }
+  .langs { display: flex; gap: 6px; }
+  .langs button {
+    font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    background: #16231c; color: #b9d3c2; border: 1px solid #24352b;
+  }
+  .langs button[aria-pressed="true"] { background: #1e3a2a; color: #d7f5e2; border-color: #2f5a41; }
+  main { max-width: 720px; margin: 0 auto; padding: 22px 18px 0; }
+  h1 { font-size: 23px; line-height: 1.4; margin: 6px 0 4px; }
+  h2 { font-size: 17px; margin: 26px 0 6px; color: #9fe6b8; }
+  p, li { margin: 8px 0; }
+  ul { padding-inline-start: 20px; }
+  .meta { color: #8fa598; font-size: 13.5px; margin: 0 0 18px; }
+  a { color: #6fd18e; }
+  .note { background: #111c17; border: 1px solid #1e2a24; border-radius: 12px; padding: 12px 15px; margin: 16px 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <span class="name">CloverChat</span>
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" data-lang="ar" aria-pressed="true">العربية</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</div>
+
+<main>
+
+<section id="lang-ar" lang="ar" dir="rtl">
+  <h1>سياسة الخصوصية — CloverChat</h1>
+  <p class="meta">سارية من 18 ديسمبر 2026</p>
+
+  <p>الصفحة دي بتقول ببساطة إيه البيانات اللي بيجمعها CloverChat، فين بتتخزن، ومين يقدر يشوفها.</p>
+
+  <h2>إيه اللي بنجمعه</h2>
+  <ul>
+    <li><strong>بيانات الحساب:</strong> لما تسجّل الدخول بجوجل أو GitHub أو تيليجرام، بيوصلنا الاسم واسم المستخدم والصورة، والايميل أو معرّف تيليجرام، من المزوّد اللي تختاره. إحنا مش بنشوف الباسورد بتاعك.</li>
+    <li><strong>رسائلك:</strong> نص الرسائل، وأعضاء كل محادثة، ووقت الإرسال، وحالة القراءة والتسليم، والمرفقات اللي تبعتاها.</li>
+    <li><strong>جهات الاتصال:</strong> لو فعّلت مزامنة جهات الاتصال، التطبيق بيقرا الأسماء والأرقام والصور من دفتر تليفونك ويخزّنها في حسابك. الإذن ده اختياري وتقدر توقفه في أي وقت من إعدادات الأندرويد.</li>
+    <li><strong>الكاميرا والمايك:</strong> بيستخدموا بس في اللحظة اللي تبعت فيها صورة أو تسجيل صوتي، ومالهمش أي استخدام تاني.</li>
+    <li><strong>الإشعارات:</strong> رمز الجهاز (push token) اللي جوجل بتصدره عشان الإشعارات توصلك.</li>
+    <li><strong>بيانات استخدام تقنية:</strong> إصدار التطبيق، نوع الجهاز وإصدار أندرويد، وأحداث داخل التطبيق زي فتح التطبيق والشاشات اللي بتتفتح، ومعرّف خاص بنسخة التطبيق على جهازك (app instance ID).</li>
+  </ul>
+
+  <h2>مين بيشتغل على البيانات</h2>
+  <p>التطبيق مبني على خدمات Google Firebase، ودي الخدمات المستخدمة بالاسم:</p>
+  <ul>
+    <li><strong>Firebase Authentication</strong> لتسجيل الدخول وإدارة الجلسة.</li>
+    <li><strong>Cloud Firestore و Firebase Realtime Database</strong> لتخزين الرسائل وبيانات الحساب وجهات الاتصال المتزامنة.</li>
+    <li><strong>Firebase Cloud Messaging</strong> لتوصيل الإشعارات.</li>
+    <li><strong>Firebase Analytics</strong> (Google Analytics for Firebase) لمعرفة إزاي التطبيق بيتستخدم: فتح التطبيق، الشاشات، إصدار التطبيق، نوع الجهاز، ومعرّف نسخة التطبيق. البيانات دي مش بتتشارك مع معلنين، ومفيش إعلانات في التطبيق.</li>
+  </ul>
+  <p>وفي كمان:</p>
+  <ul>
+    <li><strong>Cloudflare Worker</strong> بيمر عليه تسجيل الدخول بتيليجرام بس.</li>
+    <li><strong>YouTube</strong> لما حد يبعت رابط يوتيوب، التطبيق بيجيب عنوان الفيديو وصورته عشان يعمل معاينة.</li>
+    <li><strong>GitHub</strong> عشان التطبيق يعرف إن فيه إصدار جديد.</li>
+  </ul>
+
+  <h2>فين بتتخزن</h2>
+  <p>الرسائل وبيانات الحساب بتتخزن في Google Cloud Firestore و Realtime Database، على سيرفرات جوجل في الاتحاد الأوروبي (فرانكفورت). وعلى الموبايل بتاعك في نسخة محفوظة من المحادثات والصور عشان التطبيق يفتح من غير نت.</p>
+  <div class="note">
+    <strong>الرسائل مش مشفّرة من الطرف للطرف.</strong> يعني الرسالة بتتخزن على السيرفر بشكل خدمة التخزين تقدر تقرا منه، فمتعتبرهاش مكان آمن لأسرار.
+  </div>
+
+  <h2>مين بيشوف البيانات</h2>
+  <ul>
+    <li>إحنا، من خلال التطبيق اللي بيقرا ويكتب في قاعدة بياناتك.</li>
+    <li>Google، كمزوّد الخدمات اللي فوق، حسب شروطهم وسياسة الخصوصية بتاعتهم.</li>
+    <li>الناس اللي بتبعتلهم: بيشوفوا رسائلك واسمك وصورتك، زي أي تطبيق دردشة.</li>
+  </ul>
+  <p>مفيش إعلانات، ومفيش بيع أو تأجير لبياناتك، ومفيش مشاركة مع أطراف تالتة غير اللي مكتوب فوق.</p>
+
+  <h2>حذف بياناتك</h2>
+  <p>تقدر تطلب حذف حسابك ورسائلك في أي وقت من صفحة <a href="/delete-account.html">حذف الحساب</a>. اللي بيتمسح: بيانات الحساب، رسائلك، جهات الاتصال المتزامنة، ورمز الإشعارات. اللي بيفضل: الرسائل اللي بعتها لناس تانية، لأنها بقت جزء من محادثتهم.</p>
+  <p>وعلى الموبايل، مسح التطبيق أو مسح بياناته بيمسح النسخة المحفوظة على الجهاز.</p>
+
+  <h2>الأطفال</h2>
+  <p>التطبيق مش موجّه لأطفال تحت 13 سنة، ومش بنجمع بيانات منهم عن قصد.</p>
+
+  <h2>حقوقك</h2>
+  <p>تقدر تطلب نسخة من بياناتك، أو تصحّحها، أو تمسحها. الطلبات بتمشي من صفحة المشروع على <a href="https://github.com/acrft/cloverchat-android/issues">GitHub</a> أو من صفحة حذف الحساب.</p>
+
+  <h2>تغييرات على السياسة</h2>
+  <p>لو السياسة اتغيّرت، بنحدّث التاريخ اللي فوق والصفحة دي. الاستمرار في استخدام التطبيق بعد التغيير معناه إنك موافق على النسخة الجديدة.</p>
+</section>
+
+<section id="lang-en" lang="en" dir="ltr" hidden>
+  <h1>Privacy Policy — CloverChat</h1>
+  <p class="meta">Effective 18 December 2026</p>
+
+  <p>This page says, in plain words, what CloverChat collects, where it is stored, and who can see it.</p>
+
+  <h2>What we collect</h2>
+  <ul>
+    <li><strong>Account details:</strong> when you sign in with Google, GitHub or Telegram we receive your name, username and photo, and your email address or Telegram identifier, from the provider you choose. We never see your password.</li>
+    <li><strong>Your messages:</strong> message text, who is in each conversation, send time, delivered and read state, and any attachments you send.</li>
+    <li><strong>Contacts:</strong> if you turn on contact sync, the app reads names, phone numbers and photos from your phone's address book and stores them in your account. It is optional and you can turn it off in Android settings at any time.</li>
+    <li><strong>Camera and microphone:</strong> used only at the moment you attach a photo or record a voice note, and for nothing else.</li>
+    <li><strong>Notifications:</strong> a device push token issued by Google so notifications can reach you.</li>
+    <li><strong>Technical usage data:</strong> app version, device model and Android version, in-app events such as the app being opened and which screens are used, and an app instance identifier.</li>
+  </ul>
+
+  <h2>Which services handle it</h2>
+  <p>The app is built on Google Firebase. These are the services, by name:</p>
+  <ul>
+    <li><strong>Firebase Authentication</strong> for sign-in and session handling.</li>
+    <li><strong>Cloud Firestore and Firebase Realtime Database</strong> to store messages, account data and synced contacts.</li>
+    <li><strong>Firebase Cloud Messaging</strong> to deliver notifications.</li>
+    <li><strong>Firebase Analytics</strong> (Google Analytics for Firebase) to see how the app is used: app opens, screens, app version, device model, and an app instance identifier. This data is not shared with advertisers, and there are no ads in the app.</li>
+  </ul>
+  <p>Also:</p>
+  <ul>
+    <li><strong>A Cloudflare Worker</strong>, which only Telegram sign-in passes through.</li>
+    <li><strong>YouTube</strong>, when someone sends a YouTube link, to fetch the video's title and thumbnail for the link preview.</li>
+    <li><strong>GitHub</strong>, so the app can check whether a newer version exists.</li>
+  </ul>
+
+  <h2>Where it is stored</h2>
+  <p>Messages and account data are stored in Google Cloud Firestore and Realtime Database on Google servers in the European Union (Frankfurt). Your phone also keeps a local copy of conversations and images so the app opens without a connection.</p>
+  <div class="note">
+    <strong>Messages are not end-to-end encrypted.</strong> They are stored on the server in a form the storage service can read, so do not treat the app as a safe place for secrets.
+  </div>
+
+  <h2>Who can see it</h2>
+  <ul>
+    <li>Us, through the app reading and writing your data in the database.</li>
+    <li>Google, as the provider of the services above, under their terms and privacy policy.</li>
+    <li>The people you message: they see your messages, name and photo, as in any chat app.</li>
+  </ul>
+  <p>There are no ads, we do not sell or rent your data, and we do not share it with anyone other than as described above.</p>
+
+  <h2>Deleting your data</h2>
+  <p>You can ask us to delete your account and messages at any time from the <a href="/delete-account.html">account deletion page</a>. Deleted: account details, your messages, synced contacts and your push token. Kept: messages you already sent to other people, because they are part of that conversation.</p>
+  <p>On your phone, uninstalling the app or clearing its data removes the local copy.</p>
+
+  <h2>Children</h2>
+  <p>The app is not directed at children under 13, and we do not knowingly collect their data.</p>
+
+  <h2>Your rights</h2>
+  <p>You can ask for a copy of your data, correct it, or have it deleted. Requests go through the project's <a href="https://github.com/acrft/cloverchat-android/issues">GitHub issue tracker</a> or the account deletion page.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes we update the date above and this page. Continuing to use the app after a change means you accept the new version.</p>
+</section>
+
+</main>
+
+<script>
+(function () {
+  var ar = document.getElementById('lang-ar'), en = document.getElementById('lang-en');
+  var buttons = document.querySelectorAll('.langs button');
+  function set(lang, push) {
+    var isAr = lang === 'ar';
+    ar.hidden = !isAr; en.hidden = isAr;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
+    try { if (push) history.replaceState(null, '', '#' + lang); } catch (e) {}
+  }
+  buttons.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.lang, true); }); });
+  var saved = (location.hash || '').replace('#', '');
+  set(saved === 'en' ? 'en' : 'ar', false);
+})();
+</script>
+</body>
+</html>
