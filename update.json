@@ -1,9 +1,9 @@
 {
-  "version": 291,
-  "versionName": "5.71",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v291.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v291/CloverChat-v291.apk",
+  "version": 292,
+  "versionName": "5.72",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v292.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v292/CloverChat-v292.apk",
   "size": 3596041,
-  "md5": "9d174d16c9ffabb1b8c234dbe04a0c8d",
-  "note": "المعرض بقى بيفتح من منتقي الصور بتاع النظام، وشيلنا صلاحيات الصور والتخزين من التطبيق. مفيش أي تغيير تاني في التحديث ده."
+  "md5": "b10a40882b40c93c7fba8ffadd0f5c90",
+  "note": "الكاميرا بقت كاميرا التلفون نفسها، ولو اتلغت أو مفيش كاميرا بيفتح منتقي الصور. وصورة البروفايت لو اتاخدت بالكاميرا بقت توصل لمكانها الصح. مفيش أي تغيير تاني في التحديث ده."
 }
