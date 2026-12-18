@@ -1,9 +1,9 @@
 {
-  "version": 298,
-  "versionName": "5.78",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v298.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v298/CloverChat-v298.apk",
+  "version": 299,
+  "versionName": "5.79",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v299.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v299/CloverChat-v299.apk",
   "size": 3596041,
-  "md5": "d27b9001dd4040806b72823519ae28f7",
-  "note": "الخدمة في الخلفية بقت ترجع لوحدها بعد تحديث التطبيق لو كانت مشغّلة، وزرها بقى بيعرض اختيارك المحفوظ والسطر تحته بيقول شغالة ولا لأ. مفيش أي تغيير تاني في التحديث ده."
+  "md5": "f5d9b4f374dd06600891e6192433dc79",
+  "note": "قائمة \"الجديد في هذا التحديث\" بقت تظهر مع كل تحديث، وبتقول اللي اتغير في الإصدار اللي نزّلته بالظبط. مفيش أي تغيير تاني في التحديث ده."
 }
