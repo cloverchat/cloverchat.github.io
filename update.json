@@ -1,9 +1,9 @@
 {
-  "version": 286,
-  "versionName": "5.66",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v286.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v286/CloverChat-v286.apk",
+  "version": 287,
+  "versionName": "5.67",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v287.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v287/CloverChat-v287.apk",
   "size": 3591945,
-  "md5": "b2235ff3740f50063dc338abb1fce88d",
-  "note": "صورة الملف الشخصي الكبيرة بقت بتتعرض كاملة جوه المربع من غير قص دايرة. وزرار المعرض بقى يفتح صورك زي واتساب مش تطبيق الملفات. والاسم من جهات الاتصال بقى يظهر بين قوسين جنب اسم الحساب."
+  "md5": "358bc8aa1fd74fb3430efdd7bbdf8765",
+  "note": "صورة الملف الشخصي الكبيرة بقت بتفتح. والحساب بقى ليه نشاط مصادقة عشان يظهر في إدارة الحسابات. وصورتك في الشريط مابقتش تقلب حرف لما تتنقل بين التابات."
 }
