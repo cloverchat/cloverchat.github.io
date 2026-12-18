@@ -1,9 +1,9 @@
 {
-  "version": 297,
-  "versionName": "5.77",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v297.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v297/CloverChat-v297.apk",
+  "version": 298,
+  "versionName": "5.78",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v298.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v298/CloverChat-v298.apk",
   "size": 3596041,
-  "md5": "2b0f4c0eb903bd681f0568c388bcedfc",
-  "note": "لو خرجت من الكاميرا من غير ما تصوّر، التطبيق بيرجعك مكانك زي ما هو من غير ما يفتح المعرض. لو الجهاز مفيهوش تطبيق كاميرا، بيفتح منتقي الصور. مفيش أي تغيير تاني في التحديث ده."
+  "md5": "d27b9001dd4040806b72823519ae28f7",
+  "note": "الخدمة في الخلفية بقت ترجع لوحدها بعد تحديث التطبيق لو كانت مشغّلة، وزرها بقى بيعرض اختيارك المحفوظ والسطر تحته بيقول شغالة ولا لأ. مفيش أي تغيير تاني في التحديث ده."
 }
