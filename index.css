@@ -1479,7 +1479,7 @@ body{background:var(--bg)}
   /* الإعدادات: أول كارت 14 (حشو الشاشة) + 14 (هامش الكارت) تحت الهيدر،
      والسويتش 56×32 زي التطبيق، وزر الخروج 7 وradius 15 */
   .settings-page{padding-bottom:22px}
-  .settings-page .set-block:first-child{margin-top:28px}
+  .settings-page .set-block:first-child{margin-top:24px}
   .set-track{width:56px;height:32px;border-radius:16px}
   .set-track::after{width:28px;height:28px;top:2px;right:2px}
   .set-switch input:checked+.set-track::after{right:26px}
