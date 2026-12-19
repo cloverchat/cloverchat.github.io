@@ -1,9 +1,9 @@
 {
-  "version": 308,
-  "versionName": "5.88",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v308/CloverChat-v308.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v308.apk",
+  "version": 309,
+  "versionName": "5.89",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v309/CloverChat-v309.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v309.apk",
   "size": 3604233,
-  "md5": "bfba8588ae6fb971625e2bec9ea0f212",
-  "note": "إصلاح الجلسة: التطبيق كان بيقرا الجلسة الكاملة كأنها مش موجودة، فالدخول كان بيلف ويفضل على شاشة الدخول. دلوقتي الدخول بيكمّل للمحادثات على طول، وتحميل التحديث بيكمّل من اللي اتنزّل."
+  "md5": "25c741239d49bcd52fffc12e7b1b4a8b",
+  "note": "إصلاح تسجيل الخروج: الخروج بقى بيقفل المهمة ويفتح شاشة الدخول على طول. ومعاه إصلاح الجلسة اللي في 5.88، وتحميل التحديث بيكمّل من اللي اتنزّل."
 }
