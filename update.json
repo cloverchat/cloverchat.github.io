@@ -1,9 +1,9 @@
 {
-  "version": 306,
-  "versionName": "5.86",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v306/CloverChat-v306.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v306.apk",
+  "version": 307,
+  "versionName": "5.87",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v307/CloverChat-v307.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v307.apk",
   "size": 3604233,
-  "md5": "fbef54e6ea4b0259d19f0d98067ca0fc",
-  "note": "شاشة الدخول ما بقتش تعلّق بعد الدخول: أول ما الجلسة تبقى سليمة بتفتح المحادثات على طول. وكمان مفيش لوب بين شاشة الدخول والمحادثات، وتحميل التحديث بيكمّل من اللي اتنزّل بدل ما يبدأ من الأول."
+  "md5": "906fecd5453b098314e83fcada921eb8",
+  "note": "إصلاح حفظ الجلسة: الدخول بقى بيكمّل ويودّيك المحادثات على طول بدل ما الشاشة تفضل على السبينر. وكمان مفيش لوب بين شاشة الدخول والمحادثات، وتحميل التحديث بيكمّل من اللي اتنزّل."
 }
