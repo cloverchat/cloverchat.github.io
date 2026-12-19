@@ -3682,7 +3682,7 @@ function runningBuster(){
 }
 /* رقم الإصدار اللي بيتعرض زي التطبيق بالحرف: 5.80، من غير أي بادئة.
    الـcache-buster بيفضل للكاش والـSW بس، مش للعرض. */
-const APP_VER="5.83";
+const APP_VER="5.84";
 function fillVersion(){
  const v=APP_VER||runningBuster();
  document.querySelectorAll("[data-ver]").forEach(function(el){

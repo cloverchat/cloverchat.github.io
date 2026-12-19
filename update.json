@@ -1,9 +1,9 @@
 {
-  "version": 303,
-  "versionName": "5.83",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v303.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v303/CloverChat-v303.apk",
+  "version": 304,
+  "versionName": "5.84",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v304.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v304/CloverChat-v304.apk",
   "size": 3604233,
-  "md5": "686921f163603037ad50244b28ca3b55",
-  "note": "زر الصورة في المحادثة بقى يفتح اختيارين: الكاميرا أو المعرض، وكروت الشات العام وClover AI بتفتح من الصورة أو الاسم، والتطبيق بيفتح على محادثاتك المحفوظة حتى لو مفيش نت."
+  "md5": "6caa80ced311d7600519ab5610ff9d12",
+  "note": "الدخول من الموقع بقى يرجعك للتطبيق من غير أي دوسة، والإشعار بقى يفتح المثبّت على طول. وكروت الشات العام وClover AI بتفتح من الصورة أو الاسم، والتطبيق بيفتح على محادثاتك المحفوظة حتى لو مفيش نت."
 }
