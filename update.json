@@ -1,9 +1,9 @@
 {
-  "version": 302,
-  "versionName": "5.82",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v302.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v302/CloverChat-v302.apk",
-  "size": 3596041,
-  "md5": "67a11e91d7a2a40d63f6ec02fc9ffe22",
-  "note": "زر الصورة في المحادثة بقى يفتح اختيارين: الكاميرا أو المعرض، وكروت الشات العام وClover AI بتفتح لما تدوس على الصورة أو الاسم."
+  "version": 303,
+  "versionName": "5.83",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v303.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v303/CloverChat-v303.apk",
+  "size": 3604233,
+  "md5": "686921f163603037ad50244b28ca3b55",
+  "note": "زر الصورة في المحادثة بقى يفتح اختيارين: الكاميرا أو المعرض، وكروت الشات العام وClover AI بتفتح من الصورة أو الاسم، والتطبيق بيفتح على محادثاتك المحفوظة حتى لو مفيش نت."
 }
