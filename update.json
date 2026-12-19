@@ -1,9 +1,9 @@
 {
-  "version": 300,
-  "versionName": "5.80",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v300.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v300/CloverChat-v300.apk",
+  "version": 302,
+  "versionName": "5.82",
+  "apk": "https://cloverchat.github.io/downloads/CloverChat-v302.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v302/CloverChat-v302.apk",
   "size": 3596041,
-  "md5": "825b1589d02675f67d37410bced2c3de",
-  "note": "إصلاح للخدمة في الخلفية بعد التحديث: الريسيفر بقى بيوصله حدث التحديث فعلاً، فالخدمة ترجع لوحدها لو كانت مشغّلة. مفيش أي تغيير تاني في التحديث ده."
+  "md5": "67a11e91d7a2a40d63f6ec02fc9ffe22",
+  "note": "زر الصورة في المحادثة بقى يفتح اختيارين: الكاميرا أو المعرض، وكروت الشات العام وClover AI بتفتح لما تدوس على الصورة أو الاسم."
 }
