@@ -1,8 +1,8 @@
 {
   "version": 305,
   "versionName": "5.85",
-  "apk": "https://cloverchat.github.io/downloads/CloverChat-v305.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v305/CloverChat-v305.apk",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v305/CloverChat-v305.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v305.apk",
   "size": 3604233,
   "md5": "9d0b487b64fbe28a8c74e6cdc4f1d86a",
   "note": "الدخول من الموقع بيرجعك للتطبيق من غير دوسة، والإشعار بقى يفتح المثبّت على طول، وسطر التحديث بقى موجود في شاشة الدخول كمان. وكروت الشات العام وClover AI بتفتح من الصورة أو الاسم."
