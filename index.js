@@ -1747,6 +1747,13 @@ function appReturnNote(text){const n=$("appReturnNote");if(n)n.textContent=text;
 function appReturnLinks(){
  const plain=$("appReturnPlain");
  if(plain)plain.href=appNonceFresh()?appPlainUrl(appNonce):"#";
+ /* الزرار بقى رابط حقيقي بنفس الرابط: التنقّل بـJS على intent:// بيتحجب في كروم،
+    لكن ضغطة على <a href="alamchat://..."> بتوصل للتطبيق */
+ const main=$("appReturnBtn");
+ if(main&&main.tagName==="A"){
+  if(appNonceFresh())main.href=appPlainUrl(appNonce);
+  else main.href="#";
+ }
 }
 /* إعادة المحاولة قبل إعلان الفشل: أول محاولة على طول، وبعدها ٤٠٠ مللي ثم ١٢٠٠ مللي.
    السبب إن الـ DNS على الموبايل بيفشل أول مرة والراديو لسه صاحي، والمحاولة التانية بتنجح. */
@@ -1872,7 +1879,16 @@ function appHandoffScreen(user){
  appReturnStarted=true;
  appReturnPending=true;
  const btn=$("appReturnBtn");
- if(btn)btn.onclick=function(){appReturnTap(user);};
+ if(btn){
+  if(btn.tagName==="A"){
+   /* رابط حقيقي: لو الكود جاهز بنسيب المتصفح يفتح alamchat:// بنفسه */
+   btn.onclick=function(ev){
+    if(!appNonceFresh()){ev.preventDefault();appReturnTap(user);}
+   };
+  }else{
+   btn.onclick=function(){appReturnTap(user);};
+  }
+ }
  show("appReturn");
  return true;
 }
