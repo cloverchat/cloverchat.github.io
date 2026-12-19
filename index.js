@@ -1739,6 +1739,10 @@ function appIntentUrl(nonce){
 }
 function appPlainUrl(nonce){return "alamchat://auth?n="+encodeURIComponent(nonce);}
 function appOpen(url){location.href=url;}
+/* App Links: نفس النطاق على https بيفتح التطبيق من غير أي ضغطة لما النطاق متحقق.
+   لو التطبيق مافتحش، المتصفح بيحمّل /auth واللي فيه بيجرّب الـintent ويوري الزرار. */
+function appLinkUrl(nonce){return location.origin+"/auth?n="+encodeURIComponent(nonce);}
+function appOpenAuto(nonce){try{location.href=appLinkUrl(nonce);}catch(e){}}
 function appReturnNote(text){const n=$("appReturnNote");if(n)n.textContent=text;}
 function appReturnLinks(){
  const plain=$("appReturnPlain");
@@ -1815,10 +1819,10 @@ function appStartNonceTimer(user){
 /* بننقّل على نفس الضغطة: مفيش انتظار بين اختيار الحساب وفتح التطبيق */
 function appFireIntent(){
  if(!appNonceFresh())return false;
- const url=appIntentUrl(appNonce);
+ const n=appNonce;
  appNonce="";appNonceAt=0;appReturnLinks();
  appReturnNote("بنحاول نفتح التطبيق… لو مافتحش، اضغط «ارجع للتطبيق» تاني، أو افتح تطبيق CloverChat من الشاشة الرئيسية.");
- appOpen(url);
+ appOpenAuto(n);
  return true;
 }
 function appHandoffFor(uid){
@@ -1829,10 +1833,10 @@ function appHandoffFor(uid){
  if(appNonceFreshFor(uid)){
   appAutoFire=false;
   if(!appHandoffScreen(user))return false;
-  const url=appIntentUrl(appNonceTake(uid));
+  const n=appNonceTake(uid);
   appReturnNote("بنحاول نفتح التطبيق… لو مافتحش، اضغط «ارجع للتطبيق» تاني، أو افتح تطبيق CloverChat من الشاشة الرئيسية.");
   appReturnLinks();
-  appOpen(url);
+  appOpenAuto(n);
   appFetchNonce(user).then(appReturnLinks).catch(function(){});
   return true;
  }

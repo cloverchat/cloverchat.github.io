@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloverChat — الرجوع للتطبيق</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:#0d1916; color:#edf5f4;
+         font-family:"Roboto","Segoe UI",Tahoma,Arial,sans-serif; }
+  .card { width:min(420px,92vw); background:#16241f; border-radius:22px; padding:28px 22px;
+          text-align:center; }
+  .logo { width:56px; height:56px; border-radius:16px; background:#12201c; margin:0 auto 14px;
+          display:flex; align-items:center; justify-content:center; font-size:26px; }
+  h1 { font-size:22px; margin:0 0 10px; }
+  p { color:#b8d0c8; font-size:14px; line-height:1.7; margin:0 0 18px; }
+  a.btn { display:block; background:#36e99e; color:#05271b; text-decoration:none; font-weight:700;
+          border-radius:14px; padding:14px 16px; }
+  a.plain { display:block; margin-top:14px; color:#62e8b0; font-size:13px; text-decoration:none; }
+  .note { margin-top:14px; color:#8fb3a9; font-size:12px; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="logo" aria-hidden="true">☘️</div>
+  <h1>بنجهّز الرجوع للتطبيق</h1>
+  <p>لو التطبيق مافتحش لوحده، اضغط الزرار.</p>
+  <a class="btn" id="go" href="#">ارجع للتطبيق</a>
+  <a class="plain" id="plain" href="#">الرابط المباشر</a>
+  <p class="note" id="note">بنحاول نفتح CloverChat…</p>
+</main>
+<script>
+(function(){
+  var n = new URLSearchParams(location.search).get("n") || "";
+  var intent = "intent://auth?n=" + encodeURIComponent(n) +
+    "#Intent;scheme=alamchat;package=com.alamchat.app;end";
+  var plain = "alamchat://auth?n=" + encodeURIComponent(n);
+  var go = document.getElementById("go");
+  var pl = document.getElementById("plain");
+  var note = document.getElementById("note");
+  if (!n) {
+    note.textContent = "الرابط ناقص. ارجع للموقع وادخل تاني.";
+    go.hidden = true;
+    pl.hidden = true;
+    return;
+  }
+  go.href = intent;
+  pl.href = plain;
+  /* أول محاولة تلقائية: هنا الصفحة اتفتحت من غير ضغطة، فالمتصفح ممكن يمنعها.
+     بنجرّب مرتين وبعدها الزرار هو اللي بيكمّل. */
+  try { location.href = intent; } catch (e) {}
+  setTimeout(function(){
+    try { location.href = plain; } catch (e) {}
+  }, 700);
+  setTimeout(function(){
+    note.textContent = "لو التطبيق مافتحش، اضغط الزرار فوق.";
+  }, 2500);
+})();
+</script>
+</body>
+</html>

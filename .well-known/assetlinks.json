@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.alamchat.app",
+      "sha256_cert_fingerprints": [
+        "79E49B4A94DDE99EAD9DEF145B6934F9CD8846B1CC928E9E60281C798C061821"
+      ]
+    }
+  }
+]
