@@ -1,9 +1,9 @@
 {
-  "version": 305,
-  "versionName": "5.85",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v305/CloverChat-v305.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v305.apk",
+  "version": 306,
+  "versionName": "5.86",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v306/CloverChat-v306.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v306.apk",
   "size": 3604233,
-  "md5": "9d0b487b64fbe28a8c74e6cdc4f1d86a",
-  "note": "الدخول من الموقع بيرجعك للتطبيق من غير دوسة، والإشعار بقى يفتح المثبّت على طول، وسطر التحديث بقى موجود في شاشة الدخول كمان. وكروت الشات العام وClover AI بتفتح من الصورة أو الاسم."
+  "md5": "fbef54e6ea4b0259d19f0d98067ca0fc",
+  "note": "شاشة الدخول ما بقتش تعلّق بعد الدخول: أول ما الجلسة تبقى سليمة بتفتح المحادثات على طول. وكمان مفيش لوب بين شاشة الدخول والمحادثات، وتحميل التحديث بيكمّل من اللي اتنزّل بدل ما يبدأ من الأول."
 }
