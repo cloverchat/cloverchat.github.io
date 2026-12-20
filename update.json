@@ -1,9 +1,9 @@
 {
-  "version": 315,
-  "versionName": "5.95",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v315/CloverChat-v315.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v315.apk",
+  "version": 316,
+  "versionName": "5.96",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v316/CloverChat-v316.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v316.apk",
   "size": 3616521,
-  "md5": "3b65ebd28dac59d8825cc2defbbfd80a",
-  "note": "طلب إذن جهات الاتصال بقى كارت بشكل التطبيق جوه شاشة جهات الاتصال تحت زرار المزامنة، بدل زرار أندرويد الرمادي اللي كان فوق الهيدر."
+  "md5": "2d88f0083371cc742154ea232d2c7f44",
+  "note": "كارت إذن جهات الاتصال بقى يظهر فعلاً تحت زرار المزامنة لما الإذن مش متاح، وبيروح لوحده بعد ما تسمح، والمزامنة بتبدأ على طول بعد السماح."
 }
