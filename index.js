@@ -2790,6 +2790,26 @@ function buildList(items,from,level){
  }
 }
 
+
+/* فاصل اليوم زي التطبيق: «اليوم» / «أمس» / التاريخ */
+function dayKeyOf(t){const d=new Date(Number(t)||Date.now());return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();}
+function dayLabelOf(t){const d=new Date(Number(t)||Date.now());const now=new Date();const y=new Date(now.getTime()-864e5);
+ const k=dayKeyOf(t);
+ if(k===dayKeyOf(now.getTime()))return "اليوم";
+ if(k===dayKeyOf(y.getTime()))return "أمس";
+ try{return d.toLocaleDateString("ar-EG",{day:"numeric",month:"long"});}catch(e){return "";}}
+function refreshDayPills(box){
+ [...box.querySelectorAll(".day-pill")].forEach(p=>p.remove());
+ let prev=null;
+ for(const el of [...box.children]){
+  if(!el.classList||!el.classList.contains("message-line"))continue;
+  const k=el.dataset.day||"";
+  if(!k||k===prev)continue;
+  const p=document.createElement("div");p.className="day-pill";p.dataset.day=k;
+  p.textContent=dayLabelOf(Number(el.dataset.time)||Date.now());
+  box.insertBefore(p,el);prev=k;
+ }
+}
 function renderAIMessage(rec){
  const msg=rec||{},mine=msg.role==="user",box=$("msgs");
  const line=document.createElement("div");
@@ -2816,7 +2836,9 @@ function renderAIMessage(rec){
  /* زي التطبيق: رسايل Clover AI مفيهاش أزرار ظاهرة، الرد والحذف بالضغط المطوّل */
  bindLongPress(line,()=>showMsgActions(msg,msg.key,line,true));
  line.append(av,d);
+ line.dataset.day=dayKeyOf(msg.time||Date.now());line.dataset.time=String(Number(msg.time)||Date.now());
  box.append(line);
+ refreshDayPills(box);
  box.scrollTop=box.scrollHeight;
 }
 
@@ -3217,7 +3239,9 @@ line.append(av,d,actions);
 const mtime=msOfMsg(m);
 line._ccMsg=m;line._ccTime=mtime;
 d.append(buildStamp(m,mtime,pendingMsgs.has(s.key)));
+line.dataset.day=dayKeyOf(mtime);line.dataset.time=String(mtime);
 insertMessageLine(line,mtime,s.key);
+refreshDayPills(box);
 if(initialDone&&pinned)box.scrollTop=box.scrollHeight;
   }
  }catch(e){if(openId===chatOpenToken){console.error(e);toast("تعذر فتح المحادثة");}}

@@ -1701,3 +1701,18 @@ body{background:var(--bg)}
 .lg-ghost{flex:1;height:50px;border-radius:20px;border:1px solid rgba(255,255,255,.082);background:rgba(255,255,255,.039);display:flex;align-items:center;justify-content:center;gap:8px;font-family:Tajawal,system-ui,sans-serif;font-size:14px;font-weight:700;color:#edf5f4}
 .lg-wrap .code-box,.lg-wrap .auth-fail{margin-top:14px;width:100%}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* chat screen: app drawables bubble_in / bubble_out, tile_avatar, day pill */
+.chat-header{height:72px}
+.peer-avatar{width:42px;height:42px;border-radius:16px;background:rgba(255,255,255,.09)}
+.m{padding:11px 15px;border-radius:18px 18px 18px 5px;background:linear-gradient(315deg,#1a3438,#152c31);border:1px solid rgba(183,226,210,.09);font-size:14px;line-height:1.7}
+.m.me{background:linear-gradient(315deg,#087e65,#086653);border-color:rgba(95,239,169,.19);border-radius:18px 18px 5px 18px}
+.m i{font-size:10px;color:#a1b4b6;margin:10px 8px -6px 0;opacity:.9}
+.day-pill{align-self:center;margin:6px auto 10px;padding:5px 13px;border-radius:12px;background:rgba(255,255,255,.055);color:#a1b4b6;font-size:11px;font-weight:700;line-height:1.4}
+.message-avatar{border-radius:11px}
+/* chat header order like the app: back (start), avatar, name+subtitle, actions pushed to the end */
+.chat-header .peer-info{margin-inline-start:0;text-align:start;flex:0 1 auto}
+.chat-header .header-actions{margin-inline-start:auto}
+.chat-header .peer-avatar{border-radius:16px;width:42px;height:42px}
+.chat-header .icon-btn.back{width:44px;height:44px;border-radius:16px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.082)}
+.day-pill{background:rgba(255,255,255,.045);font-size:10.5px;padding:4px 12px;margin:4px auto 9px}
