@@ -2841,8 +2841,8 @@ function renderAIMessage(rec){
   const t=document.createElement("p");t.textContent=msg.replyTo.text||"رسالة";
   q.append(n,t);d.append(q);
  }
- if(!mine){const mk=document.createElement("span");mk.className="ai-mark";mk.setAttribute("aria-hidden","true");mk.innerHTML=MARK_AI;d.append(mk);}
  renderFormattedText(d,String(msg.content||""));
+ if(!mine){const mk=document.createElement("span");mk.className="ai-mark";mk.setAttribute("aria-hidden","true");mk.innerHTML=MARK_AI;d.append(mk);}
  const tm=document.createElement("i");
  tm.textContent=fmt(msg.time||Date.now());
  d.append(tm);

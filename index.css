@@ -1730,3 +1730,16 @@ body{background:var(--bg)}
 .message-line .m{display:block}
 /* مساحة فوق الرسائل زي التطبيق (paddingTop 8dp) */
 #msgs{padding-top:8px}
+
+/* AI chat composer: wallpaper shows through, no bar, no field border, flat send button */
+.message-composer{background:transparent!important;border-top:0!important;box-shadow:none!important}
+.message-composer input,.message-composer #msgIn{background:rgba(4,18,21,.45)!important;border:0!important;box-shadow:none!important}
+.send-btn{box-shadow:none!important}
+/* فاصل اليوم: 28dp بين الهيدر والكبسولة زي التطبيق */
+#msgs{padding-top:14px}
+.day-pill{margin-top:14px}
+/* علامة الشرارة في آخر السطر زي التطبيق */
+.ai-mark{vertical-align:-3px;margin-inline-start:5px;margin-inline-end:0}
+
+#msgs{padding-top:10px}
+.day-pill{margin-top:10px}
