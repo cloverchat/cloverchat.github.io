@@ -1743,3 +1743,11 @@ body{background:var(--bg)}
 
 #msgs{padding-top:10px}
 .day-pill{margin-top:10px}
+/* contacts page: activity_contacts numbers (title 23sp, subtitle 13sp, sync 46dp full width, hairline, status) */
+.contacts-page{padding:18px 16px 24px}
+.contacts-page-header{display:block;margin:0}
+.contacts-page-header h2{font-size:23px;font-weight:900;color:#edf5f4;margin:0;line-height:1.35}
+.contacts-page-header p{margin:6px 0 0;font-size:13px;color:#a1b4b6}
+#syncContactsBtn{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;height:46px;margin:18px 0 0;border-radius:16px;background:rgba(24,207,121,.13);border:1px solid rgba(24,207,121,.22);color:#55e99d;font-size:13px;font-weight:700}
+#syncContactsBtn svg{width:17px;height:17px}
+.contacts-status{margin:23px 0 0;padding-top:20px;border-top:1px solid rgba(28,205,232,.11);font-size:13px;color:#a1b4b6;line-height:1.75}
