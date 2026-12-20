@@ -2810,6 +2810,18 @@ function refreshDayPills(box){
   box.insertBefore(p,el);prev=k;
  }
 }
+
+/* بلاطة الذكاء زي التطبيق: مربع 42dp بحواف 16 وخلفية خضراء خفيفة وعلامة الشرارة في النص */
+function aiTileURI(){
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="0 0 84 84">'
+  +'<rect width="84" height="84" rx="32" fill="#123a2c"/>'
+  +'<rect x="0.5" y="0.5" width="83" height="83" rx="31.5" fill="none" stroke="#2ee39c" stroke-opacity="0.18"/>'
+  +'<path d="M42.8 22 C44 32.5 50.5 39 61 40.2 C50.5 41.4 44 47.9 42.8 58.4 C41.6 47.9 35.1 41.4 24.6 40.2 C35.1 39 41.6 32.5 42.8 22 Z" fill="none" stroke="#8fe9b9" stroke-width="3.4" stroke-linejoin="round"/>'
+  +'<circle cx="26.5" cy="59.5" r="4.2" fill="none" stroke="#8fe9b9" stroke-width="3.2"/>'
+  +'<path d="M60 22 L60 32 M55 27 L65 27" stroke="#8fe9b9" stroke-width="3" stroke-linecap="round"/>'
+  +'</svg>';
+ return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
 function renderAIMessage(rec){
  const msg=rec||{},mine=msg.role==="user",box=$("msgs");
  const line=document.createElement("div");
@@ -2829,13 +2841,14 @@ function renderAIMessage(rec){
   const t=document.createElement("p");t.textContent=msg.replyTo.text||"رسالة";
   q.append(n,t);d.append(q);
  }
+ if(!mine){const mk=document.createElement("span");mk.className="ai-mark";mk.setAttribute("aria-hidden","true");mk.innerHTML=MARK_AI;d.append(mk);}
  renderFormattedText(d,String(msg.content||""));
  const tm=document.createElement("i");
  tm.textContent=fmt(msg.time||Date.now());
  d.append(tm);
  /* زي التطبيق: رسايل Clover AI مفيهاش أزرار ظاهرة، الرد والحذف بالضغط المطوّل */
  bindLongPress(line,()=>showMsgActions(msg,msg.key,line,true));
- line.append(av,d);
+ if(mine)line.append(av,d);else line.append(d);
  line.dataset.day=dayKeyOf(msg.time||Date.now());line.dataset.time=String(Number(msg.time)||Date.now());
  box.append(line);
  refreshDayPills(box);
@@ -2857,7 +2870,7 @@ async function openAIChat(){
  $("showChatsBtn").classList.add("active");
  $("showContactsBtn").classList.remove("active");
  $("peerName").textContent="Clover AI";$("peerUser").textContent="مساعدك الذكي";
- $("peerAv").src=LOGO;$("peerAv").style.cursor="default";$("peerName").style.cursor="default";
+ $("peerAv").src=aiTileURI();$("peerAv").style.cursor="default";$("peerName").style.cursor="default";
  $("peerAv").onclick=null;$("peerName").onclick=null;
  $("msgs").classList.remove("msgs-loading");$("msgs").replaceChildren();$("imgBtn").hidden=true;
  /* اللي محفوظ على الجهاز بيتعرض فورًا، وبعدين بنحدّث من الشبكة في الخلفية */

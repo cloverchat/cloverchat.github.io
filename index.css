@@ -1719,3 +1719,14 @@ body{background:var(--bg)}
 /* البحث: تلميح وكتابة على اليمين زي التطبيق */
 .search-wrap input{text-align:right}
 .search-wrap input::placeholder{text-align:right;opacity:1;color:#8fa9a7}
+
+/* AI chat: tile clipped, attach hidden, composer like composer_field, inline sparkle mark */
+.chat-header .peer-avatar{object-fit:cover;overflow:hidden;background:rgba(46,227,156,.10)}
+#imgBtn[hidden]{display:none!important}
+.message-composer input,.message-composer #msgIn{background:rgba(4,18,21,.50)!important;border:1px solid rgba(180,224,210,.12)!important;box-shadow:none!important}
+.ai-mark{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin-inline-end:6px;vertical-align:-3px}
+.ai-mark svg{width:17px;height:17px;display:block}
+.ai-mark svg circle:first-child{display:none}
+.message-line .m{display:block}
+/* مساحة فوق الرسائل زي التطبيق (paddingTop 8dp) */
+#msgs{padding-top:8px}
