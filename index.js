@@ -3745,7 +3745,7 @@ function runningBuster(){
    الـcache-buster بيفضل للكاش والـSW بس، مش للعرض. */
 
 function fillVersion(){
- const v=APP_VER||runningBuster();
+ const v=(typeof BUILD_INFO!=="undefined"&&BUILD_INFO&&BUILD_INFO.name)||APP_VER||runningBuster();
  document.querySelectorAll("[data-ver]").forEach(function(el){
   if(!v){el.hidden=true;el.textContent="";return;}
   el.textContent="";
