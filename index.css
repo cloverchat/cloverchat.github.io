@@ -1649,6 +1649,31 @@ body{background:var(--bg)}
   .settings-page #suOut svg{width:18px;height:18px;transform:scaleX(-1)}
   .settings-page .set-logout:hover{background:rgba(255,114,114,.10)}
 
+  /* الملف الشخصي: نفس أرقام activity_profile.xml (هيدر 88، حلقة 118/104، حقول 14 radius) */
+  .profile-card{
+    width:100%;height:100%;max-width:none;margin:0;border-radius:0;border:0;
+    background:linear-gradient(180deg,#122626 0%,#102223 60%,#0f2123 100%);
+    padding:0 16px 22px;display:block;position:relative;overflow-y:auto;
+  }
+  .profile-card .page-brand{height:88px;margin:0 -16px;padding:0 16px 0 58px;background:#152a31;border-bottom:1px solid rgba(205,232,226,.11);position:sticky;top:0;z-index:3}
+  .profile-card .modal-heading{position:absolute;top:0;inset-inline-start:0;width:100%;height:88px;margin:0;padding:0 16px;display:flex;align-items:center;justify-content:flex-start;pointer-events:none}
+  .profile-card .modal-heading h2{display:none}
+  .profile-card .modal-heading #pClose{pointer-events:auto;width:41px;height:41px;border-radius:50%;background:rgba(255,255,255,.04);border:1px solid rgba(205,232,226,.12)}
+  .profile-card .modal-heading #pClose svg{width:21px;height:21px}
+  .profile-card .profile-photo-wrap{width:118px;height:118px;margin:6px auto 12px;position:relative;border-radius:50%;border:7px solid rgba(32,216,135,.07);box-sizing:border-box}
+  .profile-card .profile-photo-wrap #pAv{width:104px;height:104px;border-radius:50%;border:3px solid #32c98b;box-sizing:border-box;object-fit:cover;display:block;margin:0 auto}
+  .profile-card .profile-photo-wrap .photo-edit{width:36px;height:36px;border-radius:50%;background:#36e99e;border:0;inset-inline-end:-2px;bottom:-2px;display:flex;align-items:center;justify-content:center}
+  .profile-card .profile-photo-wrap .photo-edit svg{width:20px;height:20px;color:#08301f}
+  .profile-card .field-label{display:block;font-size:13px;font-weight:700;color:#d4e2e0;margin:8px 2px 3px;text-align:start}
+  .profile-card input,.profile-card textarea{
+    width:100%;font-size:16px;color:#edf5f4;background:rgba(5,19,23,.52);
+    border:1px solid rgba(194,229,216,.12);border-radius:14px;padding:14px;min-height:52px;
+  }
+  .profile-card textarea{min-height:88px;line-height:1.5}
+  .profile-card #pSave{height:55px;min-height:55px;margin:6px 0;border-radius:15px;border:0;font-size:14px;font-weight:700;
+    background:linear-gradient(315deg,#29e49a,#12c47c 55%,#079d70)}
+  .profile-card #pSave svg{width:19px;height:19px}
+
   /* شريط التابات: التاب النشط في التطبيق #24333a مسطح */
   .tabbar .tab{height:51px;border-radius:12px}
   .tabbar .tab.active{background:#24333a;border-color:transparent;border-radius:12px;color:#55e99d}
