@@ -1,9 +1,9 @@
 {
-  "version": 313,
-  "versionName": "5.93",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v313/CloverChat-v313.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v313.apk",
+  "version": 314,
+  "versionName": "5.94",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v314/CloverChat-v314.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v314.apk",
   "size": 3616521,
-  "md5": "07c7b9a00dc309fa397dfbc66abbfb3a",
-  "note": "رسايل Clover AI ما بقتش تختفي: المحادثة بتتحفظ على الجهاز، ولو النت قطع أو السيرفر رجع فاضي الرسايل بتفضل زي ما هي. وشات Clover AI بقى من غير أزرار ظاهرة جانب الرسايل، الرد والحذف بالضغط المطوّل."
+  "md5": "30ca2b634cd122999aab12d15677892b",
+  "note": "صف الحسابات المرتبطة بيظهر صح من أول لحظة: رقم تليجرام المحفوظ على الجهاز بيتعرض فورًا والتحديث بيجري في الخلفية، فعلامة الصح ما بقتش تتأخر عن باقي الصفوف."
 }

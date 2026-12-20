@@ -78,6 +78,11 @@ let aiMode=false,aiHistory=[],aiMsgs=[],replyTarget=null;
 function aiCacheKey(){return me&&me.uid?("cc_ai_v1_"+me.uid):"";}
 function aiCacheSave(){try{const k=aiCacheKey();if(k)localStorage.setItem(k,JSON.stringify(aiMsgs.slice(-300)));}catch(e){}}
 function aiCacheLoad(){try{const k=aiCacheKey();if(!k)return[];const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[];}catch(e){return[];}}
+/* رقم التليجرام: آخر حالة معروفة بتتحفظ على الجهاز لكل حساب، عشان صف الحسابات
+   يرسم صح من أول لحظة والتحديث يجري في الخلفية من غير ما الصف يفضل فاضي أو متأخر */
+function phoneCacheKey(uid){return uid?("cc_phone_v1_"+uid):"";}
+function phoneCached(uid){try{const k=phoneCacheKey(uid);return k?(localStorage.getItem(k)||""):"";}catch(e){return"";}}
+function phoneRemember(uid,v){try{const k=phoneCacheKey(uid);if(!k)return;if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}}
 function clearReply(){
  replyTarget=null;
  const preview=$("replyPreview");
@@ -2034,7 +2039,14 @@ async function boot(){
  /* اليوزر المعروض بيتحدد من المؤشر مش من السجل لو السجل متأخر */
  const recUser=s.exists()?await authUsername(uid,s.val()||{}):"";
  if(me?.uid!==uid)return;
- try{const p=await api("/phone/me",{idToken:await me.getIdToken()});myPhone=p.phone||"";}catch(e){myPhone="";console.warn("Phone lookup failed",e);}
+ /* آخر رقم اتحفظ على الجهاز: بيتعرض فورًا، والنداء بيصحّحه في الخلفية.
+    لو مفيش حاجة محفوظة بنستنى الرد الأول زي الأول، وبعدها بنحفظه. */
+ myPhone=phoneCached(uid);
+ if(myPhone){
+  (async()=>{try{const p=await api("/phone/me",{idToken:await me.getIdToken()});const ph=p.phone||"";if(ph!==myPhone){myPhone=ph;phoneRemember(uid,ph);try{renderLinked();}catch(e){}}}catch(e){console.warn("Phone lookup failed",e);}})();
+ }else{
+  try{const p=await api("/phone/me",{idToken:await me.getIdToken()});myPhone=p.phone||"";phoneRemember(uid,myPhone);}catch(e){console.warn("Phone lookup failed",e);}
+ }
  acctMigrateKeys(uid);
  acctUpsert({uid:uid,inst:(instFor(uid)||ACTIVE_INST),email:me.email||"",
   name:(healed&&healed.name)||me.displayName||"",phone:myPhone,photo:(healed&&healed.photo)||me.photoURL||"",
@@ -3436,7 +3448,7 @@ async function renderLinked(){
    try{
     if(!await ccDialog({text:"متأكد إنك عايز تلغي ربط Telegram؟",confirm:"إلغاء الربط",cancel:"إلغاء",okFirst:true}))return;
     await api("/phone/unlink",{idToken:await current.getIdToken()});
-    myPhone="";toast("تم فصل الرقم");await renderLinked();
+    myPhone="";phoneRemember(current.uid,"");toast("تم فصل الرقم");await renderLinked();
    }catch(e){toast(arabicError(e,"تعذر إلغاء ربط الرقم. جرّب تاني."));}
    finally{row.disabled=false;}
   };
@@ -3617,7 +3629,7 @@ $("plBtn").onclick=async()=>{
    await new Promise(r=>setTimeout(r,2500));
    const status=await api("/phone/link/status",{idToken:await auth.currentUser.getIdToken(),requestId:phoneLinkRequestId});
    if(status.status==="linked"){
-    myPhone=status.phone||"";phoneLinkRequestId="";$("plBox").hidden=true;
+    myPhone=status.phone||"";phoneRemember(auth.currentUser&&auth.currentUser.uid,myPhone);phoneLinkRequestId="";$("plBox").hidden=true;
     toast("تم التحقق من ملكية الرقم وربطه بحسابك بنجاح");show("app");renderLinked();$("modal").hidden=false;return;
    }
   }
