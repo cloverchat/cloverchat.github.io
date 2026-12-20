@@ -1,3 +1,4 @@
+var APP_VER="5.93",APP_BUILD="313";
 "use strict";
 /* CloverChat — Firebase Compat 8.10.1 */
 firebase.initializeApp({
@@ -377,11 +378,35 @@ function siteVersion(){
   return src?((src.match(/[?&]v=([^&]+)/)||[])[1]||""):"";
  }catch(e){return "";}
 }
+/* رقم الإصدار الحالي: من update.json نفسه اللي التطبيق بيقرأ منه،
+   مش ثابت في الكود، عشان أول ما نسخة جديدة تتنشر الرقم يتغيّر لوحده */
+var BUILD_INFO=null,BUILD_LOADING=null;
+function paintBuildInfo(info){
+ document.querySelectorAll("[data-ver]").forEach(function(el){
+  el.textContent="";const b=document.createElement("bdi");b.dir="ltr";b.textContent=info.name;el.append(b);el.hidden=false;
+ });
+ const v=$("updVer");if(v)v.textContent="الإصدار "+info.name+" ("+info.build+")";
+}
+async function loadBuildInfo(){
+ if(BUILD_INFO){paintBuildInfo(BUILD_INFO);return BUILD_INFO;}
+ if(BUILD_LOADING)return BUILD_LOADING;
+ BUILD_LOADING=(async()=>{
+  let info={name:APP_VER,build:APP_BUILD};
+  try{
+   const r=await fetch("./update.json?t="+Date.now(),{cache:"no-store"});
+   const j=await r.json();
+   if(j&&j.versionName)info.name=String(j.versionName);
+   if(j&&j.version!=null)info.build=String(j.version);
+  }catch(e){}
+  BUILD_INFO=info;paintBuildInfo(info);return info;
+ })();
+ return BUILD_LOADING;
+}
 function refreshSettings(){
  const sw=$("notifyToggle");if(sw&&sw.type==="checkbox")sw.checked=Notify.on();
  try{Notify.label();}catch(e){}
  /* الإصدار سطر صغير في آخر الصفحة، مش صف: الموقع بيحدّث نفسه لوحده */
- const v=$("updVer");if(v){const ver=siteVersion();if(ver)v.textContent="الإصدار "+ver;}
+  loadBuildInfo();
  try{renderAccounts();}catch(e){}
 }
 function showSettingsPage(){
@@ -396,6 +421,8 @@ function showSettingsPage(){
  $("app").classList.add("open","contacts-mode");
  setViewHash("#settings");
  refreshSettings();
+ /* زي التطبيق: التحقق بيبدأ لوحده أول ما الشاشة تفتح */
+ if(!updRan){updRan=true;setTimeout(runUpdCheck,400);}
  /* صفوف الحسابات المرتبطة بقت هنا في الإعدادات */
  try{renderLinked();}catch(e){}
 }
@@ -3394,7 +3421,9 @@ async function renderLinked(){
    const nameB=document.createElement("b");nameB.textContent=item.name;
    const ok=document.createElement("span");ok.className="prov-ok";ok.textContent="✅";ok.setAttribute("aria-hidden","true");
    nameLine.append(nameB,ok);tx.append(nameLine);
-   if(acct){const val=document.createElement("span");val.className="prov-val";val.textContent="("+"\u2066"+acct+"\u2069"+")";tx.append(val);}
+   /* التطبيق بيعرض Telegram من غير سطر الرقم: الاسم بس */
+   if(acct&&item.id!=="telegram.org"){const val=document.createElement("span");val.className="prov-val";val.textContent="("+"\u2066"+acct+"\u2069"+")";tx.append(val);}
+   else row.classList.add("no-val");
    row.append(tx);
    const doUnlink=async()=>{
     row.disabled=true;
@@ -3523,26 +3552,23 @@ $("pClose").onclick=e=>{
 };
 document.addEventListener("keydown",e=>{if((e.key==="Escape"||e.key==="Esc")&&!$("modal").hidden)closeProfile(false);});
 try{const ca=$("chooserAdd");if(ca)ca.onclick=()=>acctChooseAnother();}catch(e){}
-/* بلوك تحديث الموقع في الإعدادات، زي صف التحديث في التطبيق */
+/* بلوك تحديث الموقع في الإعدادات، زي صف التحديث في التطبيق بالحرف:
+   سطر الإصدار «الإصدار 5.93 (313)» وتحته حالة التحقق، ومن غير أي سطور زيادة */
+let updRan=false;
+async function runUpdCheck(){
+ const uc=$("updCheck"),st=$("updStatus");
+ if(uc)uc.disabled=true;
+ if(st)st.textContent="جار التحقق...";
+ try{
+  const reg=("serviceWorker" in navigator)?await navigator.serviceWorker.ready:null;
+  if(reg&&reg.update)await reg.update();
+  if(st)st.textContent="أنت على آخر إصدار";
+ }catch(e){if(st)st.textContent="جار التحقق...";}
+ finally{if(uc)uc.disabled=false;}
+}
 try{
  const uc=$("updCheck");
- if(uc)uc.onclick=async()=>{
-  const st=$("updStatus"),bar=$("updBar"),pct=$("updPct"),last=$("updLast");
-  uc.disabled=true;if(st)st.textContent="بنتحقق…";
-  if(bar){bar.hidden=false;if(pct)pct.style.width="40%";}
-  try{
-   const reg=("serviceWorker" in navigator)?await navigator.serviceWorker.ready:null;
-   if(reg&&reg.update)await reg.update();
-   const now=new Date().toLocaleString("ar-EG");
-   localStorage.setItem("cc_upd_last",now);
-   if(last)last.textContent="آخر تحقق ناجح: "+now;
-   if(st)st.textContent="أنت على آخر نسخة منشورة";
-   if(bar){if(pct)pct.style.width="100%";setTimeout(()=>{bar.hidden=true;},600);}
-  }catch(e){if(st)st.textContent="تعذر التحقق دلوقتي، جرّب تاني";if(bar)bar.hidden=true;}
-  finally{uc.disabled=false;}
- };
- const lc=localStorage.getItem("cc_upd_last")||"";
- if(lc&&$("updLast"))$("updLast").textContent="آخر تحقق ناجح: "+lc;
+ if(uc)uc.onclick=runUpdCheck;
 }catch(e){}
 /* الخدمة في الخلفية: الحالة الحقيقية من الـservice worker نفسه، والتشغيل بيوقف ويشغّل الـworker */
 async function swRegistration(){
@@ -3556,7 +3582,8 @@ async function paintSw(){
  const reg=await swRegistration();
  const on=!!(reg&&(reg.active||navigator.serviceWorker.controller));
  if(sw)sw.checked=on;
- if(st)st.textContent=on?"شغالة — بتفضل تستقبل الرسايل في الخلفية":"متوقفة — مش هتستقبل حاجة لحد ما تفتح التطبيق";
+ /* نفس جملة التطبيق: الحالة أول الكلام وبعدها الشرح */
+ if(st)st.textContent=on?"شغالة - بتستقبل الرسائل وهي مقفولة":"متوقفة - مش هتستقبل الرسائل وهي مقفولة";
  return on;
 }
 try{
@@ -3716,7 +3743,7 @@ function runningBuster(){
 }
 /* رقم الإصدار اللي بيتعرض زي التطبيق بالحرف: 5.80، من غير أي بادئة.
    الـcache-buster بيفضل للكاش والـSW بس، مش للعرض. */
-const APP_VER="5.89";
+
 function fillVersion(){
  const v=APP_VER||runningBuster();
  document.querySelectorAll("[data-ver]").forEach(function(el){
@@ -3727,3 +3754,4 @@ function fillVersion(){
  });
 }
 try{fillVersion();}catch(e){}
+try{loadBuildInfo();}catch(e){}
