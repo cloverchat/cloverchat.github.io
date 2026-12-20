@@ -1,9 +1,9 @@
 {
-  "version": 314,
-  "versionName": "5.94",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v314/CloverChat-v314.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v314.apk",
+  "version": 315,
+  "versionName": "5.95",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v315/CloverChat-v315.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v315.apk",
   "size": 3616521,
-  "md5": "30ca2b634cd122999aab12d15677892b",
-  "note": "صف الحسابات المرتبطة بيظهر صح من أول لحظة: رقم تليجرام المحفوظ على الجهاز بيتعرض فورًا والتحديث بيجري في الخلفية، فعلامة الصح ما بقتش تتأخر عن باقي الصفوف."
+  "md5": "3b65ebd28dac59d8825cc2defbbfd80a",
+  "note": "طلب إذن جهات الاتصال بقى كارت بشكل التطبيق جوه شاشة جهات الاتصال تحت زرار المزامنة، بدل زرار أندرويد الرمادي اللي كان فوق الهيدر."
 }
