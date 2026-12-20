@@ -1377,7 +1377,7 @@ body{background:var(--bg)}
   .settings-page .set-first{margin-top:32px}
   .settings-page .set-block + .set-block{margin-top:17px}
   .settings-page .set-block + .set-block + .set-block{margin-top:16px}
-  .settings-page .set-block + .set-block + .set-block + .set-block{margin-top:49px}
+  .settings-page .set-block + .set-block + .set-block + .set-block{margin-top:36px}
   .settings-page .linked-title{margin:0 0 18px}
   .settings-page #linked{gap:27px;margin-bottom:0}
   .settings-page .set-logout{margin:18px 0 0}
@@ -1591,9 +1591,9 @@ body{background:var(--bg)}
   .settings-body{margin:0;padding:0}
   .settings-page .set-block{margin:0}
   .settings-page .set-block.set-first{margin-top:33px}
-  .settings-page .set-block + .set-block{margin-top:24px}
-  .settings-page .set-block + .set-block + .set-block{margin-top:21px}
-  .settings-page .set-block + .set-block + .set-block + .set-block{margin-top:49px}
+  .settings-page .set-block + .set-block{margin-top:20px}
+  .settings-page .set-block + .set-block + .set-block{margin-top:16px}
+  .settings-page .set-block + .set-block + .set-block + .set-block{margin-top:36px}
   .settings-page .set-row{padding:0;gap:14px;align-items:center}
   .settings-page .set-tx{transform:translateY(3px)}
   .settings-page .set-tx b{font-size:18.5px;font-weight:800;line-height:1.3;color:#eefefe}
@@ -1618,7 +1618,7 @@ body{background:var(--bg)}
   .settings-page .linked-title{font-size:16.5px;font-weight:800;color:#c9dcd8;margin:0 0 8px}
 
   /* كروت الحسابات: النص في النص، الأيقونة يمين، radius 20 */
-  .settings-page #linked{display:flex;flex-direction:column;gap:11px;margin:0}
+  .settings-page #linked{display:flex;flex-direction:column;gap:8px;margin:0}
   .settings-page #linked .btn.ghost,
   .settings-page #linked .btn.ghost.linked{
     display:flex;align-items:center;justify-content:center;position:relative;
@@ -1645,6 +1645,8 @@ body{background:var(--bg)}
     color:#f1afb3;font-size:19px;font-weight:700;
   }
   .settings-page .set-logout svg{width:18px;height:18px}
+  .settings-page #suOut{gap:10px}
+  .settings-page #suOut svg{width:18px;height:18px;transform:scaleX(-1)}
   .settings-page .set-logout:hover{background:rgba(255,114,114,.10)}
 
   /* شريط التابات: التاب النشط في التطبيق #24333a مسطح */
