@@ -1,9 +1,9 @@
 {
-  "version": 310,
-  "versionName": "5.90",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v310/CloverChat-v310.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v310.apk",
+  "version": 311,
+  "versionName": "5.91",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v311/CloverChat-v311.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v311.apk",
   "size": 3616521,
-  "md5": "a8d6c86670b3c35a20df59f8aae6fba8",
-  "note": "رسايل Clover AI بقت بتتخزن على الجهاز زي باقي المحادثات، فالمحادثة بتفتح من غير نت ومفيش رسالة بتضيع لو النت قطع. ووصف الشات العام بقى «مجموعة عامة لجميع مستخدمي كلوفر شات.»."
+  "md5": "77fdbc790a7920be8542aafb642490a1",
+  "note": "وصف الشات العام رجع زي ما كان: «مجموعة عامة» في السطر الأخضر، والنص الجديد «مجموعة عامة لجميع مستخدمي كلوفر شات.» في الفقرة تحته. ورسايل Clover AI لسه بتتخزن على الجهاز زي باقي المحادثات، فبتفتح من غير نت."
 }
