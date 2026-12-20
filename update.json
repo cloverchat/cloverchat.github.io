@@ -1,9 +1,9 @@
 {
-  "version": 309,
-  "versionName": "5.89",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v309/CloverChat-v309.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v309.apk",
-  "size": 3604233,
-  "md5": "25c741239d49bcd52fffc12e7b1b4a8b",
-  "note": "إصلاح تسجيل الخروج: الخروج بقى بيقفل المهمة ويفتح شاشة الدخول على طول. ومعاه إصلاح الجلسة اللي في 5.88، وتحميل التحديث بيكمّل من اللي اتنزّل."
+  "version": 310,
+  "versionName": "5.90",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v310/CloverChat-v310.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v310.apk",
+  "size": 3616521,
+  "md5": "a8d6c86670b3c35a20df59f8aae6fba8",
+  "note": "رسايل Clover AI بقت بتتخزن على الجهاز زي باقي المحادثات، فالمحادثة بتفتح من غير نت ومفيش رسالة بتضيع لو النت قطع. ووصف الشات العام بقى «مجموعة عامة لجميع مستخدمي كلوفر شات.»."
 }

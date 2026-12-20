@@ -2868,7 +2868,7 @@ async function openChat(uid){
   $("showChatsBtn").classList.add("active");
   $("showContactsBtn").classList.remove("active");
   $("peerName").textContent=peer.name||"مستخدم";
-  $("peerUser").textContent=G?"مجموعة عامة":(peer.username?"@"+peer.username:"");
+  $("peerUser").textContent=G?"مجموعة عامة لجميع مستخدمي كلوفر شات.":(peer.username?"@"+peer.username:"");
   $("peerAv").src=peer.photo||initialAvatar(peer.name,90);$("peerAv").onerror=()=>{$("peerAv").src=initialAvatar(peer.name,90);};
   $("peerAv").style.cursor=G?"default":"pointer";$("peerName").style.cursor=G?"default":"pointer";
   $("peerAv").onclick=()=>{if(!G)showUserProfile(peer.uid);};$("peerName").onclick=()=>{if(!G)showUserProfile(peer.uid);};
