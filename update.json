@@ -1,9 +1,9 @@
 {
-  "version": 316,
-  "versionName": "5.96",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v316/CloverChat-v316.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v316.apk",
+  "version": 317,
+  "versionName": "5.97",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v317/CloverChat-v317.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v317.apk",
   "size": 3616521,
-  "md5": "2d88f0083371cc742154ea232d2c7f44",
-  "note": "كارت إذن جهات الاتصال بقى يظهر فعلاً تحت زرار المزامنة لما الإذن مش متاح، وبيروح لوحده بعد ما تسمح، والمزامنة بتبدأ على طول بعد السماح."
+  "md5": "b55096fdcd4d7ef72e846454c0800b4c",
+  "note": "الشات بقى يفتح على أول رسالة في المحادثة لحد آخر رسالة، زي الموقع بالظبط، مش آخر 100 رسالة بس."
 }
