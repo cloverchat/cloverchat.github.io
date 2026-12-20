@@ -3496,6 +3496,8 @@ function openProfile(){
  newPhoto=null;$("pAv").src=prof.photo||initialAvatar(prof.name,104);$("pName").value=prof.name||"";
  $("pBio").value=prof.bio||"";$("pUserIn").value=prof.username||"";
  renderLinked();renderAccounts();$("modal").hidden=false;
+ /* الملف الشخصي بقى صفحة كاملة على الموبايل: شريط التابات الحقيقي بيتنقل جواها ويرجع لمكانه أول ما تقفل */
+ try{ if(window.innerWidth<=820){ $("modal").classList.add("profile-open"); document.body.classList.add("profile-open"); if(!window.__ccTabbarHome)window.__ccTabbarHome=$("tabbar").parentNode; if($("tabbar").parentNode!==document.body)document.body.appendChild($("tabbar")); } }catch(e){}
  if(!profilePushed){
   try{if(history&&history.pushState){history.pushState({ccProfile:1},"");profilePushed=true;}}catch(e){}
  }
@@ -3503,6 +3505,7 @@ function openProfile(){
 function closeProfile(fromPop){
  if($("modal").hidden)return;
  $("modal").hidden=true;
+ try{ $("modal").classList.remove("profile-open"); document.body.classList.remove("profile-open"); if(window.__ccTabbarHome&&$("tabbar").parentNode!==window.__ccTabbarHome){window.__ccTabbarHome.appendChild($("tabbar"));} }catch(e){}
  try{setTab("tabChats");}catch(e){}
  if(profilePushed){
   profilePushed=false;

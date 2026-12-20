@@ -1674,6 +1674,14 @@ body{background:var(--bg)}
     background:linear-gradient(315deg,#29e49a,#12c47c 55%,#079d70)}
   .profile-card #pSave svg{width:19px;height:19px}
 
+  /* الملف الشخصي صفحة كاملة على الموبايل، وشريط التابات في آخرها زي التطبيق */
+  #modal.profile-open{display:block;padding:0;background:#112223;inset:0;overflow:hidden}
+  #modal.profile-open .profile-card{display:flex;flex-direction:column;height:100%}
+  #modal.profile-open .profile-card{padding-bottom:104px}
+  body.profile-open .tabbar{display:flex!important;z-index:40}
+  body.profile-open .tabbar #tabProfile{color:#55e99d;background:#22333a}
+  .profile-card .profile-photo-wrap #pAv{color:transparent;font-size:0;background:#20373d}
+
   /* شريط التابات: التاب النشط في التطبيق #24333a مسطح */
   .tabbar .tab{height:51px;border-radius:12px}
   .tabbar .tab.active{background:#24333a;border-color:transparent;border-radius:12px;color:#55e99d}
