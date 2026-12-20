@@ -1767,3 +1767,6 @@ body{background:var(--bg)}
 /* تصحيح: التاب النشط في التطبيق كبسولة #22333a (nav_capsule) مش تدرّج أخضر — مقاسة من كابتشر v315 */
 .tabbar .tab{background:transparent;border:1px solid transparent;border-radius:12px}
 .tabbar .tab.active{background:#22333a!important;border-color:transparent!important;color:#55e99d;border-radius:12px}
+/* البحث زي التطبيق: 48dp */
+.search-wrap{height:48px}
+.search-wrap input{height:46px}

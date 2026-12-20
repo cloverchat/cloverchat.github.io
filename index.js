@@ -603,7 +603,7 @@ function generalRowEl(active){
  const g=document.createElement("div");g.className="row"+(active?" on":"");g.dataset.chatId="__global";
  const ga=document.createElement("span");ga.className="av-mark";ga.innerHTML=MARK_GENERAL;
  const gt=document.createElement("div");gt.className="t";
- const gn=document.createElement("b");gn.textContent="🌍 الشات العام";
+ const gn=document.createElement("b");gn.textContent="الشات العام 🌍";
  const gl=document.createElement("div");gl.className="l";gl.textContent=generalLine();
  gt.append(gn,gl);g.append(ga,gt);g.onclick=()=>openChat("__global");
  return g;
