@@ -607,6 +607,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .message-line:not(.mine) .message-actions{left:8px}
 .message-line.show-actions .message-actions{display:flex}
 .message-line.show-actions .m{outline:2px solid rgba(24,207,121,.35);outline-offset:2px}
+/* ماوس: الأزرار تظهر بالهوفر كمان (الضغط المطوّل فاضل للمس). الجسر الشفاف
+   تحت الأزرار بيسد الفراغ بينها وبين الفقاعة عشان الماوس يوصلها من غير
+   ما الهوفر يقطع في النص، والسطر نفسه بقى قابل للتركيز عشان الكيبورد. */
+@media (hover:hover){
+ .message-line:hover .message-actions,
+ .message-line:focus-within .message-actions{display:flex}
+ .message-line:hover .m,
+ .message-line:focus-within .m{outline:2px solid rgba(24,207,121,.35);outline-offset:2px}
+ .message-line:hover .message-actions::before,
+ .message-line:focus-within .message-actions::before{
+  content:"";position:absolute;left:0;right:0;top:100%;height:12px;
+ }
+}
 .message-actions button{
  border:0;background:transparent;color:#edf5f4;font:inherit;font-size:.82rem;font-weight:700;
  padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;width:auto;height:auto;

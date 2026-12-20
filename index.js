@@ -2756,6 +2756,7 @@ function renderAIMessage(rec){
  const line=document.createElement("div");
  line.className="message-line"+(mine?" mine":"");
  if(msg.key)line.dataset.messageId=msg.key;
+ line.tabIndex=0;
  line.style.touchAction="pan-y";
  const av=document.createElement("img");
  av.className="message-avatar";av.decoding="async";
@@ -3088,6 +3089,7 @@ async function openChat(uid){
    const line=document.createElement("div");
 line.className="message-line"+(mine?" mine":"");
 line.dataset.messageId=s.key;
+line.tabIndex=0;
 line.style.touchAction="pan-y";
 bindLongPress(line,()=>showActionsFor(line));
 let swipeStart=null,swiping=false;
