@@ -1,9 +1,9 @@
 {
-  "version": 320,
-  "versionName": "6.00",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v320/CloverChat-v320.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v320.apk",
+  "version": 321,
+  "versionName": "6.01",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v321/CloverChat-v321.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v321.apk",
   "size": 3616521,
-  "md5": "ae8ec71e3b5bf862832d6d168fa35998",
-  "note": "المحادثات بقت متخزنة على الجهاز، والقايمة بتفتح بيها من غير نت وبتفضل زي ما هي. وزرار تحديث التطبيق بقى يفتح شاشة التثبيت بدل ما يقف من غير حاجة."
+  "md5": "53c3c8db21f0953db14f981f21b1af4e",
+  "note": "لما النت يقطع مفيش رسالة خطأ إنجليزي على الشاشة، والقايمة بتفضل زي ما هي. وكمان المحادثات بقت متخزنة على الجهاز وبتفتح من غير نت، وزرار التحديث بقى يفتح التثبيت."
 }
