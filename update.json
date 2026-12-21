@@ -1,9 +1,9 @@
 {
-  "version": 321,
-  "versionName": "6.01",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v321/CloverChat-v321.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v321.apk",
+  "version": 322,
+  "versionName": "6.02",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v322/CloverChat-v322.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v322.apk",
   "size": 3616521,
-  "md5": "53c3c8db21f0953db14f981f21b1af4e",
-  "note": "لما النت يقطع مفيش رسالة خطأ إنجليزي على الشاشة، والقايمة بتفضل زي ما هي. وكمان المحادثات بقت متخزنة على الجهاز وبتفتح من غير نت، وزرار التحديث بقى يفتح التثبيت."
+  "md5": "e2ef2247c0051d3c9166cc93e5c5ed5b",
+  "note": "الشات العام بقى بيفتح المحادثة من أول رسالة زي الموقع، مش آخر شريحة رسايل بس. اللي كان بيوقف الشات عند تاريخ قديم كانت نسخة متخزنة على الجهاز، وبقت بتتستبدل بالكامل أول ما تفتح الشات."
 }
