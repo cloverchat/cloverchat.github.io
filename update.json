@@ -1,9 +1,9 @@
 {
-  "version": 317,
-  "versionName": "5.97",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v317/CloverChat-v317.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v317.apk",
+  "version": 318,
+  "versionName": "5.98",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v318/CloverChat-v318.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v318.apk",
   "size": 3616521,
-  "md5": "b55096fdcd4d7ef72e846454c0800b4c",
-  "note": "الشات بقى بينزّل كل رسايل المحادثة من أولها لآخرها، مش آخر ١٠٠ رسالة بس. لسه فيه مشكلة في عرض الرسايل القديمة: التاريخ بيبان من غير فقاعة الرسالة، وبشتغل عليها."
+  "md5": "887bcb24fc1770f0e229d81005c8dc06",
+  "note": "الرسايل القديمة بقت تظهر تاني بفقاعاتها وتواريخها في الشات العام، مش التاريخ لوحده. قايمة المحادثات بقت تفتح وفيها المحادثات على طول من غير لفة تحميل. تاريخ المحادثات الفردية القديمة لسه جاي في تحديث بعده."
 }
