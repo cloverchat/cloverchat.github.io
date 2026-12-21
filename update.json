@@ -1,9 +1,9 @@
 {
-  "version": 318,
-  "versionName": "5.98",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v318/CloverChat-v318.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v318.apk",
+  "version": 319,
+  "versionName": "5.99",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v319/CloverChat-v319.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v319.apk",
   "size": 3616521,
-  "md5": "887bcb24fc1770f0e229d81005c8dc06",
-  "note": "الرسايل القديمة بقت تظهر تاني بفقاعاتها وتواريخها في الشات العام، مش التاريخ لوحده. قايمة المحادثات بقت تفتح وفيها المحادثات على طول من غير لفة تحميل. تاريخ المحادثات الفردية القديمة لسه جاي في تحديث بعده."
+  "md5": "5a10397b7b029717a149e22952ddff7a",
+  "note": "الرسايل بقت متخزنة على الجهاز، والشات بيفتح بيها وهو من غير نت ومن غير لفة تحميل. وكمان رقم النسخة في الهيدر بقى مظبوط."
 }
