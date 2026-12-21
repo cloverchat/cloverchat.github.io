@@ -1,9 +1,9 @@
 {
-  "version": 322,
-  "versionName": "6.02",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v322/CloverChat-v322.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v322.apk",
+  "version": 323,
+  "versionName": "6.03",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v323/CloverChat-v323.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v323.apk",
   "size": 3616521,
-  "md5": "e2ef2247c0051d3c9166cc93e5c5ed5b",
-  "note": "الشات العام بقى بيفتح المحادثة من أول رسالة زي الموقع، مش آخر شريحة رسايل بس. اللي كان بيوقف الشات عند تاريخ قديم كانت نسخة متخزنة على الجهاز، وبقت بتتستبدل بالكامل أول ما تفتح الشات."
+  "md5": "068341ace9b123adec8a2c61cc1f4ee9",
+  "note": "صف التحديث بقى ما بيعرضش تثبيت لنفس النسخة اللي على الجهاز: بيقول أنت على أحدث إصدار، والزرار بيبقى تحقق. ولو التثبيت مش ممكن بيقول السبب بالعربي. والشات لسه بيفتح المحادثة من أول رسالة زي v322."
 }
