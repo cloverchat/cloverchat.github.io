@@ -1,9 +1,9 @@
 {
-  "version": 319,
-  "versionName": "5.99",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v319/CloverChat-v319.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v319.apk",
+  "version": 320,
+  "versionName": "6.00",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v320/CloverChat-v320.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v320.apk",
   "size": 3616521,
-  "md5": "5a10397b7b029717a149e22952ddff7a",
-  "note": "الرسايل بقت متخزنة على الجهاز، والشات بيفتح بيها وهو من غير نت ومن غير لفة تحميل. وكمان رقم النسخة في الهيدر بقى مظبوط."
+  "md5": "ae8ec71e3b5bf862832d6d168fa35998",
+  "note": "المحادثات بقت متخزنة على الجهاز، والقايمة بتفتح بيها من غير نت وبتفضل زي ما هي. وزرار تحديث التطبيق بقى يفتح شاشة التثبيت بدل ما يقف من غير حاجة."
 }
