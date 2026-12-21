@@ -1,9 +1,9 @@
 {
-  "version": 323,
-  "versionName": "6.03",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v323/CloverChat-v323.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v323.apk",
+  "version": 324,
+  "versionName": "6.04",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v324/CloverChat-v324.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v324.apk",
   "size": 3616521,
-  "md5": "068341ace9b123adec8a2c61cc1f4ee9",
-  "note": "صف التحديث بقى ما بيعرضش تثبيت لنفس النسخة اللي على الجهاز: بيقول أنت على أحدث إصدار، والزرار بيبقى تحقق. ولو التثبيت مش ممكن بيقول السبب بالعربي. والشات لسه بيفتح المحادثة من أول رسالة زي v322."
+  "md5": "728b3b72c845d82423723e1c2af317f8",
+  "note": "الشات العام بيفتح المحادثة من أول رسالة زي الموقع. صف التحديث ما بيعرضش تثبيت لنفس النسخة اللي على الجهاز وبيقول أنت على أحدث إصدار. فحص التحديث بقى بيقرأ من مصدر واحد شغال. رسالة الخدمة في الخلفية بقت عربي عادي. وقت انقطاع النت مفيش رسايل خطأ إنجليزية."
 }
