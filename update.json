@@ -1,9 +1,9 @@
 {
-  "version": 324,
-  "versionName": "6.04",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v324/CloverChat-v324.apk",
-  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v324.apk",
+  "version": 316,
+  "versionName": "5.96",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v316/CloverChat-v316.apk",
+  "apkAlt": "https://cloverchat.github.io/downloads/CloverChat-v316.apk",
   "size": 3616521,
-  "md5": "728b3b72c845d82423723e1c2af317f8",
-  "note": "الشات العام بيفتح المحادثة من أول رسالة زي الموقع. صف التحديث ما بيعرضش تثبيت لنفس النسخة اللي على الجهاز وبيقول أنت على أحدث إصدار. فحص التحديث بقى بيقرأ من مصدر واحد شغال. رسالة الخدمة في الخلفية بقت عربي عادي. وقت انقطاع النت مفيش رسايل خطأ إنجليزية."
+  "md5": "2d88f0083371cc742154ea232d2c7f44",
+  "note": "5.96 (316): كارت إذن جهات الاتصال بقى يظهر تحت زرار المزامنة لما الإذن مش متاح، وبيروح لوحده بعد ما تسمح، والمزامنة بتبدأ على طول بعد السماح."
 }
