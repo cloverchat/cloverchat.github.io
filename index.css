@@ -1750,7 +1750,7 @@ body{background:var(--bg)}
 .contacts-page-header p{margin:6px 0 0;font-size:13px;color:#a1b4b6}
 #syncContactsBtn{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;height:46px;margin:18px 0 0;border-radius:16px;background:rgba(24,207,121,.13);border:1px solid rgba(24,207,121,.22);color:#55e99d;font-size:13px;font-weight:700}
 #syncContactsBtn svg{width:17px;height:17px}
-.contacts-status{margin:23px 0 0;padding-top:20px;border-top:1px solid rgba(28,205,232,.11);font-size:13px;color:#a1b4b6;line-height:1.75}
+.contacts-status{margin:23px 0 0;padding-top:20px;border-top:1px solid rgba(205,232,226,.11);font-size:13px;color:#a1b4b6;line-height:1.75}
 /* الشريط السفلي: التطبيق مالوش كبسولة خلف التاب النشط (nav_pill شفاف) — التمييز باللون بس */
 .tabbar .tab.active{background:transparent!important;color:#55e99d}
 .tabbar .tab.active .tab-ic svg{color:#55e99d}
@@ -1835,3 +1835,20 @@ body{background:var(--bg)}
 .set-track::after{width:28px!important;height:28px!important;top:1px!important;right:1px!important;background:#93a9ab!important}
 .set-switch input:checked+.set-track{background:#17724f!important;border-color:#2fa97a!important}
 .set-switch input:checked+.set-track::after{right:25px!important;background:#18cf79!important}
+
+/* زرار الخروج (btn_logout + activity_settings): 55dp، radius 15، 14sp/700، #ff9999 */
+.set-logout{height:55px!important;margin-top:7px!important;border-radius:15px!important;font-size:14px!important;font-weight:700!important;color:#ff9999!important}
+.set-logout svg{width:19px!important;height:19px!important}
+
+/* ===== أزرار الرسالة: أيقونات التطبيق نفسه، ظاهرة على طول جنب كل فقاعة =====
+   الرسم من ic_reply.xml و ic_trash.xml (سماكة 1.5 وأطراف مدوّرة)، والخلفية من
+   reply_btn_bg.xml (أبيض 4%) و delete_btn_bg.xml (أحمر 10% بحد 20%)،
+   ولون سهم الرد من colors.xml: reply_arrow #70dca8. */
+.message-line .message-actions{display:flex!important;position:static!important;flex-direction:column!important;align-self:center!important;margin:0 6px!important;gap:6px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;z-index:auto!important}
+.message-line .message-actions::before{display:none!important}
+.message-line .message-actions button{width:28px!important;height:28px!important;min-width:28px!important;padding:0!important;margin:0!important;border-radius:50%!important;font-size:0!important;line-height:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;position:relative!important;flex:0 0 28px!important}
+.message-line .message-actions button::before{content:"";display:block;width:16px;height:16px;background-color:currentColor;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:16px 16px;mask-size:16px 16px}
+.message-line .message-actions .reply-btn{color:#70dca8!important;background:#ffffff0b!important;border:1px solid #ffffff18!important}
+.message-line .message-actions .reply-btn::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h9a6 6 0 0 1 6 6v1'/%3E%3Cpath d='M9 7L4 12l5 5'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h9a6 6 0 0 1 6 6v1'/%3E%3Cpath d='M9 7L4 12l5 5'/%3E%3C/svg%3E")}
+.message-line .message-actions .delete-btn{color:#ff9999!important;background:#ff55551a!important;border:1px solid #ff646433!important}
+.message-line .message-actions .delete-btn::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16'/%3E%3Cpath d='M10 7V5h4v2'/%3E%3Cpath d='M6.5 7l0.9 12h9.2l0.9-12'/%3E%3Cpath d='M10 11v5'/%3E%3Cpath d='M14 11v5'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16'/%3E%3Cpath d='M10 7V5h4v2'/%3E%3Cpath d='M6.5 7l0.9 12h9.2l0.9-12'/%3E%3Cpath d='M10 11v5'/%3E%3Cpath d='M14 11v5'/%3E%3C/svg%3E")}
