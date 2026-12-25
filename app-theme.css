@@ -1,0 +1,177 @@
+/* CloverChat — shared theme for the site's document pages.
+   Tokens, radii, type and header treatment are copied from the app's own
+   stylesheet (index.css) so these pages read as part of the app. */
+
+:root{
+  --bg:#101c20;
+  --surface:#192b31;
+  --surface-2:#20373d;
+  --green:#18cf79;
+  --green-light:#55e99d;
+  --green-dark:#086d5d;
+  --text:#edf5f4;
+  --muted:#a1b4b6;
+  --border:rgba(205,232,226,.11);
+  --shadow:0 24px 70px rgba(0,0,0,.34);
+  --radius:24px;
+  --transition:all .2s ease;
+  color-scheme:dark;
+}
+
+@font-face{font-family:Tajawal;src:url("/assets/fonts/Tajawal-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:Tajawal;src:url("/assets/fonts/Tajawal-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:block}
+@font-face{font-family:Tajawal;src:url("/assets/fonts/Tajawal-ExtraBold.ttf") format("truetype");font-weight:800 900;font-style:normal;font-display:block}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(920px 640px at 88% -14%,rgba(24,207,121,.10),transparent 62%),
+    radial-gradient(760px 540px at -10% 108%,rgba(24,207,121,.06),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--text);
+  font-family:Tajawal,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16px;
+  line-height:1.95;
+}
+
+/* ── app header: brand + version line, round control on the other side ── */
+.app-header{
+  position:sticky;top:0;z-index:5;
+  height:82px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:0 21px;
+  border-bottom:1px solid var(--border);
+  background:rgba(25,43,49,.96);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-ring{
+  width:40px;height:40px;flex:none;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(32,216,135,.08);
+  border:1px solid rgba(32,216,135,.33);
+}
+.brand-ring img{width:58%;height:58%;display:block;border-radius:0;object-fit:contain}
+.brand-tx{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.brand-tx b{display:block;font-size:1.19rem;font-weight:900;letter-spacing:-.01em;line-height:1.2;color:var(--text)}
+.brand-ver{display:block;color:var(--muted);font-size:.69rem;line-height:1.15;font-weight:700;letter-spacing:.02em;margin-top:1px;white-space:nowrap}
+
+/* language switch, in the app's pill/round-control language */
+.langs{
+  display:flex;gap:4px;flex:none;
+  padding:4px;border-radius:999px;
+  background:var(--surface-2);
+  border:1px solid transparent;
+}
+.langs button{
+  font:inherit;font-size:.8rem;font-weight:700;
+  padding:7px 14px;border-radius:999px;border:0;cursor:pointer;
+  background:transparent;color:#b5cbc7;
+  transition:var(--transition);
+}
+.langs button:hover{color:var(--green-light)}
+.langs button[aria-pressed="true"]{
+  background:linear-gradient(110deg,#24d987,#08ad67);
+  color:#fff;
+  box-shadow:0 6px 18px rgba(25,207,121,.22);
+}
+
+/* ── page body: one rounded surface card, like the app's screens ── */
+main{max-width:780px;margin:0 auto;padding:28px 18px 64px}
+main>section{
+  background:rgba(25,43,49,.82);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:34px 30px 30px;
+}
+
+h1{font-size:1.85rem;line-height:1.45;font-weight:900;margin:0 0 6px;color:#f1f6f5}
+.meta{color:var(--muted);font-size:.82rem;font-weight:700;margin:0 0 22px}
+h2{
+  position:relative;
+  font-size:1.12rem;font-weight:800;line-height:1.6;
+  margin:30px 0 10px;
+  padding-inline-start:14px;
+  color:#eaf6f2;
+}
+h2:before{
+  content:"";position:absolute;
+  inset-inline-start:0;top:.45em;
+  width:4px;height:1em;border-radius:999px;
+  background:linear-gradient(180deg,var(--green-light),var(--green));
+}
+p,li{color:#cfe0dc;margin:10px 0}
+strong{color:var(--text);font-weight:700}
+ul,ol{padding-inline-start:22px;margin:10px 0}
+li::marker{color:var(--green)}
+a{color:var(--green-light);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* callout: green-tinted card, same family as the app's surface cards */
+.note{
+  background:rgba(24,207,121,.08);
+  border:1px solid rgba(24,207,121,.24);
+  border-radius:18px;
+  padding:14px 16px;
+  margin:18px 0;
+  color:#d8e9e4;
+}
+.note strong{color:#eafff5}
+
+/* buttons: the app's primary gradient pill */
+.btn,a.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:56px;padding:12px 26px;margin:12px 0 4px;
+  border:0;border-radius:20px;
+  background:linear-gradient(110deg,#24d987,#08ad67);
+  color:#fff;font-weight:800;font-size:.98rem;text-decoration:none;
+  box-shadow:0 8px 25px rgba(25,207,121,.2),inset 0 1px rgba(255,255,255,.25);
+  transition:var(--transition);
+}
+.btn:hover,a.btn:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 30px rgba(25,207,121,.27)}
+.btn:active,a.btn:active{transform:scale(.985)}
+a.plain{display:block;margin-top:14px;color:var(--green-light);font-size:.85rem;font-weight:700;text-decoration:none}
+
+/* the small full-screen card page (auth hand-off) */
+.card{
+  width:min(430px,92vw);
+  padding:30px 24px;
+  text-align:center;
+  background:rgba(25,43,49,.92);
+  border:1px solid var(--border);
+  border-radius:26px;
+  box-shadow:var(--shadow);
+}
+.card .logo{
+  width:64px;height:64px;margin:0 auto 16px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(32,216,135,.08);
+  border:1px solid rgba(32,216,135,.33);
+}
+.card .logo img{width:58%;height:58%;display:block;border-radius:0;object-fit:contain}
+.card h1{font-size:1.35rem;margin:0 0 8px}
+.card p{color:var(--muted);font-size:.9rem;margin:0 0 18px}
+.card .btn{display:flex;width:100%;margin:0}
+
+[hidden]{display:none !important}
+
+@media (max-width:560px){
+  body{font-size:15.5px}
+  .app-header{height:72px;padding:0 14px}
+  .brand-ring{width:36px;height:36px}
+  .brand-tx b{font-size:1.05rem}
+  .langs button{padding:6px 12px;font-size:.75rem}
+  main{padding:18px 12px 48px}
+  main>section{padding:24px 18px 22px;border-radius:20px}
+  h1{font-size:1.5rem}
+  h2{font-size:1.05rem;margin-top:24px}
+  .btn,a.btn{width:100%;padding:12px 18px}
+}
