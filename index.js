@@ -1,4 +1,4 @@
-var APP_VER="5.93",APP_BUILD="313";
+var APP_VER="5.96",APP_BUILD="316";
 "use strict";
 /* CloverChat — Firebase Compat 8.10.1 */
 firebase.initializeApp({
@@ -3595,7 +3595,7 @@ $("pClose").onclick=e=>{
 document.addEventListener("keydown",e=>{if((e.key==="Escape"||e.key==="Esc")&&!$("modal").hidden)closeProfile(false);});
 try{const ca=$("chooserAdd");if(ca)ca.onclick=()=>acctChooseAnother();}catch(e){}
 /* بلوك تحديث الموقع في الإعدادات، زي صف التحديث في التطبيق بالحرف:
-   سطر الإصدار «الإصدار 5.93 (313)» وتحته حالة التحقق، ومن غير أي سطور زيادة */
+   سطر الإصدار «الإصدار 5.96 (316)» وتحته حالة التحقق، ومن غير أي سطور زيادة */
 let updRan=false;
 async function runUpdCheck(){
  const uc=$("updCheck"),st=$("updStatus");
@@ -3797,3 +3797,4 @@ function fillVersion(){
 }
 try{fillVersion();}catch(e){}
 try{loadBuildInfo();}catch(e){}
+
