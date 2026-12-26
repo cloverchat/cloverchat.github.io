@@ -2390,3 +2390,6 @@ body.kb-open #app.app{
 }
 @keyframes ccspin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.cc-spin{animation-duration:2.4s}}
+/* جهات الاتصال: ProgressBar 30dp (activity_contacts) — نفس القوس بمقاس أكبر */
+.contacts-page{position:relative}
+.cc-spin.contacts{width:30px;height:30px;margin:-15px 0 0 -15px;border-width:3px}

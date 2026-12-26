@@ -869,9 +869,10 @@ async function getGoogleContacts(token){
 $("syncContactsBtn").onclick=async()=>{
  if(contactsSyncing)return;
  if(!me)return toast("سجّل الدخول أولًا");
- const button=$("syncContactsBtn"),status=$("contactsStatus");
+ const button=$("syncContactsBtn"),status=$("contactsStatus"),spin=$("contactsSpin");
  contactsSyncing=true;
  button.disabled=true;
+ if(spin)spin.hidden=false;
  try{
   if(await waitForGoogleContacts(4000)){
    status.textContent="جارٍ طلب صلاحية جهات اتصال Google...";
@@ -910,6 +911,7 @@ $("syncContactsBtn").onclick=async()=>{
  }finally{
   contactsSyncing=false;
   button.disabled=false;
+  if(spin)spin.hidden=true;
  }
 };
 
