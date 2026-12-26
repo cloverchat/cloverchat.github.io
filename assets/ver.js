@@ -1,6 +1,6 @@
 /* رقم نسخة التطبيق المعروض في الموقع: بيتحدّث من هنا بدل ما نلمس index.js */
 (function(){
-  var V="6.06", B="330";
+  var V="5.96", B="316";
   function apply(){
     try{
       document.querySelectorAll("[data-ver]").forEach(function(e){
@@ -33,11 +33,6 @@
     if(v){
       var want="الإصدار "+V()+" ("+B()+")";
       if(v.textContent!==want)v.textContent=want;
-    }
-    var s=document.getElementById("updStatus");
-    if(s&&/آخر إصدار/.test(s.textContent||"")){
-      var st="أنت على "+V()+" ("+B()+")";
-      if(s.textContent!==st)s.textContent=st;
     }
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync);else sync();
