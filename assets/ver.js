@@ -23,3 +23,23 @@
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",applyLabel);else applyLabel();
   setInterval(applyLabel,1500);
 })();
+
+/* رقم الإصدار في بلوك التحديث من نفس مصدر الهيدر، عشان الرقمين ما يختلفوش أبدًا */
+(function(){
+  function V(){return window.CC_VER||"6.06";}
+  function B(){return window.CC_BUILD||"330";}
+  function sync(){
+    var v=document.getElementById("updVer");
+    if(v){
+      var want="الإصدار "+V()+" ("+B()+")";
+      if(v.textContent!==want)v.textContent=want;
+    }
+    var s=document.getElementById("updStatus");
+    if(s&&/آخر إصدار/.test(s.textContent||"")){
+      var st="أنت على "+V()+" ("+B()+")";
+      if(s.textContent!==st)s.textContent=st;
+    }
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync);else sync();
+  setInterval(sync,1500);
+})();
