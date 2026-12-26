@@ -43,3 +43,22 @@
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync);else sync();
   setInterval(sync,1500);
 })();
+
+/* سطر "آخر تحقق" اللي التطبيق بيعرضه تحت حالة التحديث */
+(function(){
+  function stamp(){
+    try{return new Date().toLocaleString("ar-EG",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});}
+    catch(e){return new Date().toLocaleString();}
+  }
+  function addLine(){
+    if(document.getElementById("updLast"))return;
+    var s=document.getElementById("updStatus");
+    if(!s||!s.parentNode)return;
+    var l=document.createElement("span");
+    l.id="updLast";
+    l.textContent="آخر تحقق: "+stamp();
+    s.parentNode.insertBefore(l,s.nextSibling);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",addLine);else addLine();
+  setInterval(addLine,1500);
+})();
