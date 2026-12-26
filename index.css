@@ -2163,3 +2163,5 @@ body.profile-open #tabbar{display:flex!important;z-index:1100!important}
   box-shadow:none!important;
   position:static!important}
 #modal.profile-open .modal-heading{display:none!important}
+/* B5: الموقع بيخفي سطر آخر تحقق تحت 761px؛ التطبيق بيعرضه في كل الأحوال */
+.settings-page #updLast{display:block!important}
