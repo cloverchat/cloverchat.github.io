@@ -3023,7 +3023,13 @@ async function openChat(uid){
   const seen=new Set(),order=[];
   /* زي واتساب: آخر صفحة رسائل بس عند الفتح، والأقدم بتتجاب لما يوصل لفوق */
   const PAGE=40;
-  let pagingOlder=false,noMoreOlder=false;
+  let pagingOlder=false,noMoreOlder=false,pageErrors=0,pageRetry=0,filling=false,autoRetries=0;
+  /* مؤشر الصفحة = (قيمة orderByChild الخام، المفتاح). بنحتفظ بالقيمة زي ما هي
+     (رقم/نص/null) عشان endAt يستقبلها بنفس النوع اللي فايربيز رتّب بيه. */
+  let oldestCursor=null;
+  /* الترتيب جاي من فايربيز نفسه: أول طفل في لقطة limitToLast هو الأقدم.
+     مفيش مقارنة قيم في الجافاسكريبت، عشان الأنواع المختلطة ماتلخبطش الترتيب. */
+  const setCursorFrom=(v,k)=>{oldestCursor={v:(v===undefined?null:v),k};};
   const pagedIn=new Set();
   /* الكاش: رسائل المحادثة دي اللي محفوظة من آخر مرة، بتتعرض فورًا قبل أي شبكة */
   const roomKey=G?"__global":cur;
@@ -3069,6 +3075,8 @@ async function openChat(uid){
     box.scrollTop=box.scrollHeight;
     box.classList.remove("msgs-loading");
     pinned=true;
+    /* تعبئة أول شاشة: بتلف لحد 5 صفحات كحد أقصى */
+    fillViewport();
    });
   }
   const msOfMsg=m=>{
@@ -3098,6 +3106,7 @@ async function openChat(uid){
   }
   function attachMessages(){
    msgRef.on("child_added",s=>{
+    try{if(!oldestCursor){const mv=s.val();if(mv)setCursorFrom(mv.time,s.key);}}catch(e){}
     if(seen.has(s.key)){
      /* الرسالة كانت معروضة من الكاش: بنستبدل نسختها بالحقيقية، وإلا العلامة
         تفضل ✓ واحدة للأبد لأن child_changed مش بييجي لرسالة اتقرأت قبل كده. */
@@ -3167,28 +3176,70 @@ async function openChat(uid){
   }catch(e){}
   async function loadOlder(){
    if(pagingOlder||noMoreOlder||!stillOpen())return;
-   const oldest=order.length?order[0].time:0;
-   if(!oldest)return;
+   if(!oldestCursor)return;                 /* لسه مفيش صفحة من السيرفر: مفيش مؤشر */
    pagingOlder=true;
+   const token=chatOpenToken;
    const beforeH=box.scrollHeight,fromTop=box.scrollTop;
+   const cursorBefore={v:oldestCursor.v,k:oldestCursor.k};
    try{
-    const snap=await roomRef.orderByChild("time").endAt(oldest-1).limitToLast(PAGE).once("value");
+    /* الحد شامل بالقيمة والمفتاح: أي رسالة بنفس الوقت بتتجاب، ومفيش فجوة ولا تكرار */
+    const snap=await roomRef.orderByChild("time").endAt(cursorBefore.v,cursorBefore.k).limitToLast(PAGE).once("value");
+    if(token!==chatOpenToken||!stillOpen())return;      /* اتبدلت المحادثة في النص */
     const rows=[];
     snap.forEach(c=>{rows.push({key:c.key,v:c.val()});});
     if(!rows.length){noMoreOlder=true;return;}
+    /* المؤشر الجاي من أول طفل في اللقطة، بقيمته الخام */
+    const first=rows[0];
+    if(first&&first.v)setCursorFrom(first.v.time,first.key);
+    let added=0;
     for(const r of rows){
      if(!r.v||seen.has(r.key))continue;
+     added++;
      seen.add(r.key);pagedIn.add(r.key);
      cacheRemember(r.key,r.v);
      renderQueue=renderQueue.then(()=>renderChatMessage({key:r.key,val:()=>r.v},{cache:true})).catch(()=>{});
     }
     await renderQueue;
-    if(!stillOpen())return;
-    /* العميل مايتحركش: بنرجّع مكانه بنفس الفرق */
+    if(token!==chatOpenToken||!stillOpen())return;
+    pageErrors=0;autoRetries=0;
+    /* نهاية التاريخ: صفحة أقصر من PAGE، أو المؤشر ماحركش (حماية من اللوب).
+       الرجوع لمكان التمرير بيحصل في الحالتين قبل الخروج. */
+    const shortPage=rows.length<PAGE;
+    const stuck=oldestCursor&&oldestCursor.v===cursorBefore.v&&oldestCursor.k===cursorBefore.k;
     box.scrollTop=box.scrollHeight-beforeH+fromTop;
+    if(shortPage||stuck){noMoreOlder=true;return;}
    }catch(e){
-    console.warn("older page failed",e);noMoreOlder=true;
+    /* خطأ مؤقت مابيقفلش التاريخ: محاولتين تلقائيتين بس، وبعدها بنستنى إشارة من
+       المستخدم (سحب تاني) أو رجوع الشبكة. مفيش إعادة محاولة لانهائية. */
+    pageErrors++;
+    console.warn("older page failed",e);
+    if(autoRetries<2&&!pageRetry){
+     autoRetries++;
+     const wait=Math.min(8000,600*pageErrors);
+     const token2=chatOpenToken;
+     pageRetry=setTimeout(()=>{
+      pageRetry=0;
+      if(token2!==chatOpenToken||!stillOpen()||noMoreOlder)return;   /* محادثة اتغيرت */
+      loadOlder();
+     },wait);
+    }
    }finally{pagingOlder=false;}
+  }
+  /* تعبئة الشاشة: بتلف بحد أقصى 5 صفحات */
+  async function fillViewport(){
+   if(filling||noMoreOlder||!initialDone)return;
+   filling=true;
+   try{
+    let guard=0;
+    while(guard++<5&&!noMoreOlder&&box.scrollHeight<=box.clientHeight+60){
+     const beforeH2=box.scrollHeight;
+     const beforeCursor=oldestCursor?oldestCursor.v+'|'+oldestCursor.k:null;
+     await loadOlder();
+     const afterCursor=oldestCursor?oldestCursor.v+'|'+oldestCursor.k:null;
+     /* التقدم = المساحة كبرت أو المؤشر اتحرك. لو الاتنين وقفوا، مفيش فايدة نكمل. */
+     if(box.scrollHeight<=beforeH2&&afterCursor===beforeCursor)break;
+    }
+   }finally{filling=false;}
   }
   setTimeout(finishInitial,1500);
   async function renderChatMessage(s,opts){ try{ return await renderChatMessageInner(s,opts); }catch(__renderErr){ console.warn("تخطي رسالة تعذر رسمها",__renderErr); } } async function renderChatMessageInner(s,opts){
