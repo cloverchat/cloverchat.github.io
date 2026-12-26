@@ -364,7 +364,7 @@ input:focus,textarea:focus{background:rgba(10,31,33,.85);border-color:rgba(24,20
 .search-wrap:focus-within{border-color:rgba(24,207,121,.45);box-shadow:0 0 0 3px rgba(24,207,121,.06)}
 .search-wrap input{padding-block:12px}
 .list{padding:4px 11px}
-.row{padding:12px 11px;margin:3px 0;border:1px solid transparent;border-radius:14px}
+.row{padding:10px 11px;margin:2px 0;border:1px solid transparent;border-radius:14px}
 .row:hover{background:rgba(255,255,255,.035);border-color:rgba(205,232,226,.07)}
 .row.on{background:linear-gradient(100deg,rgba(24,207,121,.14),rgba(24,207,121,.035));border-color:rgba(24,207,121,.16);box-shadow:inset 3px 0 #37e69b}
 .av{width:43px;height:43px;border:1px solid rgba(205,232,226,.17)}
@@ -2213,3 +2213,17 @@ body.profile-open #tabbar{display:flex!important;z-index:1100!important}
 #modal.profile-open .profile-card{padding-bottom:104px}
 body.profile-open .tabbar{display:flex!important;z-index:1100!important}
 body.profile-open .tabbar #tabProfile{color:#55e99d;background:#22333a}
+
+/* الكارتين المثبتتين فوق القايمة، زي Pin.java في التطبيق:
+   أيقونة 22، عنوان 14sp، سطر 11sp، حشو 12/10، والشات العام نصف قطر 19 وخلفية card_glass_sm،
+   وClover AI نصف قطر 14 وخلفية row_ai_bg، وبينهم 8. */
+.pin-block{flex:none;padding:4px 11px 2px}
+.pin-card{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 8px;border:1px solid rgba(205,232,226,.11);border-radius:19px;background:rgba(25,43,49,.96);cursor:pointer}
+.pin-card.pin-global{border-radius:19px;background:rgba(25,43,49,.96)}
+.pin-card#aiChatRow{border-radius:14px;background:rgba(35,110,70,.12);border-color:#285b43}
+.pin-card .av-mark,.pin-card .ai-avatar{width:22px;height:22px;flex:none;display:block}
+.pin-card .av-mark svg,.pin-card .ai-avatar svg{width:22px;height:22px;display:block}
+.pin-card .t{flex:1;min-width:0}
+.pin-card .t b{display:block;font-size:14px;font-weight:700;color:var(--text)}
+.pin-card .t .l{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pin-card .ai-tag,.pin-card#aiChatRow .ai-tag{display:none!important}

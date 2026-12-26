@@ -2421,8 +2421,11 @@ function watchList(){
    if(renderId!==listRenderToken||!me||!$("chatList"))return;
    resolved.sort((a,b)=>(b.item.time||0)-(a.item.time||0));
    const fragment=document.createDocumentFragment();
-   const aiRow=aiRowEl();aiRow.id="aiChatRow";fragment.append(aiRow);
-   const g=generalRowEl(cur==="__global");fragment.append(g);
+   /* زي التطبيق: الشات العام وClover AI كارتين مثبتين فوق القايمة، مش أول صفين جواها */
+   const aiRow=aiRowEl();aiRow.id="aiChatRow";aiRow.classList.add("pin-card");
+   const g=generalRowEl(cur==="__global");g.classList.add("pin-card","pin-global");
+   const pb=$("pinBlock");
+   if(pb){pb.replaceChildren(aiRow,g);}else{fragment.append(aiRow,g);}
    for(const {item,user} of resolved){
     const row=document.createElement("div");row.className="row"+(item.id===cur?" on":"");row.dataset.chatId=item.id;
     const av=document.createElement("img");av.className="av";av.loading="lazy";av.decoding="async";av.src=user.photo||initialAvatar(user.name,44);av.alt="";av.onerror=()=>av.src=initialAvatar(user.name,44);
