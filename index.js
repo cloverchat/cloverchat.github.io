@@ -343,6 +343,7 @@ function renderContacts(users,message){
   const row=document.createElement("div");
   row.className="row";
   row.setAttribute("role","listitem");
+  row.dataset.uid=user.uid;
   const avatar=document.createElement("img");
   avatar.className="av";
   avatar.src=user.photo||initialAvatar(user.name,64);
@@ -1040,20 +1041,116 @@ function watchMessageProfile(uid){
  profileRefs[uid]={ref,handler};
 }
 let userViewModal=null;
+/* بطاقة المستخدم بتقرا سجل صاحبها الحالي من الداتابيز قبل ما ترسم.
+   getUser بتفضّل نسخة الكاش من غير أي قراءة لمدة UPC_FRESH، وده كان بيخلّي
+   الصورة القديمة تفضل في البطاقة بعد ما صاحبها يغيّرها، واللي ملوش صورة
+   كان بيفضل حرف أول حتى بعد ما يحط صورة. الصورة والاسم واليوزر والبايو
+   كلهم من users/<uid> زي التطبيق، والحقل اللي بيتقري هو photo. */
+async function userViewFresh(uid){
+ const s=await db.ref("users/"+uid).once("value");
+ const d=s.val();
+ if(!d||typeof d!=="object")return null;
+ const prev=cache[uid]||{};
+ /* نفس قاعدة getUser: السجل من غير اسم حقيقي مش بروفايل نعرضه من هنا */
+ if(!d.name&&!realName(prev))return null;
+ const u={uid,...d,
+  name:d.name||realName(prev)||"",
+  photo:d.photo==null?"":String(d.photo),
+  username:d.username||prev.username||"",
+  bio:d.bio==null?(prev.bio||""):String(d.bio)};
+ cache[uid]=u;
+ /* الكاش يتصحّح باللي في الداتابيز، وميتسمّمش بحساب محذوف */
+ if(d.name)upcPut(uid,u);
+ return u;
+}
+function userViewPaint(u){
+ if(!userViewModal||!u)return;
+ const photo=userViewModal.querySelector(".user-view-photo");
+ if(photo){
+  const src=u.photo||initialAvatar(u.name,104);
+  if(photo.getAttribute("src")!==src)photo.src=src;
+  /* لينك صورة مكسور أو مش متاح: الحرف الأول، زي التطبيق */
+  photo.onerror=()=>{photo.onerror=null;photo.src=initialAvatar(u.name,104);};
+ }
+ userViewModal.querySelector("#userViewName").textContent=u.name||"مستخدم";
+ userViewModal.querySelector(".user-view-username").textContent=u.username?"@"+u.username:"";
+ userViewModal.querySelector(".user-view-bio").textContent=u.bio||"لا توجد نبذة شخصية";
+}
+/* نفس الصورة في كل مكان بيظهر فيه صاحب الحساب: رأس المحادثة، صفوف القايمة
+   وجهات الاتصال، وصور الرسايل — عشان ما يبقاش في مكان بيعرض صورة قديمة */
+function patchUserEverywhere(uid,u){
+ if(!uid||!u)return;
+ const key=String(uid);
+ try{
+  if(peer&&String(peer.uid)===key){
+   peer={...peer,...u};
+   const a=$("peerAv");if(a){a.src=u.photo||initialAvatar(u.name,90);a.onerror=()=>{a.src=initialAvatar(u.name,90);};}
+  }
+ }catch(e){}
+ try{
+  document.querySelectorAll("#chatList .row[data-uid],#contactsList .row[data-uid]").forEach(r=>{
+   if(r.dataset.uid!==key)return;
+   const img=r.querySelector("img.av");if(img)img.src=u.photo||initialAvatar(u.name,64);
+   const nm=r.querySelector("b");if(nm&&u.name)nm.textContent=u.name;
+  });
+ }catch(e){}
+ try{
+  document.querySelectorAll(".message-avatar").forEach(av=>{
+   if(av.dataset.avatarUid!==key)return;
+   av.src=u.photo||initialAvatar(u.name,64);
+  });
+ }catch(e){}
+}
+function userViewUnwatch(){
+ if(!userViewModal||!userViewModal.__watch)return;
+ const w=userViewModal.__watch;userViewModal.__watch=null;
+ try{w.ref.off("value",w.handler);}catch(e){}
+}
+function userViewClose(){
+ if(!userViewModal)return;
+ userViewUnwatch();
+ userViewModal.hidden=true;
+}
+/* البطاقة مفتوحة: لو صاحبها غيّر صورته في نفس اللحظة بتتحدّث من غير ما تقفل وتفتح */
+function userViewWatch(uid){
+ userViewUnwatch();
+ if(!userViewModal)return;
+ const key=String(uid);
+ const ref=db.ref("users/"+uid);
+ const handler=s=>{
+  if(!userViewModal||userViewModal.hidden||userViewModal.dataset.uid!==key)return;
+  const d=s.val();
+  if(!d||typeof d!=="object"||!d.name)return;
+  const prev=cache[uid]||{};
+  const u={uid,...d,name:d.name,photo:d.photo==null?"":String(d.photo),
+   username:d.username||prev.username||"",bio:d.bio==null?(prev.bio||""):String(d.bio)};
+  cache[uid]=u;upcPut(uid,u);
+  userViewPaint(u);patchUserEverywhere(uid,u);
+ };
+ ref.on("value",handler);
+ userViewModal.__watch={ref,handler};
+}
 async function showUserProfile(uid){
  if(!uid||uid==="__global")return;
  try{
-  const u=await getUser(uid);
   if(!userViewModal){
    userViewModal=document.createElement("div");userViewModal.className="user-view-overlay";userViewModal.id="userViewModal";
    userViewModal.innerHTML='<section class="user-view-card" role="dialog" aria-modal="true" aria-labelledby="userViewName"><button class="user-view-close" type="button" aria-label="إغلاق">×</button><img class="user-view-photo" alt="الصورة الشخصية"><h2 id="userViewName"></h2><div class="user-view-username"></div><p class="user-view-bio"></p><button class="user-view-chat" type="button">إرسال رسالة</button></section>';
-   document.body.append(userViewModal);userViewModal.addEventListener("click",e=>{if(e.target===userViewModal||e.target.closest(".user-view-close"))userViewModal.hidden=true;});
+   document.body.append(userViewModal);userViewModal.addEventListener("click",e=>{if(e.target===userViewModal||e.target.closest(".user-view-close"))userViewClose();});
   }
-  const photo=userViewModal.querySelector(".user-view-photo");photo.src=u.photo||initialAvatar(u.name,104);photo.onerror=e=>{e.currentTarget.src=initialAvatar(u.name,104);};
-  userViewModal.querySelector("#userViewName").textContent=u.name||"مستخدم";
-  userViewModal.querySelector(".user-view-username").textContent=u.username?"@"+u.username:"";
-  userViewModal.querySelector(".user-view-bio").textContent=u.bio||"لا توجد نبذة شخصية";
-  userViewModal.querySelector(".user-view-chat").onclick=()=>{userViewModal.hidden=true;openChat(uid);};userViewModal.hidden=false;
+  const key=String(uid);
+  userViewModal.dataset.uid=key;
+  let u=null;
+  /* القراءة المباشرة الأول: الصورة المعروضة هي المحفوظة دلوقتي، مش نسخة كاش */
+  try{u=await userViewFresh(uid);}catch(e){console.warn("profile read",e);}
+  if(!u)u=await getUser(uid);
+  /* اتنقل لحد تاني وهو بيقرا: الرد المتأخر ما يرسمش على بطاقة حد تاني */
+  if(userViewModal.dataset.uid!==key)return;
+  userViewPaint(u);
+  userViewModal.querySelector(".user-view-chat").onclick=()=>{userViewClose();openChat(uid);};
+  userViewModal.hidden=false;
+  userViewWatch(uid);
+  patchUserEverywhere(uid,u);
  }catch(e){console.error(e);toast("تعذر تحميل الملف الشخصي");}
 }
 const fmt=t=>t?new Date(t).toLocaleTimeString("ar-EG",{
@@ -2500,7 +2597,7 @@ function chatListSkeleton(){
 /* صف واحد في القايمة. مستخرج برة watchList عشان الهارنس يستدعي نفس الدالة
    اللي الصفحة بترسم بيها، فأي فرق في الصف يبان في الرندر بدل ما يتخبى. */
 function chatRowEl(item,user,active){
- const row=document.createElement("div");row.className="row"+(active?" on":"");row.dataset.chatId=item.id;
+ const row=document.createElement("div");row.className="row"+(active?" on":"");row.dataset.chatId=item.id;row.dataset.uid=user.uid||item.with;
  const av=document.createElement("img");av.className="av";av.loading="lazy";av.decoding="async";av.src=user.photo||initialAvatar(user.name,44);av.alt="";av.onerror=()=>av.src=initialAvatar(user.name,44);
  const t=document.createElement("div");t.className="t";
  const nm=document.createElement("b");nm.textContent=user.name||user.username||"مستخدم";
