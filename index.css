@@ -2308,3 +2308,26 @@ body.profile-open .tabbar #tabProfile{color:#55e99d;background:#22333a}
   .settings-page .page-brand{display:flex;align-items:center;gap:18px;height:88px;flex:none;padding:0 24px;background:#152a31;border-bottom:1px solid rgba(205,232,226,.10)}
   .settings-page .settings-body{padding:14px 16px 22px}
 }
+
+/* ===== 11) الإصلاحات اللي طلعت من مراجعة الموبايل ===== */
+
+/* لوحة المفاتيح: 100dvh مش عارفها. لما visualViewport يقول إن اللوحة مفتوحة
+   بنمسك ارتفاع التطبيق على الارتفاع المرئي (وموضع بدايته على iOS) ونرجّعه بعدين. */
+body.kb-open .app,
+body.kb-open #app.app{
+  height:var(--kb)!important;
+  max-height:var(--kb)!important;
+  min-height:0!important;
+  transform:translateY(var(--kb-top,0px))}
+
+/* أزرار الرسالة: المقاس المرئي 28 زي التطبيق (sw_thumb/ic_reply في نفس المقاس)،
+   لكن مساحة اللمس بتتكبّر لـ40x34 من غير ما تتغيّر أي مقاس في التخطيط:
+   ::after شفاف بيمتد 6px أفقي و3px رأسي، والاتنين بيلتقوا في نص الـ6px الفاصل
+   بالظبط فمفيش تراكب بين الرد والحذف. لو المطلوب صندوق 40x40 ظاهر، ده بيزوّد
+   ارتفاع كل سطر قصير 24px عن التطبيق. */
+.message-line .message-actions button{position:relative}
+.message-line .message-actions button::after{
+  content:"";position:absolute;inset:-3px -6px;border-radius:14px}
+
+/* مفتاح الإعدادات: 44 ارتفاع للمس من غير ما يتغيّر المقاس المرئي 56x32 */
+.set-switch{align-items:center;padding:6px 0;box-sizing:content-box}

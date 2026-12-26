@@ -458,6 +458,7 @@ function restoreFromHash(){
  const hash=String(location.hash||"").replace(/^#/,"");
  const roomOpen=$("room")?!$("room").hidden:false;
  const contactsOpen=$("contactsPage")?!$("contactsPage").hidden:false;
+ const settingsOpen=$("settingsPage")?!$("settingsPage").hidden:false;
  if(hash==="contacts"){ if(!contactsOpen)showContactsPage(); return; }
  if(hash.indexOf("chat/")===0){
   const uid=decodeURIComponent(hash.slice(5));
@@ -467,8 +468,39 @@ function restoreFromHash(){
   openChat(uid).catch(()=>showChatsPage());
   return;
  }
- if(roomOpen||contactsOpen)showChatsPage();
+ if(roomOpen||contactsOpen||settingsOpen)showChatsPage();
 }
+/* لوحة المفاتيح: 100dvh بيقيس شريط المتصفح بس، مش لوحة المفاتيح. بنسأل
+   visualViewport عن الارتفاع الحقيقي ونسطّر التطبيق عليه، وبنرجّعه لما تقفل.
+   الاستدعاءات بتيجي كتير أثناء حركة اللوحة، فبنعمل rAF واحد وبنكتب القيمة
+   بس لما تتغير فعلاً. */
+try{
+ const vv=window.visualViewport;
+ if(vv){
+  let raf=0,lastH=0,lastTop=-1;
+  const apply=()=>{
+   raf=0;
+   const h=Math.round(vv.height||0);
+   const top=Math.round(vv.offsetTop||0);
+   const open=h>0&&Math.abs(window.innerHeight-h)>80;
+   if(open){
+    if(Math.abs(h-lastH)>2){lastH=h;document.documentElement.style.setProperty("--kb",h+"px");}
+    if(top!==lastTop){lastTop=top;document.documentElement.style.setProperty("--kb-top",top+"px");}
+    if(!document.body.classList.contains("kb-open"))document.body.classList.add("kb-open");
+   }else{
+    if(document.body.classList.contains("kb-open"))document.body.classList.remove("kb-open");
+    document.documentElement.style.removeProperty("--kb");
+    document.documentElement.style.removeProperty("--kb-top");
+    lastH=0;lastTop=-1;
+   }
+  };
+  const schedule=()=>{if(raf)return;raf=requestAnimationFrame(apply);};
+  vv.addEventListener("resize",schedule,{passive:true});
+  vv.addEventListener("scroll",schedule,{passive:true});
+  window.addEventListener("orientationchange",schedule);
+  window.addEventListener("blur",()=>{setTimeout(apply,60);});
+ }
+}catch(e){}
 window.addEventListener("popstate",restoreFromHash);
 window.addEventListener("hashchange",restoreFromHash);
 function closeRoom(){
@@ -2399,6 +2431,9 @@ function chatListSkeleton(){
  box.replaceChildren(f);
 }
 function watchList(){
+ /* القايمة بتتبني من الأول مع كل snapshot من userChats، وده بيحصل مع أي رسالة
+    في أي محادثة مش المحادثة المفتوحة بس. مقبول على عدد محادثاته الحالي، ومش
+    مقبول لو وصل لمئات: ساعتها الصفوف تتحدّث بالفرق بدل ما تتبني من جديد. */
  if(listRef)listRef.off();
  chatListSkeleton();
  try{if(outboxAll().length)setTimeout(()=>{flushOutbox();},900);}catch(e){}
@@ -3260,7 +3295,7 @@ d.append(buildStamp(m,mtime,pendingMsgs.has(s.key)));
 line.dataset.day=dayKeyOf(mtime);line.dataset.time=String(mtime);
 insertMessageLine(line,mtime,s.key);
 refreshDayPills(box);
-if(initialDone&&pinned)box.scrollTop=box.scrollHeight;
+if(initialDone&&(pinned||mine))box.scrollTop=box.scrollHeight;
   }
  }catch(e){if(openId===chatOpenToken){console.error(e);if(!document.querySelectorAll(".message-line").length)toast("تعذر فتح المحادثة");}}
 }
