@@ -13,3 +13,13 @@
   setInterval(apply,1500);
   window.CC_VER=V; window.CC_BUILD=B;
 })();
+
+/* زرار التحديث بنص التطبيق: "تحقق من التحديث" بدل "تحقق" */
+(function(){
+  function applyLabel(){
+    var b=document.getElementById("updCheck");
+    if(b&&b.textContent!=="تحقق من التحديث")b.textContent="تحقق من التحديث";
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",applyLabel);else applyLabel();
+  setInterval(applyLabel,1500);
+})();
