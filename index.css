@@ -169,7 +169,8 @@ textarea{resize:vertical;min-height:85px}
 .msgs{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:11px;padding:24px clamp(14px,4vw,58px);background:radial-gradient(ellipse at 50% 0,rgba(34,112,69,.07),transparent 65%);scrollbar-width:thin}
 .m{max-width:min(76%,540px);align-self:flex-start;padding:12px 16px;border-radius:19px 19px 19px 6px;background:linear-gradient(145deg,#20383d,#1a3035);border:1px solid rgba(255,255,255,.035);overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.85;font-size:.92rem;box-shadow:0 5px 18px rgba(0,0,0,.1)}
 .m.me{align-self:flex-end;background:linear-gradient(145deg,#087d68,#076c5b);border-color:rgba(80,220,145,.13);border-radius:19px 19px 6px 19px}
-.m img{max-width:100%;max-height:360px;object-fit:contain;border-radius:13px;display:block;margin-bottom:6px}
+.m img:not(.wa-img){max-width:100%;max-height:360px;object-fit:contain;border-radius:13px;display:block;margin-bottom:6px}
+/* صور الرسائل بتمشي على قاعدة .wa-img بس (260dp ومن غير حواف)، مش على القاعدة العامة دي */
 .m i{float:left;display:inline-block;text-align:left;font-size:.7rem;line-height:1;color:#b5d4c9;font-style:normal;margin:12px 9px -7px 0;padding-top:1px;opacity:.85}
 .group-sender{display:flex;align-items:center;gap:8px;margin-bottom:7px;color:var(--green-light);font-size:.78rem;font-weight:800}
 .group-sender-avatar{width:27px;height:27px;object-fit:cover;border-radius:50%;border:1px solid rgba(24,207,121,.3);background:var(--surface-3)}
