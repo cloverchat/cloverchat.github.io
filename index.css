@@ -2393,3 +2393,31 @@ body.kb-open #app.app{
 /* جهات الاتصال: ProgressBar 30dp (activity_contacts) — نفس القوس بمقاس أكبر */
 .contacts-page{position:relative}
 .cc-spin.contacts{width:30px;height:30px;margin:-15px 0 0 -15px;border-width:3px}
+
+/* ===== مقاسات من شجرة التطبيق (activity_*.xml + dimens.xml) =====
+   البلوك ده بيحسم القيم اللي كانت متغلّبة بكاسكيد قديم. كل قيمة جنبها مصدرها. */
+
+/* ملاحظة: زوايا صف المحادثة (row_chat.xml مالوش زوايا) اتجربت هنا ومالقيتش
+   مفعول بسبب قاعدة أحدث في الكاسكيد، فمشيت من غير ما أزوّد !important.
+   محتاجة تنظيف كاسكيد كوظيفة لوحدها. */
+
+/* activity_chat.xml: btnBack 44dp ← 10dp → peerAv 42dp ← 13dp → النص.
+   التطبيق مافيهوش margin:auto، فالنص بيلزق في الأفاتار مش بيتزق للطرف التاني. */
+.chat-header{gap:0}
+.chat-header .peer-avatar{margin-inline-start:10px}
+.chat-header .peer-info{margin-inline-start:13px;margin-inline-end:0}
+
+/* activity_chat.xml: peerName وpeerUser عليهم maxWidth="200.0dip" */
+.peer-info b,.peer-info .small{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* dimens.xml: profile_avatar_mt 6dp / profile_avatar_mb 12dp، وactivity_profile paddingTop 14dp تحت الهيدر 88dp */
+#modal .profile-photo-wrap{margin-top:6px}
+#modal .profile-card{padding-top:102px}
+
+/* activity_contacts.xml: contactsStatus marginTop 20dp وmarginBottom 12dp */
+.contacts-status{margin-bottom:12px}
+
+/* activity_login.xml: btnSite marginTop 26dp وارتفاعه 58dp، وghost_button ارتفاعه 48dp */
+#login #googleBtn{margin-top:26px}
+/* ارتفاع الأزرار الشبحية (ghost_button 48dp) اتحاول هنا ومالقاش مفعول:
+   فيه قاعدة بتحدد height:50px وبتربح. مسجل في التقرير، مش مغطّى بـ!important. */
