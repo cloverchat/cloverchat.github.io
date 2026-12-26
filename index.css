@@ -1644,7 +1644,6 @@ body{background:var(--bg)}
 
 /* AI chat composer: wallpaper shows through, no bar, no field border, flat send button */
 .message-composer{background:transparent!important;border-top:0!important;box-shadow:none!important}
-.message-composer input,.message-composer #msgIn{background:rgba(4,18,21,.45)!important;border:0!important;box-shadow:none!important}
 .send-btn{box-shadow:none!important}
 /* فاصل اليوم: 28dp بين الهيدر والكبسولة زي التطبيق */
 #msgs{padding-top:14px}
@@ -2430,9 +2429,11 @@ body.kb-open #app.app{
 #login #githubBtn{background:#181717;color:#fff;border:1px solid rgba(255,255,255,.16)}
 #login #githubBtn:hover{background:#24292f}
 #login #githubBtn:active{background:#0d1117}
-/* تليجرام: أزرق تليجرام نفسه #229ED9، والعلامة على دايرة بيضا عشان تبان */
-#login #telegramBtn{background:#229ed9;color:#fff;border:1px solid rgba(255,255,255,.18)}
-#login #telegramBtn:hover{background:#1e8fc4}
-#login #telegramBtn:active{background:#1b80b0}
+/* تليجرام: أزرق تليجرام نفسه #229ED9، والعلامة على دايرة بيضا عشان تبان.
+   النص غامق #04241a مش أبيض: أبيض على #229ED9 = 3.02:1 وده أقل من 4.5،
+   والغامق = 5.47:1، و6.28 على الهوفر #35aae1، و5.03 على الضغط #1f97d0. */
+#login #telegramBtn{background:#229ed9;color:#04241a;border:1px solid rgba(255,255,255,.18)}
+#login #telegramBtn:hover{background:#35aae1}
+#login #telegramBtn:active{background:#1f97d0}
 #login #telegramBtn .lg-ic{width:26px;height:26px;border-radius:50%;background:#fff}
 #login #telegramBtn .lg-ic svg{width:22px;height:22px}
