@@ -1,4 +1,6 @@
-var APP_VER="5.96",APP_BUILD="316";
+/* نسخة التطبيق اللي الموقع بيعرضها لو مفيش update.json: من شجرة التطبيق
+   (app/apktool.yml: versionName 6.05، versionCode 325) */
+var APP_VER="6.05",APP_BUILD="325";
 "use strict";
 /* CloverChat — Firebase Compat 8.10.1 */
 firebase.initializeApp({
