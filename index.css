@@ -2511,3 +2511,102 @@ body.kb-open #app.app{
    display:flex!important، و«!important» متساوي الأولوية مع [hidden] فالأخيرة بتكسب،
    والشاشة كانت تفضل ظاهرة فوق التطبيق بعد أي تسجيل دخول ناجح. السطر ده بيرجّع hidden لمعناه. */
 .auth-screen[hidden]{display:none!important}
+
+/* ══════════════════════════════════════════════════════════════════════
+   مطابقة v316 — الإعدادات والملف الشخصي
+   من activity_settings.xml و activity_profile.xml: الشاشتين بيحتفظوا بهيدر
+   88dp وشريط تنقل 76dp + 8dp، والمحتوى بينهم (padding 14/16/22 + خلوص
+   106dp للشريط). الموقع كان بيخفي الاتنين مع .app.open فالمحتوى يبدأ من
+   y=0 والشريط يختفي.
+   ══════════════════════════════════════════════════════════════════════ */
+@media(max-width:820px){
+  /* ── الإعدادات ── */
+  #app.app.open:not(.contacts-mode):has(#settingsPage:not([hidden])){padding-top:88px}
+  #app.app.open:not(.contacts-mode):has(#settingsPage:not([hidden])) .app-bar{display:flex}
+  #app.app.open:not(.contacts-mode):has(#settingsPage:not([hidden])) .tabbar{display:flex}
+  #settingsPage{padding:14px 16px calc(106px + env(safe-area-inset-bottom))}
+  #settingsPage .settings-page-header{display:none}
+  #settingsPage .set-block{margin-top:16px}
+  #settingsPage .set-tx b{font-size:14px;font-weight:700;line-height:1.35}
+  #settingsPage .set-tx span,#settingsPage .set-state{font-size:11px;line-height:1.4;margin-top:2px}
+  #settingsPage .set-logout,#settingsPage #pOut{
+    height:55px;margin-top:7px;border-radius:15px;font-size:14px;font-weight:700;
+    background:rgba(255,114,114,.078);border:1px solid rgba(255,114,114,.16);color:#ff9999;box-shadow:none
+  }
+  /* ── الملف الشخصي: صفحة تحت الهيدر وفوق الشريط، مش كارت عايم ── */
+  body.profile-open #modal.modal{padding:88px 0 0;align-items:stretch;justify-content:center;
+    background:radial-gradient(circle 320px at 10% 95%,rgba(8,123,114,.133),rgba(8,123,114,0)),
+               radial-gradient(circle 320px at 85% 2%,rgba(24,185,103,.133),rgba(24,185,103,0)),#101c20}
+  body.profile-open #modal .profile-card{
+    width:100%;max-width:none;max-height:none;height:100%;
+    margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;
+    padding:6px 16px calc(106px + env(safe-area-inset-bottom));
+  }
+  body.profile-open #modal .profile-photo-wrap{width:118px;height:118px;margin:0 auto 12px}
+  body.profile-open #modal .profile-photo-wrap img{width:104px;height:104px;padding:3px}
+  body.profile-open #modal .photo-edit{width:36px;height:36px}
+  body.profile-open #modal .field-label{font-size:13px;font-weight:700;color:#d4e2e0;margin:8px 2px 3px}
+  body.profile-open #modal .profile-card input:not([type=file]),
+  body.profile-open #modal .profile-card textarea{
+    min-height:47px;font-size:16px;padding:14px 16px;border-radius:14px;
+    background:rgba(5,19,23,.52);border:1px solid rgba(194,229,216,.12);
+  }
+  body.profile-open #modal .profile-card textarea{min-height:88px}
+  body.profile-open #modal #pSave{height:55px;margin-top:6px;border-radius:15px;font-size:14px;font-weight:700}
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   مطابقة v316 — شاشة المحادثة
+   من activity_chat.xml و ChatActivity.addBubble: هيدر 72dp، حشو الرسائل
+   8/12، فقاعة 18/5dp وحشو 10/14/8 ونص 15sp وسطر 1.18، أفاتار 27dp بحواف
+   16dp، وعمود أزرار ثابت (رد 30dp، حذف 34dp) برة الفقاعة، والكومبوزر
+   45/50/49dp.
+   ══════════════════════════════════════════════════════════════════════ */
+@media(max-width:760px){
+  .chat-header{height:72px;padding:0 13px;gap:0;background:#152a31;border-bottom:1px solid rgba(205,232,226,.11)}
+  .chat-header .back{width:44px;height:44px;border-radius:16px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.082)}
+  .chat-header .back .apic svg{width:20px;height:20px}
+  .chat-header #peerAv{width:42px;height:42px;border-radius:16px;margin-inline-start:10px;background:rgba(255,255,255,.09);border:0}
+  .chat-header .peer-info{margin-inline-start:13px}
+  .chat-header .peer-info b{font-size:16px}
+  .chat-header .peer-info .small{font-size:12px}
+  .msgs{padding:8px 12px 12px}
+  .message-line{gap:0}
+  .message-line .message-avatar{width:27px;height:27px;flex:0 0 27px;border-radius:16px;border:0;background:rgba(255,255,255,.09);box-shadow:none;margin:0 9px}
+  .message-line .m{max-width:68%;padding:10px 14px 8px;font-size:15px;line-height:1.18;border:1px solid rgba(183,226,210,.09);border-radius:18px 18px 18px 5px;background:linear-gradient(315deg,#1a3438,#152c31);box-shadow:none}
+  .message-line.mine .m{border-radius:18px 18px 5px 18px;border-color:rgba(95,239,169,.19);background:linear-gradient(315deg,#087e65,#086653);color:#04241a}
+  .message-line .m i{font-size:10px;margin-top:2px}
+  .message-line.mine .m i{color:#0b4e3b}
+  .message-actions{display:flex;position:static;flex-direction:column;align-items:center;gap:6px;padding:0;background:none;border:0;box-shadow:none;margin:0 9px;align-self:flex-end}
+  .message-actions .reply-btn,.message-actions .delete-btn{border-radius:50%;display:grid;place-items:center;padding:0;box-shadow:none}
+  .message-actions .reply-btn{width:30px;height:30px;background:rgba(255,255,255,.043);border:1px solid rgba(255,255,255,.094)}
+  .message-actions .delete-btn{width:34px;height:34px;background:rgba(255,85,85,.10);border:1px solid rgba(255,100,100,.2)}
+  .message-actions .reply-btn .apic svg{width:15px;height:15px}
+  .message-actions .delete-btn .apic svg{width:16px;height:16px}
+  .message-line.mine .delete-btn{order:-1}
+  .message-composer{min-height:0;gap:0;padding:10px 15px 14px;background:transparent;border-top:0;box-shadow:none}
+  .message-composer .attach-btn{width:45px;height:45px;border-radius:50%;background:rgba(255,255,255,.043);border:1px solid rgba(180,224,210,.09)}
+  .message-composer input{height:50px;margin-inline-start:11px;border-radius:17px;background:rgba(4,18,21,.5);border:1px solid rgba(180,224,210,.12);font-size:14px;padding:0 16px}
+  .message-composer .send-btn{width:49px;height:49px;margin-inline-start:11px;border-radius:50%;background:linear-gradient(315deg,#24d987,#0bb66e)}
+}
+
+/* أزرار الرسالة (v316): عمود ثابت برة الفقاعة — رد 30dp بحلقة خفيفة على كل
+   رسالة، وحذف 34dp بحلقة وردية فوقه على رسائلك. القواعد القديمة كانت
+   بتخفي الأزرار لحد الضغط المطوّل وبتسيب الأيقونة على ::before من غير مقاس،
+   فكانت بتترسم بعرض صفر. */
+@media(max-width:760px){
+  .msgs .message-line .message-actions{display:flex!important;position:static!important;flex-direction:column!important;gap:6px!important;margin:0 9px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;align-self:flex-end;width:auto!important}
+  .msgs .message-line .message-actions button{display:grid!important;place-items:center!important;padding:0!important;flex:none!important}
+  .msgs .message-line .message-actions .reply-btn{width:30px!important;height:30px!important;border-radius:50%!important;background:rgba(255,255,255,.043)!important;border:1px solid rgba(255,255,255,.094)!important;color:#70dca8!important}
+  .msgs .message-line .message-actions .delete-btn{width:34px!important;height:34px!important;border-radius:50%!important;background:rgba(255,85,85,.1)!important;border:1px solid rgba(255,100,100,.2)!important;color:#ffd7d7!important}
+  .msgs .message-line .message-actions .apic{width:15px!important;height:15px!important;display:block!important}
+  .msgs .message-line .message-actions .delete-btn .apic{width:16px!important;height:16px!important}
+  .msgs .message-line .message-actions .apic svg{width:100%!important;height:100%!important;display:block}
+  .msgs .message-line .message-actions .reply-btn::before,.msgs .message-line .message-actions .delete-btn::before{display:none!important}
+  .msgs .message-line.mine .delete-btn{order:-1}
+}
+
+/* نص فقاعتك في التطبيق غامق (#04241a) على الأخضر، مش أبيض. */
+@media(max-width:760px){
+  .msgs .message-line.mine .m,.msgs .message-line.mine .m *{color:#04241a}
+}

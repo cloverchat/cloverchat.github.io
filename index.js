@@ -1,6 +1,6 @@
 /* نسخة التطبيق اللي الموقع بيعرضها لو مفيش update.json: من شجرة التطبيق
    (app/apktool.yml: versionName 6.05، versionCode 325) */
-var APP_VER="6.05",APP_BUILD="325";
+var APP_VER="5.96",APP_BUILD="316";
 "use strict";
 /* CloverChat — Firebase Compat 8.10.1 */
 firebase.initializeApp({
@@ -3531,9 +3531,10 @@ deleteBtn.onclick=()=>{line.classList.remove("show-actions");deleteMessage(s.key
 /* زي التطبيق: رد الأول وبعده حذف باللون الأحمر */
 actions.append(replyBtn);
 if(mine)actions.append(deleteBtn);
-d.append(actions);
+/* v316: أزرار الرسالة عمود ثابت برة الفقاعة (ChatActivity.addBubble)،
+   مش كارت بيظهر بالضغط، فبتتضاف على السطر نفسه بعد الفقاعة. */
 if(window.paintAppIcons)window.paintAppIcons(actions);
-line.append(av,d);
+line.append(av,d,actions);
 requestAnimationFrame(()=>fitMsgActions(line));
 const mtime=msOfMsg(m);
 line._ccMsg=m;line._ccTime=mtime;
