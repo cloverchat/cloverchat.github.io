@@ -1670,11 +1670,9 @@ body{background:var(--bg)}
 .tabbar .tab.active{background:rgba(32,216,135,.12)!important;border-color:rgba(32,216,135,.20)!important;color:#55e99d;border-radius:12px}
 /* كروت جهات الاتصال: row_contact (حشو 13، صورة 43، فرق 11، اسم 14sp، يوزر 12sp) */
 .contacts-grid{gap:12px}
-.contacts-grid .row{padding:13px;border-radius:16px;gap:11px;background:rgba(255,255,255,.035);border:1px solid rgba(180,224,210,.07)}
 .contacts-grid .row .av{width:43px;height:43px}
 .contacts-grid .row .t b{font-size:14px;font-weight:700;color:#edf5f4}
 .contacts-grid .row .t .l{font-size:12px;color:#8fa9a7;margin-top:3px}
-.contacts-grid .row{border-radius:15px;background:rgba(255,255,255,.024);border:1px solid rgba(180,224,210,.09)}
 /* تصحيح: التاب النشط في التطبيق كبسولة #22333a (nav_capsule) مش تدرّج أخضر — مقاسة من كابتشر v315 */
 .tabbar .tab{background:transparent;border:1px solid transparent;border-radius:12px}
 .tabbar .tab.active{background:#22333a!important;border-color:transparent!important;color:#55e99d;border-radius:12px}
@@ -1700,7 +1698,7 @@ body{background:var(--bg)}
 
 /* صف المحادثة (row_chat.xml): 10dp حشو، هامش 2، أفاتار 41، الاسم 13sp/700،
    آخر رسالة 11sp #8fa9a7، الوقت 10sp باهت — من غير كارت ولا فواصل */
-.side .row:not(.ai-chat-row):not(.on),#chatList .row:not(.on){background:transparent!important;border:0!important;border-radius:0!important;padding:10px!important;margin:2px 0!important}
+.side .row:not(.ai-chat-row):not(.on),#chatList .row:not(.on){background:transparent;border:0;border-radius:0;padding:10px;margin:2px 0}
 .row .av,.row .av-mark{width:41px!important;height:41px!important}
 .row .t b{font-size:13px!important;font-weight:700!important}
 .row .l{font-size:11px!important;color:#8fa9a7!important;margin-top:2px!important}
@@ -1708,7 +1706,7 @@ body{background:var(--bg)}
 
 /* كارت جهة الاتصال (contact_card.xml): radius 15، #06ffffff، stroke #17b4e0d2،
    حشو 13، هامش 11، أفاتار 43، الاسم 14sp، اليوزر 12sp #8fa9a7 */
-.contacts-grid .row{background:rgba(255,255,255,.024)!important;border:1px solid rgba(180,224,210,.09)!important;border-radius:15px!important;padding:13px!important;margin:0 0 11px!important}
+.contacts-grid .row{background:rgba(255,255,255,.024);border:1px solid rgba(180,224,210,.09);border-radius:15px;padding:13px;margin:0 0 11px}
 .contacts-grid .row .av{width:43px!important;height:43px!important}
 .contacts-grid .row .t b{font-size:14px!important;font-weight:700!important}
 .contacts-grid .row .l{font-size:12px!important;color:#8fa9a7!important;margin-top:3px!important}
@@ -2112,7 +2110,7 @@ body.profile-open .tabbar #tabProfile{color:#55e99d;background:#22333a}
 .pin-card .t{flex:1;min-width:0}
 .pin-card .t b{display:block;font-size:14px;font-weight:700;color:var(--text)}
 .pin-card .t .l{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pin-card .ai-tag,.pin-card#aiChatRow .ai-tag{display:none!important}
+.pin-card:not(.ai-chat-row) .ai-tag,.pin-card:not(#aiChatRow) .ai-tag{display:none!important}
 
 /* ===== 7) المرحلة 4: حجم نص الفقاعة وشريط الرد (A/B/C من نفس التدقيق) =====
    حجم نص الرسالة مش رقم ثابت في مصدر التطبيق (MsgBodyKt في smali)؛ اتظبط
@@ -2240,15 +2238,14 @@ body.kb-open #app.app{
    الصف العادي (اسم 13، سطر 11) زي row_chat.xml. */
 .pin-card{border:0!important;border-radius:0!important;background:transparent!important;
   margin:2px 0!important;padding:10px!important}
-#chatList .row.ai-chat-row{border:1px solid #285b43!important;border-radius:14px!important;
-  background:rgba(35,110,70,.12)!important}
+#chatList .row.ai-chat-row{border:0;border-radius:0;background:rgba(35,110,70,.12)}
 .pin-card .t b{font-size:13px}
 .pin-card .t .l{font-size:11px}
 
 /* الوسم AI ظاهر زي التطبيق (row_chat.xml @id/tag، بيظهر لما الوسم مش فاضي)،
    وبقى آخر عنصر في الصف فبيقع في خانة العداد/الوقت على أقصى الشمال، زي ترتيب
    row_chat.xml: av ثم t ثم tag ثم unread ثم time. */
-#chatList .row.ai-chat-row .ai-tag{display:inline-flex!important;order:3!important}
+#chatList .row.ai-chat-row .ai-tag{display:inline-flex;order:3}
 
 /* شارة التاب: التطبيق بيحطها في ركن الأيقونة العلوي جوه إطار 28dp
    (navBadge gravity center|right|top)، وإحنا كانت بتطلع برة الإطار. */
@@ -2378,7 +2375,7 @@ body.kb-open #app.app{
 .auth-screen:before,.auth-screen:after{content:none!important;display:none!important}
 #login .lg-brand{letter-spacing:.84px}
 #login .lg-primary{height:58px;border-radius:22px;background:linear-gradient(45deg,#24d987,#08ad67);font-size:15px;font-weight:700;color:#fff}
-#login .lg-ghost{height:48px;border-radius:20px;background:rgba(255,255,255,.039);border:1px solid rgba(255,255,255,.082)}
+#login .lg-ghost{height:48px;min-height:48px;border-radius:20px;background:rgba(255,255,255,.039);border:1px solid rgba(255,255,255,.082)}
 
 /* سبينر تحميل القايمة: التطبيق ProgressBar 28dp (activity_chats) بلون accent،
    و30dp في جهات الاتصال (activity_contacts). قوس بيلف، مش دايرة كاملة. */
@@ -2396,10 +2393,6 @@ body.kb-open #app.app{
 
 /* ===== مقاسات من شجرة التطبيق (activity_*.xml + dimens.xml) =====
    البلوك ده بيحسم القيم اللي كانت متغلّبة بكاسكيد قديم. كل قيمة جنبها مصدرها. */
-
-/* ملاحظة: زوايا صف المحادثة (row_chat.xml مالوش زوايا) اتجربت هنا ومالقيتش
-   مفعول بسبب قاعدة أحدث في الكاسكيد، فمشيت من غير ما أزوّد !important.
-   محتاجة تنظيف كاسكيد كوظيفة لوحدها. */
 
 /* activity_chat.xml: btnBack 44dp ← 10dp → peerAv 42dp ← 13dp → النص.
    التطبيق مافيهوش margin:auto، فالنص بيلزق في الأفاتار مش بيتزق للطرف التاني. */
@@ -2419,5 +2412,5 @@ body.kb-open #app.app{
 
 /* activity_login.xml: btnSite marginTop 26dp وارتفاعه 58dp، وghost_button ارتفاعه 48dp */
 #login #googleBtn{margin-top:26px}
-/* ارتفاع الأزرار الشبحية (ghost_button 48dp) اتحاول هنا ومالقاش مفعول:
-   فيه قاعدة بتحدد height:50px وبتربح. مسجل في التقرير، مش مغطّى بـ!important. */
+/* ارتفاع الأزرار الشبحية اتظبط فوق في #login .lg-ghost بـmin-height:48px،
+   لأن سلّم #login .btn كان بيحدد min-height:52px وبيكسب على height. */
