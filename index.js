@@ -2461,6 +2461,8 @@ function watchList(){
     في أي محادثة مش المحادثة المفتوحة بس. مقبول على عدد محادثاته الحالي، ومش
     مقبول لو وصل لمئات: ساعتها الصفوف تتحدّث بالفرق بدل ما تتبني من جديد. */
  if(listRef)listRef.off();
+ /* سبينر التحميل: التطبيق بيوريه 28dp لحد ما أول snapshot يوصل (activity_chats) */
+ const spinEl=$("listSpin");if(spinEl)spinEl.hidden=false;
  chatListSkeleton();
  try{if(outboxAll().length)setTimeout(()=>{flushOutbox();},900);}catch(e){}
  listRef=db.ref("userChats/"+me.uid);
@@ -2491,6 +2493,7 @@ function watchList(){
     fragment.append(eh);
    }
    $("chatList").replaceChildren(fragment);
+   if(spinEl)spinEl.hidden=true;
    fillMeLine();
    updateTabBadge();
    icons();
