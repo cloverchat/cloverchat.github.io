@@ -62,3 +62,32 @@
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",addLine);else addLine();
   setInterval(addLine,1500);
 })();
+
+/* أسطر حالة الخدمة زي التطبيق: "شغالة" تحت عنوان الخدمة، و"الإشعارات مقفولة" في سطر لوحده تحت الصف */
+(function(){
+  function place(){
+    var rows=document.querySelectorAll(".settings-page .set-row");
+    var svc=null;
+    for(var i=0;i<rows.length;i++){
+      var b=rows[i].querySelector(".set-tx b");
+      if(b&&/الخدمة في الخلفية/.test(b.textContent||"")){svc=rows[i];break;}
+    }
+    if(!svc)return;
+    var tx=svc.querySelector(".set-tx");
+    var state=document.getElementById("swState");
+    if(state&&tx){
+      if(!(state.textContent||"").trim())state.textContent="شغالة";
+      if(state.parentNode!==tx)tx.appendChild(state);
+      state.style.display="block";
+    }
+    var note=document.getElementById("notifyState");
+    if(note){
+      if(!(note.textContent||"").trim())note.textContent="الإشعارات مقفولة";
+      var block=svc.parentNode;
+      if(block&&note.parentNode!==block)block.appendChild(note);
+      note.style.display="block";
+    }
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",place);else place();
+  setInterval(place,1500);
+})();
