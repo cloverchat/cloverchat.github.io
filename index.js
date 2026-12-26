@@ -1209,7 +1209,7 @@ function signInWithFallback(inst,provider){
 }
 /* فشل الدخول بيتقال بكلمات التطبيق نفسها، وزرار «جرّب تاني» بيرجع لنفس مسار الدخول
    اللي التطبيق بيفتحه (?app=1) عشان ما يبقاش فيه قاموسين لمشكلة واحدة */
-const AUTH_FAIL_TX="الدخول مكتملش من ناحية الحساب — اضغط الدخول عبر الموقع تاني";
+const AUTH_FAIL_TX="الدخول مكتملش من ناحية الحساب — اضغط Google تاني";
 const AUTH_ATTEMPT_KEY="cc_auth_attempt";
 function authAttemptStart(){
  try{sessionStorage.setItem(AUTH_ATTEMPT_KEY,"1");}catch(e){}
