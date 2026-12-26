@@ -2414,3 +2414,25 @@ body.kb-open #app.app{
 #login #googleBtn{margin-top:26px}
 /* ارتفاع الأزرار الشبحية اتظبط فوق في #login .lg-ghost بـmin-height:48px،
    لأن سلّم #login .btn كان بيحدد min-height:52px وبيكسب على height. */
+
+/* ════════════════════════════════════════════════════════════════════════
+   17) أزرار الدخول: تحت بعض بدل ما كانوا جنب بعض، وكل زر بلون برانده.
+   ده طلب صريح من صاحب الحساب، مش من شجرة التطبيق. المقاسات زي ما هي:
+   Google 58/22 وGitHub وTelegram 48/20، والمسافة فوق المجموعة 26 زي قبلها.
+   ════════════════════════════════════════════════════════════════════════ */
+#login .lg-alt{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+#login .lg-alt .btn{width:100%;flex:none}
+/* جوجل: أبيض ونص غامق (تباين 15.9:1) */
+#login .lg-primary{background:#fff;color:#1f1f1f;border:1px solid #dadce0}
+#login .lg-primary:hover{background:#f5f5f5}
+#login .lg-primary:active{background:#eaeaea}
+/* جيت هب: أسود ونص أبيض، والعلامة currentColor فبتبقى بيضا لوحدها */
+#login #githubBtn{background:#181717;color:#fff;border:1px solid rgba(255,255,255,.16)}
+#login #githubBtn:hover{background:#24292f}
+#login #githubBtn:active{background:#0d1117}
+/* تليجرام: أزرق تليجرام نفسه #229ED9، والعلامة على دايرة بيضا عشان تبان */
+#login #telegramBtn{background:#229ed9;color:#fff;border:1px solid rgba(255,255,255,.18)}
+#login #telegramBtn:hover{background:#1e8fc4}
+#login #telegramBtn:active{background:#1b80b0}
+#login #telegramBtn .lg-ic{width:26px;height:26px;border-radius:50%;background:#fff}
+#login #telegramBtn .lg-ic svg{width:22px;height:22px}
