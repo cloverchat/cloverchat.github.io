@@ -2249,3 +2249,30 @@ body.profile-open .tabbar #tabProfile{color:#55e99d;background:#22333a}
 @media(min-width:761px){
   #app.app{margin-inline:auto!important}
 }
+
+/* ===== 9) بلوك الاقتباس جوه الفقاعة زي التطبيق =====
+   مقاسات من رندر التطبيق (1233px على 411dp = 3x): البلوك بياخد عرض محتوى
+   الفقاعة بالظبط (الحشو 14dp بتاع الفقاعة نفسه، من غير هامش زيادة)، ركنه
+   23px/3 = 8dp، وارتفاعه 131px/3 = 43.7dp: اسم صغير 10px + نص بنفس حجم نص
+   الرسالة 15px (الاتنين ink واحد في الرندر)، والفراغ تحته 8dp. التطبيق
+   مافيهوش شريط ملوّن جوه البلوك، فاتشال من هنا وفضل في شريط مربع الكتابة. */
+.reply-quote{
+  margin:0 0 8px!important;
+  padding:4px 8px!important;
+  border:0!important;
+  border-radius:8px!important;
+  background:rgba(255,255,255,.07)!important;
+  font-size:15px!important;
+  line-height:1.4!important}
+.reply-quote .sender-name{
+  display:block;
+  margin:0 0 1px!important;
+  font-size:10px!important;
+  font-weight:700;
+  line-height:1.4!important;
+  color:rgba(237,245,244,.62)!important}
+.reply-quote p{
+  margin:0!important;
+  font-size:15px!important;
+  line-height:1.4!important;
+  color:rgba(237,245,244,.55)!important}
