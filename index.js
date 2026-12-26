@@ -3916,7 +3916,12 @@ async function updRegistrations(){
  }catch(e){return [];}
 }
 async function updCompare(){
- let cur=BUILD_INFO;
+ /* النسخة الشغّالة: اللي الشاشة بتعرضها فعلاً (ver.js بيعرّف CC_VER/CC_BUILD)،
+    وبعدها BUILD_INFO، وبعدها ثوابت الكود. من غير كده المقارنة كانت بتبقى
+    update.json مع نفسه وماكانش ممكن يكشف تحديث جديد أبداً. */
+ let cur=null;
+ try{if(window.CC_VER||window.CC_BUILD)cur={name:window.CC_VER||APP_VER,build:window.CC_BUILD||APP_BUILD};}catch(e){}
+ if(!cur)cur=BUILD_INFO;
  if(!cur){try{cur=await loadBuildInfo();}catch(e){}}
  cur=cur||{name:APP_VER,build:APP_BUILD};
  let j=null;
