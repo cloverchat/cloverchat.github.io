@@ -2880,6 +2880,7 @@ function renderAIMessage(rec){
  const msg=rec||{},mine=msg.role==="user",box=$("msgs");
  const line=document.createElement("div");
  line.className="message-line"+(mine?" mine":"");
+ attachMsgActions(line);
  if(msg.key)line.dataset.messageId=msg.key;
  line.tabIndex=0;
  line.style.touchAction="pan-y";
@@ -3280,6 +3281,7 @@ async function openChat(uid){
    if(!stillOpen())return;
    const line=document.createElement("div");
 line.className="message-line"+(mine?" mine":"");
+attachMsgActions(line);
 line.dataset.messageId=s.key;
 line.tabIndex=0;
 line.style.touchAction="pan-y";
@@ -3350,6 +3352,7 @@ replyBtn.innerHTML='<span class="apic" data-apic="ic_reply" aria-hidden="true"><
 replyBtn.title="الرد على الرسالة";
 replyBtn.setAttribute("aria-label","الرد على الرسالة");
 replyBtn.onclick=()=>{
+ line.classList.remove("show-actions");
  replyTarget={id:s.key,uid:m.uid,name:sender.name||"مستخدم",text:m.text||"",image:m.image||""};
  $("replyName").textContent=replyTarget.name;
  $("replyText").textContent=replyTarget.text||(replyTarget.image?"📷 صورة":"رسالة");
@@ -3362,7 +3365,7 @@ deleteBtn.type="button";
 deleteBtn.className="delete-btn";
 deleteBtn.innerHTML='<span class="apic" data-apic="ic_trash" aria-hidden="true"></span>';
 deleteBtn.title="حذف الرسالة";
-deleteBtn.onclick=()=>deleteMessage(s.key,line);
+deleteBtn.onclick=()=>{line.classList.remove("show-actions");deleteMessage(s.key,line);};
 /* زي التطبيق: رد الأول وبعده حذف باللون الأحمر */
 actions.append(replyBtn);
 if(mine)actions.append(deleteBtn);
@@ -3932,3 +3935,24 @@ function fillVersion(){
 try{fillVersion();}catch(e){}
 try{loadBuildInfo();}catch(e){}
 
+/* لمس الفقاعة بيفتح أزرارها (رد/حذف) ويقفل أي أزرار مفتوحة تانية.
+   الأزرار نفسها مش بتقفلها، واللينكات والصور مش بتفعّلها. */
+function attachMsgActions(line){
+ if(!line||line._ccActions)return;
+ line._ccActions=true;
+ line.addEventListener("click",e=>{
+  if(!e.target||!e.target.closest)return;
+  if(e.target.closest(".message-actions"))return;
+  if(e.target.closest("a,input,img"))return;
+  const open=line.classList.contains("show-actions");
+  document.querySelectorAll(".message-line.show-actions").forEach(x=>x.classList.remove("show-actions"));
+  if(!open)line.classList.add("show-actions");
+ });
+}
+if(!window.__ccActionsOutside){
+ window.__ccActionsOutside=true;
+ document.addEventListener("click",e=>{
+  if(e.target&&e.target.closest&&e.target.closest(".message-line"))return;
+  document.querySelectorAll(".message-line.show-actions").forEach(x=>x.classList.remove("show-actions"));
+ },true);
+}
