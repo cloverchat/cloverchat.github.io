@@ -74,3 +74,20 @@
   document.addEventListener('DOMContentLoaded',sweep);
   setInterval(sweep,2500);
 })();
+
+/* 5) شاشة الدخول زي التطبيق: مافيهاش شريط تنقل سفلي.
+   التطبيق بيعرض bottomNav جوه activity_chats بس، وشاشة الدخول (activity_login)
+   مافيهاش الشريط خالص. على الموقع الشريط <nav id="tabbar"> بره #app،
+   فبيفضل ظاهر تحت كارت الدخول. نخفيه طول ما #app مقفول ونرجّعه أول ما يفتح. */
+(function(){
+  var tb=document.getElementById('tabbar');
+  var app=document.getElementById('app');
+  if(!tb||!app)return;
+  function sync(){
+    var open=!app.hasAttribute('hidden');
+    tb.style.display=open?'':'none';
+  }
+  try{new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['hidden','class']});}catch(e){}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);
+  sync();
+})();
