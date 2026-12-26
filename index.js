@@ -1206,43 +1206,113 @@ function signInWithFallback(inst,provider){
   throw e;
  });
 }
-/* فشل الدخول بيتقال بكلمات التطبيق نفسها، وزرار «جرّب تاني» بيرجع لنفس مسار الدخول
-   اللي التطبيق بيفتحه (?app=1) عشان ما يبقاش فيه قاموسين لمشكلة واحدة */
-const AUTH_FAIL_TX="الدخول مكتملش من ناحية الحساب — اضغط Google تاني";
+/* على الموبايل (كروم أندرويد ومتصفحات التطبيقات) البوب-أب بيفتح تاب تاني والنتيجة بتضيع،
+   فبنسجّل الدخول بالتحويل على طول وبنقرا النتيجة عند التحميل عن طريق getRedirectResult */
+function authPreferRedirect(){
+ try{
+  if(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches)return true;
+  if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||""))return true;
+  if(navigator.standalone)return true;
+ }catch(e){}
+ return false;
+}
+/* فشل الدخول بيتقال باسم الطريقة اللي اتجرّبت فعلًا (Google / GitHub / Telegram) ومعاه كود
+   الخطأ الحقيقي، عشان محدش يشوف «اضغط Google» وهو ضاغط GitHub، والمشكلة تبقى معروفة من غير تخمين.
+   المحاولة والخطأ بيتسجّلوا في sessionStorage لأن التحويل بيرجع لصفحة جديدة. */
 const AUTH_ATTEMPT_KEY="cc_auth_attempt";
-function authAttemptStart(){
- try{sessionStorage.setItem(AUTH_ATTEMPT_KEY,"1");}catch(e){}
+const AUTH_ERR_KEY="cc_auth_error";
+const AUTH_ATTEMPT_TTL=10*60*1000;
+function authProvName(id){
+ const k=String(id||"").replace(/\.com$/,"");
+ if(k==="github")return "GitHub";
+ if(k==="google")return "Google";
+ if(k==="telegram")return "Telegram";
+ return "";
+}
+function authAttemptStart(providerId){
+ try{
+  sessionStorage.setItem(AUTH_ATTEMPT_KEY,JSON.stringify({p:providerId||"",t:Date.now()}));
+  sessionStorage.removeItem(AUTH_ERR_KEY);
+ }catch(e){}
  authFailHide();
 }
+function authAttemptRead(){
+ try{
+  const raw=sessionStorage.getItem(AUTH_ATTEMPT_KEY);
+  if(!raw)return null;
+  let o=null;
+  try{o=JSON.parse(raw);}catch(e){o={p:"",t:0};}
+  if(!o||typeof o!=="object")return null;
+  if(o.t&&Date.now()-o.t>AUTH_ATTEMPT_TTL)return null;
+  return o;
+ }catch(e){return null;}
+}
 function authAttemptDone(){
- try{sessionStorage.removeItem(AUTH_ATTEMPT_KEY);}catch(e){}
+ try{sessionStorage.removeItem(AUTH_ATTEMPT_KEY);sessionStorage.removeItem(AUTH_ERR_KEY);}catch(e){}
 }
-function authAttemptPending(){
- try{return sessionStorage.getItem(AUTH_ATTEMPT_KEY)==="1";}catch(e){return false;}
+function authAttemptPending(){return !!authAttemptRead();}
+function authErrRead(){
+ try{
+  const raw=sessionStorage.getItem(AUTH_ERR_KEY);
+  if(!raw)return null;
+  let o=null;
+  try{o=JSON.parse(raw);}catch(e){return null;}
+  if(!o||typeof o!=="object")return null;
+  if(o.t&&Date.now()-o.t>AUTH_ATTEMPT_TTL)return null;
+  return o;
+ }catch(e){return null;}
 }
-function authFailShow(){
+function authFailText(prov,code){
+ const nm=authProvName(prov)||"الحساب";
+ let tx="الدخول متكملش من ناحية "+nm;
+ if(code)tx+=" ("+code+")";
+ return tx+" — اضغط "+nm+" تاني";
+}
+function authFailShow(prov,code){
  const box=$("authFail");if(!box)return;
- const tx=$("authFailTx");if(tx)tx.textContent=AUTH_FAIL_TX;
+ const rec=authErrRead()||{};
+ const p=(prov!==undefined&&prov!==null&&prov!=="")?prov:(rec.p||"");
+ const c=(code!==undefined&&code!==null&&code!=="")?code:(rec.code||"");
+ const tx=$("authFailTx");
+ if(tx)tx.textContent=authFailText(p,c);
  box.hidden=false;
 }
 function authFailHide(){const box=$("authFail");if(box)box.hidden=true;}
-function social(provider){
+/* محاولة خلصت بفشل: بنسجّل كود الخطأ الحقيقي، بنقفل المحاولة، وبنعرض الرسالة باسم الطريقة */
+function authFailRecord(prov,code){
+ const att=authAttemptRead()||{};
+ const p=prov||att.p||"";
+ try{sessionStorage.setItem(AUTH_ERR_KEY,JSON.stringify({p:p,code:String(code||""),t:Date.now()}));}catch(e){}
+ try{sessionStorage.removeItem(AUTH_ATTEMPT_KEY);}catch(e){}
+ authFailShow(p,String(code||""));
+}
+function social(provider,providerId){
  /* signInWithPopup لازم يتنادى في نفس لحظة الضغط: من غير await قبله */
- authAttemptStart();
+ const prov=providerId||"";
+ authAttemptStart(prov);
+ if(authPreferRedirect()){
+  let r;
+  try{r=auth.signInWithRedirect(provider);}catch(e){authFailRecord(prov,(e&&e.code)||"");return;}
+  if(r&&typeof r.catch==="function")r.catch(e=>authFailRecord(prov,(e&&e.code)||""));
+  return;
+ }
  let p;
  try{
   p=signInWithFallback(auth,provider);
  }catch(e){
+  authFailRecord(prov,(e&&e.code)||"");
   toast((e&&e.message)||"فشل تسجيل الدخول");
   return;
  }
  p.catch(e=>{
-  if(e.code==="auth/account-exists-with-different-credential"){
+  const code=(e&&e.code)||"";
+  if(code==="auth/account-exists-with-different-credential"){
    toast("هذا البريد مرتبط بطريقة دخول أخرى. ادخل بالطريقة الأصلية؛ لن ندمج الحسابات تلقائيًا.");
+   authAttemptDone();
    return;
   }
-  if(e.code==="auth/popup-blocked")toast("اسمح بالنوافذ المنبثقة لتسجيل الدخول");
-  else if(e.code!=="auth/popup-closed-by-user"&&e.code!=="auth/cancelled-popup-request")toast(e.message||"فشل تسجيل الدخول");
+  /* كل فشل بيتسجّل بكوده وباسم الطريقة، حتى قفل النافذة والإلغاء */
+  authFailRecord(prov,code);
  });
 }
 /* جوجل من شاشة الدخول: بنسأل جوجل تعرض اختيار الحساب كل مرة، عشان تقدر تدخل بحساب
@@ -1252,8 +1322,8 @@ function googleLoginProvider(){
  try{p.setCustomParameters({prompt:"select_account"});}catch(e){}
  return p;
 }
-$("googleBtn").onclick=()=>social(googleLoginProvider());
-$("githubBtn").onclick=()=>social(new firebase.auth.GithubAuthProvider());
+$("googleBtn").onclick=()=>social(googleLoginProvider(),"google");
+$("githubBtn").onclick=()=>social(new firebase.auth.GithubAuthProvider(),"github");
 
 async function startTelegramLogin(){
  const b=$("telegramBtn");b.disabled=true;
@@ -1670,7 +1740,7 @@ function acctAppSignIn(){
   const slot=acctSlot(uid)||{};if(!slot.email)return;
   const pick=acctFreeInstance();if(!pick)return;
   sessionStorage.setItem(APP_SIGNIN_KEY,"1");
-  authAttemptStart();
+  authAttemptStart("google");
   setActiveInst(pick.inst);
   pick.auth.signInWithRedirect(googleProvider(slot.email));
  }catch(e){console.warn("app sign-in",e);}
@@ -1751,7 +1821,7 @@ function acctPickDead(uid){
  const pick=acctFreeInstance();
  if(!pick)return toast("مفيش مكان لحساب تاني في المتصفح ده");
  const inst=pick.auth;
- authAttemptStart();
+ authAttemptStart("google");
  let p;
  try{
   p=signInWithFallback(inst,googleProvider(slot.email));
@@ -1996,7 +2066,8 @@ function acctAuthChanged(user,inst){
   acctPurge(outUid);acctWipeMemory();
   if(!acctActive()||APP_HANDOFF){me=null;prof=null;myPhone="";stopAll();show("login");initGoogleOneTap();}
   /* محاولة دخول خلصت من غير حساب صالح: بنقولها بنفس جملة التطبيق ونعرض «جرّب تاني» */
-  if(authAttemptPending()){authAttemptDone();authFailShow();}
+  const att0=authAttemptRead();
+  if(att0&&(!att0.t||Date.now()-att0.t>1500)){authFailRecord(att0.p,"");}
   return;
  }
  /* سجّلت بحساب مختلف على نفس التطبيق الشغال: الحساب اللي دخل دلوقتي هو اللي يبقى الشغال.
@@ -2042,7 +2113,17 @@ try{
  }
 }catch(e){}
 /* لو الدخول اتعمل بالتحويل (متصفح التطبيق) النتيجة بترجع هنا */
-try{auth.getRedirectResult().catch(()=>{});}catch(e){}
+try{
+ auth.getRedirectResult().then(function(r){
+  if(r&&r.user)return;
+  /* تحويل رجع من غير حساب: بنقول السبب بالطريقة اللي جرّبها */
+  const att=authAttemptRead();
+  if(att)authFailRecord(att.p,"");
+ }).catch(function(e){
+  const att=authAttemptRead()||{};
+  authFailRecord(att.p||"",(e&&e.code)||"");
+ });
+}catch(e){}
 /* سجل المستخدم بيتكتب من رسايله هو: كل واحد بيكتب سجله بنفسه، مفيش كتابة على حساب حد تاني */
 async function healOwnRecord(uid){
  try{
@@ -3715,7 +3796,17 @@ $("tabContacts").onclick=()=>{leaveProfileForTab();showContactsPage();setTab("ta
 $("tabSettings").onclick=()=>{leaveProfileForTab();showSettingsPage();setTab("tabSettings");};
 $("tabProfile").onclick=()=>{setTab("tabProfile");openProfile();};
 $("profBtn").onclick=()=>{showSettingsPage();};
-try{const rb=$("authRetry");if(rb)rb.onclick=()=>{authFailHide();try{location.href=location.pathname+"?app=1";}catch(e){location.reload();}};}catch(e){}
+try{
+ const rb=$("authRetry");
+ if(rb)rb.onclick=()=>{
+  const rec=authErrRead()||{};
+  const prov=rec.p||"";
+  authFailHide();
+  if(prov==="github")return social(new firebase.auth.GithubAuthProvider(),"github");
+  if(prov==="google")return social(googleLoginProvider(),"google");
+  try{location.href=location.pathname+"?app=1";}catch(e){location.reload();}
+ };
+}catch(e){}
 const pCloseBtn=$("pClose");
 if(pCloseBtn)pCloseBtn.onclick=e=>{
  if(e){e.preventDefault();e.stopPropagation();}
