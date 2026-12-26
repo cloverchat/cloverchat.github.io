@@ -2507,3 +2507,7 @@ body.kb-open #app.app{
     overflow-y:auto!important;overflow-x:hidden!important
   }
 }
+/* شاشات الدخول/الرجوع/الربط بتتخفي بـhidden زي أي عنصر: القاعدة اللي فوق بتحدد
+   display:flex!important، و«!important» متساوي الأولوية مع [hidden] فالأخيرة بتكسب،
+   والشاشة كانت تفضل ظاهرة فوق التطبيق بعد أي تسجيل دخول ناجح. السطر ده بيرجّع hidden لمعناه. */
+.auth-screen[hidden]{display:none!important}
