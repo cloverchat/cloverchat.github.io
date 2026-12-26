@@ -2454,3 +2454,6 @@ body.kb-open #app.app{
 #login .lg-wrap .lg-ghost .lg-ic svg{width:22px;height:22px;display:block}
 #login .lg-wrap #telegramBtn .lg-ic{width:22px;height:22px;border-radius:0;background:none}
 #login .lg-wrap #telegramBtn .lg-ic svg{width:22px;height:22px}
+/* علامة تليجرام نفسها بيضا على الأزرق (زي ما GitHub بيضا على الأسود)،
+   بدل الدايرة البيضا اللي كانت بتكبر الخانة عن التانيتين */
+#login .lg-wrap #telegramBtn .lg-ic svg path{fill:#fff}
