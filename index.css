@@ -2148,3 +2148,18 @@ body.profile-open #tabbar{display:flex!important;z-index:1100!important}
 /* الملف الشخصي صفحة موبايل زي التطبيق: عمود واحد حتى على الشاشات العريضة */
 #modal.profile-open .profile-card{display:block!important}
 #modal.profile-open .profile-photo-wrap{margin:6px auto 14px!important}
+/* هيدر الملف الشخصي زي التطبيق في كل المقاسات: activity_profile.xml فيه نفس هيدر البراند
+   (دائرة البرسيم + CloverChat + سطر الإصدار) 88dip، ومفيش عنوان "ملفك الشخصي" ولا زرار قفل. */
+#modal.profile-open .profile-brand{
+  display:flex!important;
+  align-items:center;
+  gap:18px;
+  height:88px;
+  flex:none;
+  padding:0 24px!important;
+  margin:-24px -22px 12px!important;
+  background:#152a31!important;
+  border-bottom:1px solid rgba(205,232,226,.10)!important;
+  box-shadow:none!important;
+  position:static!important}
+#modal.profile-open .modal-heading{display:none!important}
