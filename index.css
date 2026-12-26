@@ -2123,3 +2123,28 @@ html,body{background:#0b1418}
 
 /* C14: ليبلات الحقول: 8 فوق و3 تحت */
 .field-label{margin:8px 2px 3px!important}
+
+/* A4: الملف الشخصي صفحة كاملة زي التطبيق، وشريط التابات ظاهر فوقها.
+   التطبيق بيعرض الملف كصفحة تاب عادية (activity_profile.xml) بنفس شريط التنقل،
+   والمخرج منها بالتابات مش بزرار قفل. */
+#modal.profile-open{
+  display:block!important;
+  padding:0!important;
+  background:#101c20!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important}
+#modal.profile-open .profile-card{
+  width:100%!important;
+  max-width:430px!important;
+  margin:0 auto!important;
+  max-height:none!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  padding:24px 22px 118px!important}
+#modal.profile-open #pClose{display:none!important}
+body.profile-open #tabbar{display:flex!important;z-index:1100!important}
+/* الملف الشخصي صفحة موبايل زي التطبيق: عمود واحد حتى على الشاشات العريضة */
+#modal.profile-open .profile-card{display:block!important}
+#modal.profile-open .profile-photo-wrap{margin:6px auto 14px!important}
