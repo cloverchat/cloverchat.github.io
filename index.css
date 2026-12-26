@@ -2227,3 +2227,11 @@ body.profile-open .tabbar #tabProfile{color:#55e99d;background:#22333a}
 .pin-card .t b{display:block;font-size:14px;font-weight:700;color:var(--text)}
 .pin-card .t .l{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pin-card .ai-tag,.pin-card#aiChatRow .ai-tag{display:none!important}
+
+/* ===== 7) المرحلة 4: حجم نص الفقاعة وشريط الرد (A/B/C من نفس التدقيق) =====
+   حجم نص الرسالة مش رقم ثابت في مصدر التطبيق (MsgBodyKt في smali)؛ اتظبط
+   بمقارنة الرندر على 390: 15px أقرب لرندر التطبيق من 14px اللي كانت،
+   و16px بيعدّي حجم التطبيق. القيمة هنا هي اللي بتحكم في كل المقاسات. */
+.m{font-size:15px!important}
+/* شريط الرد بلون accent من colors.xml (#18cf79) مش الأزرق القديم #4da3ff */
+.reply-quote,.reply-preview{border-right-color:#18cf79!important}
