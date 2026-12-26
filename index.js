@@ -2423,18 +2423,11 @@ function clearChatNotifications(chatId){
 
 /* سكيلتون القايمة: بيتشال أول ما أول صف حقيقي يترسم */
 function chatListSkeleton(){
+ /* التطبيق أثناء التحميل: قايمة فاضية + ProgressBar في النص (activity_chats).
+    مفيش صفوف وهمية؛ الصفوف الرمادية دي كانت فكرة مننا مش من التطبيق. */
  const box=$("chatList");
- if(!box||box.querySelector(".row")||box.querySelector(".sk-row"))return;
- const f=document.createDocumentFragment();
- for(let i=0;i<5;i++){
-  const r=document.createElement("div");r.className="sk-row";r.setAttribute("aria-hidden","true");
-  const a=document.createElement("div");a.className="sk-av";
-  const t=document.createElement("div");t.className="sk-t";
-  const l1=document.createElement("div");l1.className="sk-l1";
-  const l2=document.createElement("div");l2.className="sk-l2";
-  t.append(l1,l2);r.append(a,t);f.append(r);
- }
- box.replaceChildren(f);
+ if(!box||box.querySelector(".row"))return;
+ box.replaceChildren();
 }
 /* صف واحد في القايمة. مستخرج برة watchList عشان الهارنس يستدعي نفس الدالة
    اللي الصفحة بترسم بيها، فأي فرق في الصف يبان في الرندر بدل ما يتخبى. */

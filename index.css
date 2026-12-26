@@ -2389,7 +2389,7 @@ body.kb-open #app.app{
 /* سبينر تحميل القايمة: التطبيق ProgressBar 28dp (activity_chats) بلون accent،
    و30dp في جهات الاتصال (activity_contacts). قوس بيلف، مش دايرة كاملة. */
 .cc-spin{
-  position:fixed;top:50%;left:50%;margin:-14px 0 0 -14px;z-index:60;
+  position:absolute;top:50%;left:50%;margin:-14px 0 0 -14px;z-index:60;
   width:28px;height:28px;border-radius:50%;
   border:2.5px solid rgba(24,207,121,.22);border-top-color:#18cf79;
   animation:ccspin .85s linear infinite
