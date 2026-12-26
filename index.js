@@ -3898,22 +3898,64 @@ document.addEventListener("keydown",e=>{if((e.key==="Escape"||e.key==="Esc")&&!$
 try{const ca=$("chooserAdd");if(ca)ca.onclick=()=>acctChooseAnother();}catch(e){}
 /* بلوك تحديث الموقع في الإعدادات، زي صف التحديث في التطبيق بالحرف:
    سطر الإصدار «الإصدار 5.96 (316)» وتحته حالة التحقق، ومن غير أي سطور زيادة */
-let updRan=false;
-async function runUpdCheck(){
- const uc=$("updCheck"),st=$("updStatus");
- if(uc)uc.disabled=true;
- if(st)st.textContent="جار التحقق...";
+/* التحقق لازم ينتهي دايمًا بحالة واضحة. navigator.serviceWorker.ready وعد
+   ما بيخلصش خالص لو مفيش service worker مسجّل، وده الوضع العادي على GitHub Pages،
+   فالتحقق كان بيفضل على «جار التحقق...» والزرار مقفول. بقى: نسأل عن التسجيلات
+   الأول (من غير ما نستنى ready)، ونسابق التحقق كله بمهلة قصيرة، ولما مفيش
+   worker نقارن update.json بالنسخة الشغّالة ونقول الحقيقة. */
+let updRan=false,updNewer=false;
+function updNum(v){
+ const m=String(v==null?"":v).match(/\d+(?:\.\d+)?/g);
+ return m?parseFloat(m.join(".")):NaN;
+}
+function updStatus(t){const st=$("updStatus");if(st)st.textContent=t;}
+async function updRegistrations(){
  try{
-  const reg=("serviceWorker" in navigator)?await navigator.serviceWorker.ready:null;
-  if(reg&&reg.update)await reg.update();
-  if(st)st.textContent="أنت على آخر إصدار";
- }catch(e){if(st)st.textContent="جار التحقق...";}
- finally{
-  if(uc)uc.disabled=false;
-  /* زي التطبيق: سطر صغير تحت الحالة بيقول آخر تحقق امتى */
-  const last=$("updLast");
-  if(last)last.textContent="آخر تحقق: "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+  if(!("serviceWorker" in navigator)||!navigator.serviceWorker.getRegistrations)return [];
+  return (await navigator.serviceWorker.getRegistrations())||[];
+ }catch(e){return [];}
+}
+async function updCompare(){
+ let cur=BUILD_INFO;
+ if(!cur){try{cur=await loadBuildInfo();}catch(e){}}
+ cur=cur||{name:APP_VER,build:APP_BUILD};
+ let j=null;
+ try{
+  const r=await fetch("./update.json?t="+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  j=await r.json();
+ }catch(e){return {kind:"error"};}
+ if(!j||(j.version==null&&!j.versionName))return {kind:"error"};
+ const rv=updNum(j.version),cv=updNum(cur.build),rn=updNum(j.versionName),cn=updNum(cur.name);
+ const newer=(isFinite(rv)&&isFinite(cv)&&rv>cv)||(isFinite(rn)&&isFinite(cn)&&rn>cn);
+ return {kind:newer?"newer":"current"};
+}
+async function updWork(){
+ const regs=await updRegistrations();
+ for(let i=0;i<regs.length;i++){const reg=regs[i];try{if(reg&&reg.update)await reg.update();}catch(e){}}
+ return await updCompare();
+}
+async function runUpdCheck(){
+ const uc=$("updCheck");
+ if(updNewer){
+  /* فيه تحديث: الضغطة التانية بتحمّل الصفحة بكويري جديد عشان تتخطى الكاش */
+  location.replace(location.origin+location.pathname+"?u="+Date.now()+(location.hash||""));
+  return;
  }
+ if(uc)uc.disabled=true;
+ updStatus("جار التحقق...");
+ let res=null;
+ try{
+  res=await Promise.race([updWork(),new Promise(function(r){setTimeout(function(){r({kind:"timeout"});},6000);})]);
+ }catch(e){res={kind:"error"};}
+ if(!res)res={kind:"error"};
+ if(res.kind==="newer"){updNewer=true;updStatus("فيه تحديث جديد — اضغط للتحديث");}
+ else if(res.kind==="current"){updStatus("أنت على آخر إصدار");}
+ else{updStatus("تعذّر التحقق من التحديث");}
+ if(uc)uc.disabled=false;
+ const last=$("updLast");
+ if(last)last.textContent="آخر تحقق: "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+ updRan=true;
 }
 try{
  const uc=$("updCheck");
