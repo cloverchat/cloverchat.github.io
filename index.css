@@ -2454,6 +2454,20 @@ body.kb-open #app.app{
 #login .lg-wrap .lg-ghost .lg-ic svg{width:22px;height:22px;display:block}
 #login .lg-wrap #telegramBtn .lg-ic{width:22px;height:22px;border-radius:0;background:none}
 #login .lg-wrap #telegramBtn .lg-ic svg{width:22px;height:22px}
+/* ════════════════════════════════════════════════════════════════════════
+   19) نفس إضاءة الأزرار الخضرا (0 8px 25px ملوّن + خط فاتح من فوق) على أزرار
+   الدخول التلاتة، بلون كل زر وخفيفة: الأبيض هالة بيضا خفيفة، الأسود هالة رمادية
+   خفيفة، وتليجرام هالة زرقا. الظل مش بيأثر على المقاس، والخلفية والنص زي ما هما.
+   ════════════════════════════════════════════════════════════════════════ */
+#login .lg-wrap .lg-primary{box-shadow:0 8px 24px rgba(255,255,255,.10),0 2px 6px rgba(0,0,0,.28),inset 0 -1px rgba(0,0,0,.05)}
+#login .lg-wrap .lg-primary:hover{box-shadow:0 12px 28px rgba(255,255,255,.16),0 2px 6px rgba(0,0,0,.28)}
+#login .lg-wrap .lg-primary:active{box-shadow:0 4px 14px rgba(255,255,255,.10),inset 0 1px rgba(0,0,0,.06)}
+#login .lg-wrap #githubBtn{box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.10)}
+#login .lg-wrap #githubBtn:hover{box-shadow:0 12px 28px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.14)}
+#login .lg-wrap #githubBtn:active{box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.08)}
+#login .lg-wrap #telegramBtn{box-shadow:0 8px 24px rgba(34,158,217,.34),inset 0 1px rgba(255,255,255,.22)}
+#login .lg-wrap #telegramBtn:hover{box-shadow:0 12px 28px rgba(34,158,217,.44),inset 0 1px rgba(255,255,255,.26)}
+#login .lg-wrap #telegramBtn:active{box-shadow:0 4px 14px rgba(34,158,217,.34),inset 0 1px rgba(255,255,255,.18)}
 /* علامة تليجرام نفسها بيضا على الأزرق (زي ما GitHub بيضا على الأسود)،
    بدل الدايرة البيضا اللي كانت بتكبر الخانة عن التانيتين */
 #login .lg-wrap #telegramBtn .lg-ic svg path{fill:#fff}
