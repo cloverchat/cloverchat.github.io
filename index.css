@@ -2235,3 +2235,17 @@ body.profile-open .tabbar #tabProfile{color:#55e99d;background:#22333a}
 .m{font-size:15px!important}
 /* شريط الرد بلون accent من colors.xml (#18cf79) مش الأزرق القديم #4da3ff */
 .reply-quote,.reply-preview{border-right-color:#18cf79!important}
+
+/* ===== 8) المرحلة 5: عرض الفقاعة زي التطبيق + عمود الديسكتوب في نص الشاشة =====
+   قياس من رندر التطبيق (1233px على 411dp، أي 3x): أعرض فقاعة واردة 306dp
+   من 411dp = 74.5% من عرض الشاشة. عند 390px ده 291px، والصف عندنا 366px
+   بعد حشو .msgs، يعني 79% من الصف. كانت 88%. */
+@media(max-width:760px){
+  .message-line .m{max-width:79%!important}
+}
+/* عمود الديسكتوب والتاب بار لازم يقفوا على نفس المسار: الاتنين في نص الشاشة.
+   #app.app عند margin:0 و width:100% مقيّد بـ max-width:430، فكان بيلزق في
+   الحرف اللي فيه RTL (يمين) والتاب بار بيتوسّط الشاشة، فما كانوش متساويين. */
+@media(min-width:761px){
+  #app.app{margin-inline:auto!important}
+}
