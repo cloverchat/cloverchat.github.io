@@ -91,3 +91,24 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);
   sync();
 })();
+
+/* 6) التدقيق: زرار التحديث بنص التطبيق، وسطر "آخر تحقق" زي activity_login/settings */
+(function(){
+  function stamp(){
+    try{
+      return new Date().toLocaleString('ar-EG',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    }catch(e){return new Date().toLocaleString();}
+  }
+  function fix(){
+    var btn=document.getElementById('updCheck');
+    if(btn)btn.textContent='تحقق من التحديث';
+    var st=document.getElementById('updStatus');
+    if(st&&st.parentNode&&!document.getElementById('updLast')){
+      var line=document.createElement('span');
+      line.id='updLast';
+      line.textContent='آخر تحقق: '+stamp();
+      st.parentNode.insertBefore(line,st.nextSibling);
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
+})();
