@@ -2202,3 +2202,7 @@ body.profile-open #tabbar{display:flex!important;z-index:1100!important}
 .settings-page .set-switch input:checked+.set-track::after{right:25px!important;background:#18cf79!important}
 .settings-page .set-logout{flex-direction:row!important}
 .settings-page .prov-ok{display:none!important}
+
+/* 8) السطور الحقيقية للحالة كانت مخفية بقاعدة قديمة على الموبايل (.settings-page .set-state{display:none!important}).
+   التطبيق بيعرضها، فبنرجّعها. */
+.settings-page .set-state{display:block!important}
