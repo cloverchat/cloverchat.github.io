@@ -170,7 +170,6 @@ input,textarea{font:inherit;color:inherit}
   font-size:13px;color:var(--muted);background:rgba(25,43,49,.96);border:1px solid var(--hairline); /* card_glass */
 }
 .auth-fail[hidden]{display:none!important}
-.lg-ghost,.lg-alt,.lg-ic,.lg-primary{display:none}
 
 /* ── chats list (activity_chats + row_chat) ────────────────────────────── */
 .side{flex:1;min-height:0}
@@ -442,7 +441,6 @@ input,textarea{font:inherit;color:inherit}
   /* settings and profile keep both, like activity_settings/activity_profile */
   .app.open:has(#settingsPage:not([hidden])) .app-bar{display:flex}
   .app.open:has(#settingsPage:not([hidden])) .tabbar{display:flex}
-  .chat-header .header-actions{display:none}   /* v316 has no chat menu button */
   .chat-header .back{order:1}
   .chat-header #peerAv{order:2}
   .chat-header .peer-info{order:3}
@@ -459,3 +457,12 @@ body.profile-open #modal .profile-card{padding-top:0}
 @media(max-width:899px){
   .app-bar .icon-btn{display:none}
 }
+
+/* the provider stack: Google is the primary button, GitHub and Telegram sit in
+   .lg-alt under it as ghost buttons (ghost_button #0affffff, radius 20) */
+.lg-alt{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:12px}
+.lg-alt .btn{margin-top:0;width:100%}
+.lg-wrap .btn.lg-ghost{color:var(--ink);background:rgba(255,255,255,.039);border:1px solid rgba(255,255,255,.082);border-radius:20px}
+.lg-wrap .btn.lg-ghost .lg-ic{color:var(--ink)}
+.lg-wrap .btn.lg-primary{margin-top:26px}
+.lg-wrap .btn .lg-ic{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;flex:none}
