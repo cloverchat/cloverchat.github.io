@@ -1706,7 +1706,7 @@ body{background:var(--bg)}
 
 /* كارت جهة الاتصال (contact_card.xml): radius 15، #06ffffff، stroke #17b4e0d2،
    حشو 13، هامش 11، أفاتار 43، الاسم 14sp، اليوزر 12sp #8fa9a7 */
-.contacts-grid .row{background:rgba(255,255,255,.024);border:1px solid rgba(180,224,210,.09);border-radius:15px;padding:13px;margin:0 0 11px}
+.contacts-grid .row{background:rgba(255,255,255,.024);border:1px solid rgba(180,224,210,.09);border-radius:15px;padding:13px;margin:0 0 11px;gap:11px}
 .contacts-grid .row .av{width:43px!important;height:43px!important}
 .contacts-grid .row .t b{font-size:14px!important;font-weight:700!important}
 .contacts-grid .row .l{font-size:12px!important;color:#8fa9a7!important;margin-top:3px!important}
