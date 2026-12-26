@@ -2443,6 +2443,14 @@ function chatRowEl(item,user,active){
  t.append(nm,last);row.append(av,t,tm);row.onclick=()=>openChat(user.uid||item.with);
  return row;
 }
+/* الصفين المثبتين: أول صفين جوه القايمة زي specialRow في التطبيق (بتتضاف
+   لـlistChats، مش بلوك فوقها)، وبنفس الكلاسات اللي الصفحة بترسمهم بيها.
+   دالة لوحدها عشان الهارنس يبني بيهم بدل ما يكرر الكلاسات بالغلط. */
+function specialRows(globalActive){
+ const aiRow=aiRowEl();aiRow.id="aiChatRow";aiRow.classList.add("pin-card");
+ const g=generalRowEl(globalActive);g.classList.add("pin-card","pin-global");
+ return [aiRow,g];
+}
 function watchList(){
  /* القايمة بتتبني من الأول مع كل snapshot من userChats، وده بيحصل مع أي رسالة
     في أي محادثة مش المحادثة المفتوحة بس. مقبول على عدد محادثاته الحالي، ومش
@@ -2470,11 +2478,7 @@ function watchList(){
    resolved.sort((a,b)=>(b.item.time||0)-(a.item.time||0));
    const fragment=document.createDocumentFragment();
    /* زي التطبيق: الشات العام وClover AI كارتين مثبتين فوق القايمة، مش أول صفين جواها */
-   /* زي التطبيق: الشات العام وClover AI أول صفين جوه القايمة نفسها (specialRow
-      بتتضاف لـlistChats)، فبيتزحلقوا معاها. مش كروت مثبتة فوقها. */
-   const aiRow=aiRowEl();aiRow.id="aiChatRow";aiRow.classList.add("pin-card");
-   const g=generalRowEl(cur==="__global");g.classList.add("pin-card","pin-global");
-   fragment.append(aiRow,g);
+   fragment.append(...specialRows(cur==="__global"));
    for(const {item,user} of resolved)fragment.append(chatRowEl(item,user,item.id===cur));
    if(!resolved.length){
     const eh=document.createElement("div");eh.className="chats-empty";
@@ -3768,13 +3772,19 @@ document.addEventListener("keydown",e=>{
   else if($("app"))$("app").classList.remove("open");
  }
 });
+/* زي التطبيق (Nav.unreadTotal + Nav.refresh): الشارة في التاب بتحسب مجموع
+   الرسايل غير المقروءة في كل المحادثات، مش عدد المحادثات، وبتتقص عند 99+.
+   اللي عدده مش معروف (?) بيتجاهله زي parseInt اللي بيفشل في التطبيق. */
 function updateTabBadge(){
- const rows=[...document.querySelectorAll("#chatList .row.unread")];
- const n=rows.length;
+ let n=0;
+ for(const el of document.querySelectorAll("#chatList .row.unread .unread-badge")){
+  const v=parseInt(String(el.textContent||"").trim(),10);
+  if(!isNaN(v))n+=v;
+ }
  const b=$("tabBadge");
  if(!b)return;
  b.hidden=n===0;
- b.textContent=n>9?"9+":String(n);
+ b.textContent=n>99?"99+":String(n);
 }
 function fillMeLine(){
  const line=$("meLine");
