@@ -1206,16 +1206,6 @@ function signInWithFallback(inst,provider){
   throw e;
  });
 }
-/* على الموبايل (كروم أندرويد ومتصفحات التطبيقات) البوب-أب بيفتح تاب تاني والنتيجة بتضيع،
-   فبنسجّل الدخول بالتحويل على طول وبنقرا النتيجة عند التحميل عن طريق getRedirectResult */
-function authPreferRedirect(){
- try{
-  if(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches)return true;
-  if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||""))return true;
-  if(navigator.standalone)return true;
- }catch(e){}
- return false;
-}
 /* فشل الدخول بيتقال باسم الطريقة اللي اتجرّبت فعلًا (Google / GitHub / Telegram) ومعاه كود
    الخطأ الحقيقي، عشان محدش يشوف «اضغط Google» وهو ضاغط GitHub، والمشكلة تبقى معروفة من غير تخمين.
    المحاولة والخطأ بيتسجّلوا في sessionStorage لأن التحويل بيرجع لصفحة جديدة. */
@@ -1290,12 +1280,6 @@ function social(provider,providerId){
  /* signInWithPopup لازم يتنادى في نفس لحظة الضغط: من غير await قبله */
  const prov=providerId||"";
  authAttemptStart(prov);
- if(authPreferRedirect()){
-  let r;
-  try{r=auth.signInWithRedirect(provider);}catch(e){authFailRecord(prov,(e&&e.code)||"");return;}
-  if(r&&typeof r.catch==="function")r.catch(e=>authFailRecord(prov,(e&&e.code)||""));
-  return;
- }
  let p;
  try{
   p=signInWithFallback(auth,provider);
