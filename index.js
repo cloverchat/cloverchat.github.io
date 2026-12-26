@@ -3024,6 +3024,11 @@ async function openChat(uid){
   /* زي واتساب: آخر صفحة رسائل بس عند الفتح، والأقدم بتتجاب لما يوصل لفوق */
   const PAGE=40;
   let pagingOlder=false,noMoreOlder=false,pageErrors=0,pageRetry=0,filling=false,autoRetries=0;
+  /* مرساة التمرير: أول رسالة ظاهرة على الشاشة. لو المستخدم اتحرك والطلب لسه ماشي،
+     بنمسك مرساته هو ونحافظ على مكانها، بدل ما نرجّعه لمكان القراءة القديم. */
+  let userAnchor=null,userAnchorTop=0,restoringScroll=false;
+  const firstVisible=()=>{const r0=box.getBoundingClientRect();
+   for(const c of box.children){if(c.getBoundingClientRect().bottom>r0.top+1)return c;}return null;};
   /* مؤشر الصفحة = (قيمة orderByChild الخام، المفتاح). بنحتفظ بالقيمة زي ما هي
      (رقم/نص/null) عشان endAt يستقبلها بنفس النوع اللي فايربيز رتّب بيه. */
   let oldestCursor=null;
@@ -3063,6 +3068,7 @@ async function openChat(uid){
     pinFrame=0;
     if(!stillOpen())return;
     pinned=box.scrollHeight-box.scrollTop-box.clientHeight<120;
+    if(pagingOlder&&!restoringScroll){const el=firstVisible();if(el){userAnchor=el;userAnchorTop=el.getBoundingClientRect().top;}}
     if(initialDone&&box.scrollTop<90&&box.scrollHeight>box.clientHeight+60)loadOlder();
    });
   };
@@ -3180,6 +3186,8 @@ async function openChat(uid){
    pagingOlder=true;
    const token=chatOpenToken;
    const beforeH=box.scrollHeight,fromTop=box.scrollTop;
+   const startAnchor=firstVisible(),startAnchorTop=startAnchor?startAnchor.getBoundingClientRect().top:0;
+   userAnchor=null;userAnchorTop=0;
    const cursorBefore={v:oldestCursor.v,k:oldestCursor.k};
    try{
     /* الحد شامل بالقيمة والمفتاح: أي رسالة بنفس الوقت بتتجاب، ومفيش فجوة ولا تكرار */
@@ -3206,7 +3214,12 @@ async function openChat(uid){
        الرجوع لمكان التمرير بيحصل في الحالتين قبل الخروج. */
     const shortPage=rows.length<PAGE;
     const stuck=oldestCursor&&oldestCursor.v===cursorBefore.v&&oldestCursor.k===cursorBefore.k;
-    box.scrollTop=box.scrollHeight-beforeH+fromTop;
+    const keepEl=userAnchor&&userAnchor.isConnected?userAnchor:(startAnchor&&startAnchor.isConnected?startAnchor:null);
+    const keepTop=keepEl===userAnchor?userAnchorTop:startAnchorTop;
+    restoringScroll=true;
+    if(keepEl){const d=keepEl.getBoundingClientRect().top-keepTop;if(Math.abs(d)>0.5)box.scrollTop+=d;}
+    else box.scrollTop=box.scrollHeight-beforeH+fromTop;
+    requestAnimationFrame(()=>{restoringScroll=false;});
     if(shortPage||stuck){noMoreOlder=true;return;}
    }catch(e){
     /* خطأ مؤقت مابيقفلش التاريخ: محاولتين تلقائيتين بس، وبعدها بنستنى إشارة من
