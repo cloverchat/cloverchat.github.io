@@ -2437,3 +2437,20 @@ body.kb-open #app.app{
 #login #telegramBtn:active{background:#1f97d0}
 #login #telegramBtn .lg-ic{width:26px;height:26px;border-radius:50%;background:#fff}
 #login #telegramBtn .lg-ic svg{width:22px;height:22px}
+
+/* ════════════════════════════════════════════════════════════════════════
+   18) شريط الدخول على نظام واحد: التلاتة بنفس الارتفاع 50 ونفس نصف القطر 18
+   ونفس خانة الأيقونة 22، فالأيقونات على خط واحد والنص متوسّط في نفس المكان.
+   الترتيب (جوجل/جيت هب/تليجرام) والألوان زي ما هي بالحرف.
+   ════════════════════════════════════════════════════════════════════════ */
+#login .lg-wrap .lg-primary,
+#login .lg-wrap .lg-ghost{display:grid;grid-template-columns:22px 1fr 22px;align-items:center;
+ column-gap:10px;width:100%;height:50px;min-height:50px;border-radius:18px;padding:0 16px;
+ font-size:15px;font-weight:700;letter-spacing:0}
+#login .lg-wrap .lg-alt{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+#login .lg-wrap .lg-primary .lg-ic,
+#login .lg-wrap .lg-ghost .lg-ic{width:22px;height:22px;flex:none;border-radius:0;background:none}
+#login .lg-wrap .lg-primary .lg-ic svg,
+#login .lg-wrap .lg-ghost .lg-ic svg{width:22px;height:22px;display:block}
+#login .lg-wrap #telegramBtn .lg-ic{width:22px;height:22px;border-radius:0;background:none}
+#login .lg-wrap #telegramBtn .lg-ic svg{width:22px;height:22px}
