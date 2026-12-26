@@ -2188,3 +2188,17 @@ body.profile-open #tabbar{display:flex!important;z-index:1100!important}
   margin-inline-start:0!important;
   margin-inline-end:auto!important;
   text-align:right!important}
+
+/* ===== 7) شاشة الإعدادات مطابقة للتطبيق (activity_settings.xml + sw_thumb/sw_track) ===== */
+.settings-page .set-block.set-first .set-tx span{display:block!important}
+.settings-page .set-block.set-first + .set-block .set-tx span:not([id]){display:none!important}
+.settings-page .set-track{
+  width:56px!important;height:32px!important;border-radius:16px!important;
+  background:#22343b!important;border:1px solid #2e4a52!important}
+.settings-page .set-switch input:checked+.set-track{background:#17724f!important;border-color:#2fa97a!important}
+.settings-page .set-track::after{
+  width:28px!important;height:28px!important;top:1px!important;right:1px!important;
+  background:#6e807f!important}
+.settings-page .set-switch input:checked+.set-track::after{right:25px!important;background:#18cf79!important}
+.settings-page .set-logout{flex-direction:row!important}
+.settings-page .prov-ok{display:none!important}
