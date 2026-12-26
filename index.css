@@ -2365,3 +2365,24 @@ body.kb-open #app.app{
 #modal .profile-card input:not([type=file]),#modal .profile-card textarea{border-radius:14px;background:rgba(5,19,23,.52);border:1px solid rgba(194,229,216,.12)}
 #modal .profile-card .primary-btn{height:55px;border-radius:15px;background:linear-gradient(315deg,#29e49a,#12c47c 50%,#079d70);color:#04241a;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px}
 #modal .profile-card .primary-btn .apic{width:19px;height:19px}
+
+/* ════════════════════════════════════════════════════════════════════════
+   15) شاشة الدخول — activity_login.xml
+   الخلفية bg_app.xml: لون bg_deep #101c20 + وهجين دائريين (0.85/0.02 و0.10/0.95
+   بنصف قطر 320dp، #2218b967 و#22087b72 بحد أقصى 13% شفافية). مفيش دواير بحدود
+   زي اللي كانت هنا؛ دي كانت زيادة مننا.
+   الزر الأساسي accent_button.xml: جراديينت 45° من #24d987 لـ #08ad67، radius 22،
+   ارتفاع 58dp. والزر الثانوي ghost_button.xml: #0affffff بحد #15ffffff، radius 20،
+   48dp. اسم البراند في الـlayout letterSpacing 0.06 (0.84px على 14sp).
+   ════════════════════════════════════════════════════════════════════════ */
+#login.auth-screen{
+  background:
+    radial-gradient(circle 320px at 85% 2%, rgba(24,185,103,.133) 0%, rgba(24,185,103,0) 100%),
+    radial-gradient(circle 320px at 10% 95%, rgba(8,123,114,.133) 0%, rgba(8,123,114,0) 100%),
+    #101c20;
+}
+/* التطبيق مالوش دواير بحدود على شاشة الدخول: الخلفية bg_app بس */
+.auth-screen:before,.auth-screen:after{content:none!important;display:none!important}
+#login .lg-brand{letter-spacing:.84px}
+#login .lg-primary{height:58px;border-radius:22px;background:linear-gradient(45deg,#24d987,#08ad67);font-size:15px;font-weight:700;color:#fff}
+#login .lg-ghost{height:48px;border-radius:20px;background:rgba(255,255,255,.039);border:1px solid rgba(255,255,255,.082)}
