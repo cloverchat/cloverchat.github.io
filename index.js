@@ -3369,7 +3369,10 @@ deleteBtn.onclick=()=>{line.classList.remove("show-actions");deleteMessage(s.key
 /* زي التطبيق: رد الأول وبعده حذف باللون الأحمر */
 actions.append(replyBtn);
 if(mine)actions.append(deleteBtn);
-line.append(av,d,actions);
+d.append(actions);
+if(window.paintAppIcons)window.paintAppIcons(actions);
+line.append(av,d);
+requestAnimationFrame(()=>fitMsgActions(line));
 const mtime=msOfMsg(m);
 line._ccMsg=m;line._ccTime=mtime;
 d.append(buildStamp(m,mtime,pendingMsgs.has(s.key)));
@@ -3937,6 +3940,16 @@ try{loadBuildInfo();}catch(e){}
 
 /* لمس الفقاعة بيفتح أزرارها (رد/حذف) ويقفل أي أزرار مفتوحة تانية.
    الأزرار نفسها مش بتقفلها، واللينكات والصور مش بتفعّلها. */
+/* الزرار جنب الفقاعة؛ لو الفقاعة عريضة لآخر الشات الزرار كان هيتقص من الشاشة،
+   فبيدخل شوية على حرف الفقاعة عشان يفضل كامل وظاهر. */
+function fitMsgActions(line){
+ const a=line&&line.querySelector(".message-actions");
+ if(!a)return;
+ line.classList.remove("act-tight");
+ const r=a.getBoundingClientRect();
+ if(!r.width)return;
+ if(r.left<2||r.right>window.innerWidth-2)line.classList.add("act-tight");
+}
 function attachMsgActions(line){
  if(!line||line._ccActions)return;
  line._ccActions=true;
