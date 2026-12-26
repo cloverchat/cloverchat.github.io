@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@900&display=block">
-<link rel="stylesheet" href="./index.css?v=20261226-19">
+<link rel="stylesheet" href="./index.css?v=20261226-23">
 <script defer src="https://unpkg.com/lucide@1.82.0"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -208,7 +208,6 @@
 <div class="set-tx"><b>الإشعارات</b><span>إشعار لكل رسالة جديدة</span></div>
 <label class="set-switch"><input id="notifyToggle" type="checkbox" role="switch" aria-label="الإشعارات"><span class="set-track" aria-hidden="true"></span></label>
 </div>
-<div id="notifyState" class="set-state"></div>
 </div>
 <div class="set-block">
 <div class="set-row">
@@ -217,10 +216,11 @@
 </div>
 <div id="swState" class="set-state"></div>
 </div>
+<div id="notifyState" class="set-state"></div>
 <div class="set-block">
 <div class="set-row">
-<div class="set-tx"><b>تحديث التطبيق</b><span id="updVer">الإصدار 5.96 (316)</span><span id="updStatus">جار التحقق...</span></div>
-<button id="updCheck" class="set-btn" type="button">تحقق</button>
+<div class="set-tx"><b>تحديث التطبيق</b><span id="updVer">الإصدار 5.96 (316)</span><span id="updStatus">جار التحقق...</span><span id="updLast" class="set-last"></span></div>
+<button id="updCheck" class="set-btn" type="button">تحقق من التحديث</button>
 </div>
 <div id="updBar" class="upd-bar" hidden><span id="updPct"></span></div>
 </div>

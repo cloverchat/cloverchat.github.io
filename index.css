@@ -2276,3 +2276,35 @@ body.profile-open .tabbar #tabProfile{color:#55e99d;background:#22333a}
   font-size:15px!important;
   line-height:1.4!important;
   color:rgba(237,245,244,.55)!important}
+
+/* ===== 10) شاشة الإعدادات: المسافات بين البلوكات زي activity_settings.xml =====
+   التطبيق: الإشعارات marginTop 16 / marginBottom 4، الخدمة 14، التحديث 16/4،
+   وعنوان الحسابات المرتبطة 18 فوق و8 تحت (13sp/700 #c4d8d3).
+   الموقع كان 12 لكل بلوك. */
+.settings-page .settings-body>.set-block:nth-of-type(1){margin-top:16px!important}
+.settings-page .settings-body>.set-block:nth-of-type(2){margin-top:14px!important}
+.settings-page .settings-body>.set-block:nth-of-type(3){margin-top:16px!important}
+.settings-page .linked-title{margin:18px 0 8px!important;font-size:13px!important;font-weight:700!important;color:#c4d8d3!important}
+/* زرار التحديث: نفس مقاسات التطبيق، maxWidth 152dp عشان الجملة الطويلة تدخل */
+.settings-page .set-btn{max-width:152px!important;padding:0 14px!important;font-size:13px!important;font-weight:700!important;height:55px!important;border-radius:15px!important}
+/* سطر آخر تحقق: 10sp muted زي updLast */
+.settings-page .set-last{display:block;font-size:10px;line-height:1.4;color:var(--muted);margin-top:2px}
+/* الهيدر بتاع الإعدادات زي activity_settings.xml: ملزوق في أول الشاشة بارتفاع 88،
+   والحشو 14/22/16 بتاع التطبيق على المحتوى نفسه مش على الصفحة كلها */
+@media(max-width:760px){
+  .settings-page{padding-top:0!important}
+  .settings-page .page-brand{margin-top:0!important}
+  .settings-page .settings-body{padding:14px 0 22px}
+}
+/* سطور النص في الإعدادات: التطبيق 14sp/11sp بارتفاع سطر افتراضي (~1.2)،
+   والموقع كان 1.35/1.4 فكل صف كان أطول شوية والفرق بيتراكم لتحت */
+.settings-page .set-tx b{line-height:1.2!important}
+.settings-page .set-tx span,.settings-page .set-tx small{line-height:1.2!important}
+.settings-page .set-state{line-height:1.2!important}
+/* الإعدادات على الديسكتوب: التطبيق عنده هيدر CloverChat فوق كل شاشة، والموقع
+   كان بيخفيه فوق 820px فالصفحة كانت بتبدأ بالصفوف على طول */
+@media(min-width:821px){
+  .settings-page{padding:0!important}
+  .settings-page .page-brand{display:flex;align-items:center;gap:18px;height:88px;flex:none;padding:0 24px;background:#152a31;border-bottom:1px solid rgba(205,232,226,.10)}
+  .settings-page .settings-body{padding:14px 16px 22px}
+}

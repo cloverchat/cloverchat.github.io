@@ -3610,7 +3610,12 @@ async function runUpdCheck(){
   if(reg&&reg.update)await reg.update();
   if(st)st.textContent="أنت على آخر إصدار";
  }catch(e){if(st)st.textContent="جار التحقق...";}
- finally{if(uc)uc.disabled=false;}
+ finally{
+  if(uc)uc.disabled=false;
+  /* زي التطبيق: سطر صغير تحت الحالة بيقول آخر تحقق امتى */
+  const last=$("updLast");
+  if(last)last.textContent="آخر تحقق: "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+ }
 }
 try{
  const uc=$("updCheck");
