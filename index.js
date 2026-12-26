@@ -278,7 +278,6 @@ function watchServiceWorkerUpdate(){
 }
 function icons(){
  if(window.paintAppIcons)window.paintAppIcons();
- if(window.lucide?.createIcons)window.lucide.createIcons();
 }
 /* أرقام عربية-هندية زي ما التطبيق بيرسمها على الشاشة (٦ مش 6) */
 function appNum(v){return String(v).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];});}
