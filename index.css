@@ -2165,10 +2165,5 @@ body.profile-open #tabbar{display:flex!important;z-index:1100!important}
 #modal.profile-open .modal-heading{display:none!important}
 /* B5: الموقع بيخفي سطر آخر تحقق تحت 761px؛ التطبيق بيعرضه في كل الأحوال */
 .settings-page #updLast{display:block!important}
-/* B3: النص الأطول (تحقق من التحديث) كان بيتقص جوه الزرار.
-   التطبيق: عرض 118-152، سطر واحد، وحشو أصغر. نقلل الحشو ونحدد أقصى عرض زي التطبيق. */
-.settings-page .set-btn{
-  padding:0 12px!important;
-  max-width:152px!important;
-  overflow:hidden!important;
-  text-overflow:ellipsis!important}
+/* B3: نفس مقاس زرار التطبيق (أقصى عرض 152) مع سطر واحد وقصّ آمن لو النص طال */
+.settings-page .set-btn{max-width:152px!important;overflow:hidden!important;text-overflow:ellipsis!important}
