@@ -3138,10 +3138,10 @@ async function openChat(uid){
    }finally{pagingOlder=false;}
   }
   setTimeout(finishInitial,1500);
-  async function renderChatMessage(s,opts){
+  async function renderChatMessage(s,opts){ try{ return await renderChatMessageInner(s,opts); }catch(__renderErr){ console.warn("تخطي رسالة تعذر رسمها",__renderErr); } } async function renderChatMessageInner(s,opts){
    if(!stillOpen())return;
    const fromCache=!!(opts&&opts.cache);
-   const m=s.val();if(!m||!m.uid)return;
+   const m=s.val();if(!m||!m.uid)return; try{m.uid=String(m.uid);m.time=Number(m.time)||0;m.text=m.text==null?"":String(m.text);m.image=m.image==null?"":String(m.image);m.photo=m.photo==null?"":String(m.photo);m.name=m.name==null?"":String(m.name);m.replyTo=(m.replyTo&&typeof m.replyTo==="object")?m.replyTo:null;m.dlv=Number(m.dlv)||0;m.rd=Number(m.rd)||0;}catch(__e){}
    const mine=m.uid===me.uid;
    if(!mine){
     touchChatRead(cur);
@@ -3259,7 +3259,7 @@ insertMessageLine(line,mtime,s.key);
 refreshDayPills(box);
 if(initialDone&&pinned)box.scrollTop=box.scrollHeight;
   }
- }catch(e){if(openId===chatOpenToken){console.error(e);toast("تعذر فتح المحادثة");}}
+ }catch(e){if(openId===chatOpenToken){console.error(e);if(!document.querySelectorAll(".message-line").length)toast("تعذر فتح المحادثة");}}
 }
 $("backBtn").onclick=showChatsPage;
 async function push(m){
