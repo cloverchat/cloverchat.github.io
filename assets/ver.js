@@ -112,3 +112,26 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
 })();
+
+/* 7) الملف الشخصي بقى صفحة بتاب بار على كل المقاسات زي التطبيق.
+   الموقع بيعمل ده تحت 820px بس، وفوق كده بيسيبه مودال بدون شريط. هنا بنعمّمه. */
+(function(){
+  var m=document.getElementById('modal');
+  var tb=document.getElementById('tabbar');
+  if(!m||!tb)return;
+  var home=tb.parentNode;
+  function apply(){
+    var open=!m.hasAttribute('hidden');
+    if(open){
+      m.classList.add('profile-open');
+      document.body.classList.add('profile-open');
+      if(tb.parentNode!==document.body)document.body.appendChild(tb);
+    }else{
+      m.classList.remove('profile-open');
+      document.body.classList.remove('profile-open');
+      if(home&&tb.parentNode!==home)home.appendChild(tb);
+    }
+  }
+  try{new MutationObserver(apply).observe(m,{attributes:true,attributeFilter:['hidden']});}catch(e){}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
+})();
