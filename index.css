@@ -2492,6 +2492,11 @@ body.kb-open #app.app{
    فوق التابات العايمة (76 + 8 + 8). المودال نفسه مش بيتزحلق، الكارت هو اللي
    بيتزحلق جواه، فالحشو على الكارت والمساحة محجوزة في الطرفين.
    ════════════════════════════════════════════════════════════════════════ */
+/* على الشاشة الكبيرة: نفس البار الثابت، فالكارت مبيبدأش تحته ولا بيتقص. */
+@media(min-width:821px){
+  #modal.modal{padding-top:calc(88px + 16px)!important}
+  #modal .profile-card{max-height:calc(100dvh - 88px - 32px)!important}
+}
 @media(max-width:820px){
   .contacts-page{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
   #modal.modal{padding:88px 0 0!important;overflow:hidden!important}
