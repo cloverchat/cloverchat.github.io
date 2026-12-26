@@ -2029,3 +2029,97 @@ html,body{background:#0b1418}
 .auth-card>*{grid-area:auto!important}
 
 }
+
+/* ===== 6) فروق التطبيق اللي رصدها التدقيق (A/B/C) =====
+   كل القيم من app/res/layout و values و drawable في acrft/cloverchat-android. */
+
+/* A1: التطبيق مافيهوش زرار قائمة في هيدر المحادثة؛ المعلومات بتتفتح من الاسم أو الصورة */
+#chatMenuBtn{display:none!important}
+
+/* A2: صورة الطرف التاني في الهيدر مسطحة: تعبئة #17ffffff بدون برواز ولا هالة */
+.chat-header .peer-avatar,#peerAv{
+  border:0!important;
+  background:rgba(255,255,255,.09)!important;
+  box-shadow:none!important}
+
+/* A3: زرار إرفاق الصورة رمادي-أبيض زي التطبيق، والأيقونة بيضاء */
+#imgBtn,.attach-btn{
+  background:rgba(255,255,255,.043)!important;
+  border:1px solid rgba(180,224,210,.09)!important;
+  color:#fff!important}
+#imgBtn svg,.attach-btn svg{stroke:#fff!important}
+
+/* B1: ترتيب صف المحادثة زي التطبيق: الوقت في أقصى اليسار والشِعار قبله */
+.row>.av{order:1}
+.row>.t{order:2}
+.row>.unread-badge{order:3;margin-inline-start:0!important}
+.row>small,.row>time,.row>.tm{order:4;margin-inline-start:auto!important}
+
+/* B2: ارتفاع صف المحادثة 61px زي التطبيق */
+.list .row{min-height:61px!important}
+
+/* B4: صف الخدمة في الخلفية: عنوان + سطر الحالة الحقيقية فقط */
+.settings-page .set-row .set-tx span:not([id]){display:none!important}
+
+/* B5: سطر آخر تحقق في بلوك التحديث */
+#updLast{font-size:10px!important;color:var(--muted)!important;margin-top:2px;line-height:1.4}
+
+/* B6: شريط التنقل بدون ظل */
+.tabbar{box-shadow:none!important}
+
+/* B7: صورة تبويب الملف الشخصي 24px وحرفها أخضر accent_soft */
+.tabbar .tab-av{width:24px!important;height:24px!important;font-size:11px!important;font-weight:700!important}
+.tabbar .tab:not(.active) .tab-av{color:#55e99d!important;border-color:transparent!important}
+.tabbar .tab.active .tab-av{color:#04241a!important}
+
+/* B8: شِعار الرسائل غير المقروءة مسطح بدون توهج */
+.unread-badge{box-shadow:none!important;font-weight:700!important;font-size:10px!important}
+
+/* B9: فقاعات الرسائل بدون ظل */
+.m,.m.me{box-shadow:none!important}
+
+/* B10: عناصر الموقع الزائدة على الشاشات العريضة: التطبيق مافيهوش سايدبار ولا فوتر ولا جير */
+.sidebar-nav,.sidebar-bottom,#profBtn{display:none!important}
+
+/* C1: سطر الإصدار عادي وبدون تباعد */
+.version{font-weight:400!important;letter-spacing:0!important}
+
+/* C2: عنوان البراند بدون letter-spacing */
+.sidebar-header b,.sidebar-header h1,.brand-title,.app-title{letter-spacing:0!important}
+
+/* C3: أيقونة البحث 18px بلون #8aa79d وسماكة 2.2 */
+.search-wrap>svg{width:18px!important;height:18px!important;color:#8aa79d!important;stroke-width:2.2!important}
+
+/* C4: وسم الذكاء الاصطناعي 11px */
+.ai-tag{font-size:11px!important}
+
+/* C5: حشو قائمة الرسائل: 8 فوق، 12 جناب، 12 تحت */
+.msgs{padding:8px 12px 12px!important}
+
+/* C6: حشو الفقاعة 14 جناب، 10 فوق، 8 تحت */
+.m{padding:10px 14px 8px!important}
+
+/* C9: اسم الطرف التاني بدون تباعد، وسطر اليوزر بارتفاع سطر طبيعي */
+.peer-info b{letter-spacing:0!important}
+#peerUser{line-height:1.5!important}
+
+/* C10: مربع الكتابة بتعبئة .50 وبرواز 1dp */
+.message-composer input,.message-composer textarea{
+  background:rgba(4,18,21,.50)!important;
+  border:1px solid rgba(180,224,210,.12)!important}
+
+/* C11: سطر حالة جهات الاتصال: خط شعرة ثم 20dp */
+.contacts-status{margin-top:0!important;padding-top:20px!important}
+
+/* C12: خلفية صفحة الإعدادات = bg_app: #101c20 مع وهجين أخضر */
+.settings-page{
+  background:#101c20!important;
+  background-image:
+    radial-gradient(ellipse 70% 40% at 50% -6%,rgba(32,216,135,.10),transparent 70%),
+    radial-gradient(ellipse 60% 36% at 50% 104%,rgba(32,216,135,.07),transparent 72%)!important}
+
+/* C13: ارتفاع خانة النبذة 88px */
+#pBio,.profile-card textarea{min-height:88px!important}
+
+/* C14: ليبلات الحقول: 8 فوق و3 تحت */
+.field-label{margin:8px 2px 3px!important}
