@@ -64,8 +64,6 @@ function initialAvatar(name,size){
 }
 const LOGO="https://cloverchat.github.io/assets/images/cloverchat.webp";
 /* العلامتين المرسومتين زي التطبيق: شرارة الذكاء وقلم الشات العام (نفس مسارات التطبيق) */
-const MARK_AI='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.4" fill="#1d4a34"/><path d="M12.4 6.2 C12.9 9.6 14.8 11.5 18.2 12 C14.8 12.5 12.9 14.4 12.4 17.8 C11.9 14.4 10 12.5 6.6 12 C10 11.5 11.9 9.6 12.4 6.2 Z" fill="none" stroke="#8fe9b9" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="7.1" cy="17.9" r="1.3" fill="none" stroke="#8fe9b9" stroke-width="1.2"/><path d="M17.4 6.6 L17.4 9.4 M16 8 L18.8 8" fill="none" stroke="#8fe9b9" stroke-width="1.2" stroke-linecap="round"/></svg>';
-const MARK_GENERAL='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.4" fill="#1d4a34"/><path d="M7 6.4 L17 6.4 A2.2 2.2 0 0 1 19.2 8.6 L19.2 14.2 A2.2 2.2 0 0 1 17 16.4 L11 16.4 L7.4 19.4 L7.4 16.4 A2.2 2.2 0 0 1 4.8 14.2 L4.8 8.6 A2.2 2.2 0 0 1 7 6.4 Z" fill="none" stroke="#8fe9b9" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><path d="M8.4 10.2 L15.6 10.2 M8.4 13 L13.4 13" fill="none" stroke="#8fe9b9" stroke-width="1.2" stroke-linecap="round"/></svg>';
 const TS=()=>Date.now();
 let me=null,prof=null,peer=null,cur=null,msgRef=null,listRef=null;
 const VAPID="BEkX4N0YIdb_AlzQr1ped8Vk1a2bs4jMbUjEUJwFjnxJv4c3x7P8128WjieKDrkn73QKj_V7QRxslkcFo4ya4TU";
@@ -277,8 +275,11 @@ function watchServiceWorkerUpdate(){
  });
 }
 function icons(){
+ if(window.paintAppIcons)window.paintAppIcons();
  if(window.lucide?.createIcons)window.lucide.createIcons();
 }
+/* أرقام عربية-هندية زي ما التطبيق بيرسمها على الشاشة (٦ مش 6) */
+function appNum(v){return String(v).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];});}
 /* رسالة الخطأ عربية زي باقي الموقع: نص فايربيز الإنجليزي ما بيتعرضش للمستخدم.
    الرسالة بتقول اللي حصل، ومش بتخفي إن فيه خطأ. */
 function errCodeOf(e){return String((e&&(e.code||e.name))||"");}
@@ -612,7 +613,9 @@ let listSeenTimes=null;
 function aiRowEl(){
  const ai=document.createElement("div");
  ai.className="row ai-chat-row";ai.setAttribute("role","button");ai.tabIndex=0;
- ai.innerHTML='<span class="ai-avatar">'+MARK_AI+'</span><div class="t"><b>Clover AI</b><div class="l">مساعدك الذكي</div></div><span class="ai-tag">AI</span>';
+ /* الأيقونة من ملف التطبيق نفسه: res/drawable/ic_mark_ai.xml (41dp) */
+ ai.innerHTML='<span class="ai-avatar apic" data-apic="ic_mark_ai" aria-hidden="true"></span><div class="t"><b>Clover AI</b><div class="l">مساعدك الذكي</div></div><span class="ai-tag">AI</span>';
+ if(window.paintAppIcons)window.paintAppIcons(ai);
  ai.onclick=()=>openAIChat();
  ai.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openAIChat();}};
  return ai;
@@ -636,11 +639,12 @@ function setGlobalLast(m){
 }
 function generalRowEl(active){
  const g=document.createElement("div");g.className="row"+(active?" on":"");g.dataset.chatId="__global";
- const ga=document.createElement("span");ga.className="av-mark";ga.innerHTML=MARK_GENERAL;
+ /* res/drawable/ic_mark_general.xml (41dp) */
+ const ga=document.createElement("span");ga.className="av-mark apic";ga.setAttribute("data-apic","ic_mark_general");ga.setAttribute("aria-hidden","true");
  const gt=document.createElement("div");gt.className="t";
  const gn=document.createElement("b");gn.textContent="🌍 الشات العام";
  const gl=document.createElement("div");gl.className="l";gl.textContent=generalLine();
- gt.append(gn,gl);g.append(ga,gt);g.onclick=()=>openChat("__global");
+ gt.append(gn,gl);g.append(ga,gt);if(window.paintAppIcons)window.paintAppIcons(g);g.onclick=()=>openChat("__global");
  return g;
 }
 function markListReceipts(items){
@@ -688,7 +692,8 @@ function setUnread(row,n){
   if(!badge){badge=document.createElement("span");badge.className="unread-badge";row.append(badge);}
   badge.classList.remove("unread-unknown");
   badge.removeAttribute("title");
-  badge.textContent=count>99?"99+":String(count);
+  badge.dataset.n=String(count);
+  badge.textContent=count>99?"99+":appNum(count);
  }else if(badge){badge.remove();}
  try{updateTabBadge();}catch(e){}
 }
@@ -2892,7 +2897,7 @@ function renderAIMessage(rec){
   q.append(n,t);d.append(q);
  }
  renderFormattedText(d,String(msg.content||""));
- if(!mine){const mk=document.createElement("span");mk.className="ai-mark";mk.setAttribute("aria-hidden","true");mk.innerHTML=MARK_AI;d.append(mk);}
+ if(!mine){const mk=document.createElement("span");mk.className="ai-mark apic";mk.setAttribute("data-apic","ic_mark_ai");mk.setAttribute("aria-hidden","true");d.append(mk);if(window.paintAppIcons)window.paintAppIcons(mk);}
  const tm=document.createElement("i");
  tm.textContent=fmt(msg.time||Date.now());
  d.append(tm);
@@ -3278,7 +3283,7 @@ if(m.text){
 const replyBtn=document.createElement("button");
 replyBtn.type="button";
 replyBtn.className="reply-btn";
-replyBtn.textContent="رد";
+replyBtn.innerHTML='<span class="apic" data-apic="ic_reply" aria-hidden="true"></span>';
 replyBtn.title="الرد على الرسالة";
 replyBtn.setAttribute("aria-label","الرد على الرسالة");
 replyBtn.onclick=()=>{
@@ -3292,7 +3297,7 @@ actions.className="message-actions";
 const deleteBtn=document.createElement("button");
 deleteBtn.type="button";
 deleteBtn.className="delete-btn";
-deleteBtn.textContent="حذف";
+deleteBtn.innerHTML='<span class="apic" data-apic="ic_trash" aria-hidden="true"></span>';
 deleteBtn.title="حذف الرسالة";
 deleteBtn.onclick=()=>deleteMessage(s.key,line);
 /* زي التطبيق: رد الأول وبعده حذف باللون الأحمر */
@@ -3622,11 +3627,13 @@ function tabAvatar(){
  }else{
   /* زي التطبيق (NavAvatar): من غير صورة، أيقونة شخص من نفس عائلة أيقونات التابات
      بلون muted، مش دايرة حرف. الحرف كان بدعة مننا. */
+  /* زي NavAvatar في التطبيق: من غير صورة بتفضل دايرة الحرف الأول (nav_avatar)،
+     والأيقونة اللي كنت حاططها هنا مكانتش من التطبيق */
   el.style.backgroundImage="";
   el.style.backgroundSize="";
   el.style.backgroundPosition="";
   el.style.backgroundRepeat="";
-  el.innerHTML=PERSON_GLYPH;
+  el.textContent=avInitial(nm)||"?";
  }
 }
 /* البروفايل بقى شاشة كاملة، فلما تضغط تاب تاني لازم يقفل الأول */
@@ -3778,13 +3785,13 @@ document.addEventListener("keydown",e=>{
 function updateTabBadge(){
  let n=0;
  for(const el of document.querySelectorAll("#chatList .row.unread .unread-badge")){
-  const v=parseInt(String(el.textContent||"").trim(),10);
+  const v=parseInt(String(el.dataset.n||""),10);
   if(!isNaN(v))n+=v;
  }
  const b=$("tabBadge");
  if(!b)return;
  b.hidden=n===0;
- b.textContent=n>99?"99+":String(n);
+ b.textContent=n>99?"99+":appNum(n);
 }
 function fillMeLine(){
  const line=$("meLine");

@@ -2292,3 +2292,76 @@ body.kb-open #app.app{
   #modal .profile-card{padding-top:88px;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   body.profile-open .tabbar{z-index:1001}
 }
+
+/* ════════════════════════════════════════════════════════════════════════
+   الأيقونات والأزرار: من ملفات التطبيق نفسه
+   كل أيقونة محوّلة من app/res/drawable/*.xml (vector) وبنفس pathData،
+   وكل خلفية زرار/شكل من shape drawable بنفس الأرقام. المقاسات بالـdp من
+   الـlayout اللي بيستخدمها، أو المقاس الأصلي للأيقونة لو الـlayout سايبها.
+   ════════════════════════════════════════════════════════════════════════ */
+.apic{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:0}
+.apic svg{width:100%;height:100%;display:block;overflow:visible}
+
+/* شريط التابات: nav_shell 76/30، أيقونة 26 جوه فريم 28، اللابل nav_label 9.5sp
+   بسطر واحد وقصّ، والباج nav_badge 18 بنص 9sp */
+.tabbar .tab .tab-ic{width:28px;height:28px}
+.tabbar .tab .tab-ic.apic svg{width:26px;height:26px}
+.tabbar .tab-lb{font-size:9.5px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 2px;margin-top:3px}
+.tabbar .tab-badge{position:absolute;top:-1px;right:calc(50% - 14px);left:auto;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#37e39c;color:#04241a;font-size:9px;font-weight:700;line-height:18px;text-align:center}
+.tabbar .tab-av{width:24px;height:24px;border-radius:50%;background:#20373d;border:1px solid #2bb4e0d2;color:#55e99d;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.tabbar .tab.active .tab-av{background:#20373d;border-color:#2bb4e0d2;color:#55e99d}
+
+/* حقل البحث: search_field 45/13 + ic_search 18 */
+.search-wrap .apic{width:18px;height:18px;color:#a1b4b6}
+
+/* الهيدر: ic_clover 22 جوه header_ring 40 */
+.app-bar .brand-ring .apic,.app-bar .brand-ring img{width:22px;height:22px}
+.app-bar .icon-btn{width:40px;height:40px;border-radius:50%;background:#0effffff;border:1px solid #15ffffff}
+.app-bar .icon-btn .apic{width:20px;height:20px;color:#a1b4b6}
+
+/* المحادثة: header_bar 72/13، icon_button 44/16، attach_button 45، send_button 49 */
+.chat-header{height:72px;padding:0 13px;background:#152a31;border-bottom:1px solid rgba(205,232,226,.11)}
+.chat-header .back{width:44px;height:44px;border-radius:16px;background:#0effffff;border:1px solid #15ffffff;display:flex;align-items:center;justify-content:center}
+.chat-header .back .apic{width:20px;height:20px;color:#edf5f4}
+.chat-header .icon-btn:not(.back){width:44px;height:44px;border-radius:16px;background:#0effffff;border:1px solid #15ffffff;display:flex;align-items:center;justify-content:center}
+.chat-header .icon-btn:not(.back) .apic{width:18px;height:18px;color:#a1b4b6}
+.chat-header .peer-avatar{width:42px;height:42px;border-radius:16px;background:#17ffffff}
+.message-composer .attach-btn{width:45px;height:45px;border-radius:50%;background:#0bffffff;border:1px solid #17b4e0d2;display:flex;align-items:center;justify-content:center}
+.message-composer .attach-btn .apic{width:20px;height:20px}
+.message-composer .send-btn{width:49px;height:49px;border-radius:50%;background:linear-gradient(315deg,#24d987,#0bb66e);display:flex;align-items:center;justify-content:center;border:0}
+.message-composer .send-btn .apic{width:20px;height:20px}
+.message-composer input#msgIn{height:50px;border-radius:17px;background:rgba(4,18,21,.5);border:1px solid rgba(180,224,210,.12)}
+
+/* أزرار الرسالة: roundButton(reply 30/15، delete 34/16) زي التطبيق */
+.message-actions .reply-btn{width:30px;height:30px;border-radius:50%;background:#0bffffff;border:1px solid #18ffffff;padding:0;display:flex;align-items:center;justify-content:center}
+.message-actions .reply-btn .apic{width:15px;height:15px}
+.message-actions .delete-btn{width:34px;height:34px;border-radius:50%;background:#1aff5555;border:1px solid #33ff6464;padding:0;display:flex;align-items:center;justify-content:center;color:#ffd7d7}
+.message-actions .delete-btn .apic{width:16px;height:16px}
+
+/* صفوف القايمة: avatar_circle 41، badge_unread 20/10، ai_tag 20/4-8 */
+#chatList .row .av{width:41px;height:41px;border-radius:50%;background:#20373d;border:1px solid #2bb4e0d2}
+.unread-badge{min-width:20px;height:auto;padding:1px 6px;border-radius:10px;background:#37e39c;color:#04241a;font-size:10px;font-weight:700;line-height:1.5}
+#chatList .row .ai-tag{border-radius:20px;background:#174b32;color:#8ee6ad;font-size:11px;font-weight:700;padding:4px 8px;margin-inline-start:10px}
+
+/* الإعدادات: upd_btn، btn_logout 55/15، sw_track 56x32 + sw_thumb 28 (inset 2) */
+.settings-page .set-btn{border-radius:15px;background:linear-gradient(315deg,#29e49a,#12c47c 50%,#079d70);color:#04241a;font-size:13px;font-weight:700;height:55px;max-width:152px}
+.settings-page .set-logout{height:55px;border-radius:15px;background:rgba(255,114,114,.08);border:1px solid rgba(255,114,114,.16);color:#ff9999;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px}
+.settings-page .set-logout .apic{width:19px;height:19px}
+.set-switch .set-track{width:56px;height:32px;border-radius:16px;background:#22343b;border:1px solid #2e4a52}
+.set-switch .set-track::after{width:28px;height:28px;top:1px;right:1px;background:#6e807f;border-radius:50%}
+.set-switch input:checked+.set-track{background:#17724f;border-color:#2fa97a}
+.set-switch input:checked+.set-track::after{right:25px;background:#18cf79}
+
+/* جهات الاتصال: btn_soft_green 46/15 + ic_refresh 17 */
+.contacts-page #syncContactsBtn{height:46px;border-radius:15px;background:rgba(32,216,135,.10);border:1px solid rgba(32,216,135,.22);color:#55e99d;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:11px}
+.contacts-page #syncContactsBtn .apic{width:17px;height:17px}
+
+/* الملف الشخصي: avatar_ring_me 118/7، avatar_border 104/3، photo_badge 36،
+   field_input 14، btn_primary 55/15، ic_save 19، ic_camera 20 */
+#modal .profile-photo-wrap{width:118px;height:118px;border-radius:50%;border:7px solid rgba(32,216,135,.07);box-sizing:border-box}
+#modal .profile-photo-wrap #pAv{width:104px;height:104px;border-radius:50%;border:3px solid #32c98b;box-sizing:border-box;object-fit:cover}
+#modal .profile-photo-wrap .photo-edit{width:36px;height:36px;border-radius:50%;background:#36e99e;border:0;display:flex;align-items:center;justify-content:center;color:#04241a}
+#modal .profile-photo-wrap .photo-edit .apic{width:20px;height:20px}
+#modal .profile-card input:not([type=file]),#modal .profile-card textarea{border-radius:14px;background:rgba(5,19,23,.52);border:1px solid rgba(194,229,216,.12)}
+#modal .profile-card .primary-btn{height:55px;border-radius:15px;background:linear-gradient(315deg,#29e49a,#12c47c 50%,#079d70);color:#04241a;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px}
+#modal .profile-card .primary-btn .apic{width:19px;height:19px}
