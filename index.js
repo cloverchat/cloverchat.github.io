@@ -622,7 +622,8 @@ function aiRowEl(){
 let globalLast=null;
 function generalLine(){
  /* زي التطبيق: من غير آخر رسالة بيبان الوصف الافتراضي مع الدبوس */
- const fallback="مجموعة منشئة للجميع 📌";
+ /* النص الافتراضي حرفيًا من التطبيق (ChatsActivity.smali:4149): "📌 مجموعة مثبتة للجميع" */
+ const fallback="📌 مجموعة مثبتة للجميع";
  if(!globalLast)return fallback;
  const text=String(globalLast.text||"").trim();
  if(!text)return fallback;
@@ -637,7 +638,7 @@ function generalRowEl(active){
  const g=document.createElement("div");g.className="row"+(active?" on":"");g.dataset.chatId="__global";
  const ga=document.createElement("span");ga.className="av-mark";ga.innerHTML=MARK_GENERAL;
  const gt=document.createElement("div");gt.className="t";
- const gn=document.createElement("b");gn.textContent="الشات العام 🌍";
+ const gn=document.createElement("b");gn.textContent="🌍 الشات العام";
  const gl=document.createElement("div");gl.className="l";gl.textContent=generalLine();
  gt.append(gn,gl);g.append(ga,gt);g.onclick=()=>openChat("__global");
  return g;
@@ -2430,6 +2431,18 @@ function chatListSkeleton(){
  }
  box.replaceChildren(f);
 }
+/* صف واحد في القايمة. مستخرج برة watchList عشان الهارنس يستدعي نفس الدالة
+   اللي الصفحة بترسم بيها، فأي فرق في الصف يبان في الرندر بدل ما يتخبى. */
+function chatRowEl(item,user,active){
+ const row=document.createElement("div");row.className="row"+(active?" on":"");row.dataset.chatId=item.id;
+ const av=document.createElement("img");av.className="av";av.loading="lazy";av.decoding="async";av.src=user.photo||initialAvatar(user.name,44);av.alt="";av.onerror=()=>av.src=initialAvatar(user.name,44);
+ const t=document.createElement("div");t.className="t";
+ const nm=document.createElement("b");nm.textContent=user.name||user.username||"مستخدم";
+ const last=document.createElement("div");last.className="l";last.textContent=item.last||"";
+ const tm=document.createElement("small");tm.className="muted";tm.textContent=fmt(item.time);
+ t.append(nm,last);row.append(av,t,tm);row.onclick=()=>openChat(user.uid||item.with);
+ return row;
+}
 function watchList(){
  /* القايمة بتتبني من الأول مع كل snapshot من userChats، وده بيحصل مع أي رسالة
     في أي محادثة مش المحادثة المفتوحة بس. مقبول على عدد محادثاته الحالي، ومش
@@ -2457,19 +2470,12 @@ function watchList(){
    resolved.sort((a,b)=>(b.item.time||0)-(a.item.time||0));
    const fragment=document.createDocumentFragment();
    /* زي التطبيق: الشات العام وClover AI كارتين مثبتين فوق القايمة، مش أول صفين جواها */
+   /* زي التطبيق: الشات العام وClover AI أول صفين جوه القايمة نفسها (specialRow
+      بتتضاف لـlistChats)، فبيتزحلقوا معاها. مش كروت مثبتة فوقها. */
    const aiRow=aiRowEl();aiRow.id="aiChatRow";aiRow.classList.add("pin-card");
    const g=generalRowEl(cur==="__global");g.classList.add("pin-card","pin-global");
-   const pb=$("pinBlock");
-   if(pb){pb.replaceChildren(aiRow,g);}else{fragment.append(aiRow,g);}
-   for(const {item,user} of resolved){
-    const row=document.createElement("div");row.className="row"+(item.id===cur?" on":"");row.dataset.chatId=item.id;
-    const av=document.createElement("img");av.className="av";av.loading="lazy";av.decoding="async";av.src=user.photo||initialAvatar(user.name,44);av.alt="";av.onerror=()=>av.src=initialAvatar(user.name,44);
-    const t=document.createElement("div");t.className="t";
-    const nm=document.createElement("b");nm.textContent=user.name||user.username||"مستخدم";
-    const last=document.createElement("div");last.className="l";last.textContent=item.last||"";
-    const tm=document.createElement("small");tm.className="muted";tm.textContent=fmt(item.time);
-    t.append(nm,last);row.append(av,t,tm);row.onclick=()=>openChat(user.uid||item.with);fragment.append(row);
-   }
+   fragment.append(aiRow,g);
+   for(const {item,user} of resolved)fragment.append(chatRowEl(item,user,item.id===cur));
    if(!resolved.length){
     const eh=document.createElement("div");eh.className="chats-empty";
     eh.textContent="لسه مفيش محادثات.\nابحث باسم مستخدم أو حساب تلجرام وابدأ أول محادثة.";
@@ -3595,6 +3601,8 @@ function setTab(id){
   const b=$(k);if(b)b.classList.toggle("active",k===id);
  });
 }
+/* نفس مسار أيقونة «جهات الاتصال» في الشريط، زي ic_person_line في التطبيق */
+const PERSON_GLYPH='<svg viewBox="0 -960 960 960" aria-hidden="true" style="width:17px;height:17px;fill:currentColor"><path d="M38-160v-94q0-35 18-63.5t50-42.5q73-32 131.5-46T358-420q62 0 120 14t131 46q32 14 50.5 42.5T678-254v94H38Zm700 0v-94q0-63-32-103.5T622-423q69 8 130 23.5t99 35.5q33 19 52 47t19 63v94H738ZM250-523q-42-42-42-108t42-108q42-42 108-42t108 42q42 42 42 108t-42 108q-42 42-108 42t-108-42Zm426 0q-42 42-108 42-11 0-24.5-1.5T519-488q24-25 36.5-61.5T568-631q0-45-12.5-79.5T519-774q11-3 24.5-5t24.5-2q66 0 108 42t42 108q0 66-42 108ZM98-220h520v-34q0-16-9.5-31T585-306q-72-32-121-43t-106-11q-57 0-106.5 11T130-306q-14 6-23 21t-9 31v34Z"/></svg>';
 function tabAvatar(){
  const el=$("tabAv");if(!el)return;
  const nm=(prof&&prof.name)||(me&&me.displayName)||"";
@@ -3608,11 +3616,13 @@ function tabAvatar(){
   el.style.backgroundPosition="center";
   el.style.backgroundRepeat="no-repeat";
  }else{
+  /* زي التطبيق (NavAvatar): من غير صورة، أيقونة شخص من نفس عائلة أيقونات التابات
+     بلون muted، مش دايرة حرف. الحرف كان بدعة مننا. */
   el.style.backgroundImage="";
   el.style.backgroundSize="";
   el.style.backgroundPosition="";
   el.style.backgroundRepeat="";
-  el.textContent=(String(nm).trim()[0]||"م");
+  el.innerHTML=PERSON_GLYPH;
  }
 }
 /* البروفايل بقى شاشة كاملة، فلما تضغط تاب تاني لازم يقفل الأول */

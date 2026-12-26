@@ -2331,3 +2331,27 @@ body.kb-open #app.app{
 
 /* مفتاح الإعدادات: 44 ارتفاع للمس من غير ما يتغيّر المقاس المرئي 56x32 */
 .set-switch{align-items:center;padding:6px 0;box-sizing:content-box}
+
+/* ===== 12) القايمة والهيدر على الموبايل: الهيدر ثابت، والقايمة بتعدّي من تحته
+   المشكلة الأصلية: #app.app كان بارتفاع 100dvh/1.1، يعني الشاشة كلها ناقصة 9%،
+   فالشريط السفلي كان بيقعد جوه صندوق أقصر من الشاشة، وآخر صف بيدخل تحته.
+   وكمان الصفحة كانت بتتزحلق كصفحة في بعض المتصفحات فالهيدر كان بيطلع معاها.
+   الحل: التطبيق بارتفاع الشاشة الظاهرة بالظبط، الهيدر والبحث صفوف ثابتة في
+   العمود (flex:none)، والقايمة هي الحاوية الوحيدة اللي بتتزحلق، وبتحجز تحت
+   مساحة الشريط العايم (76 + 8 + 10 فاصل = 94) عشان آخر صف ما يدخلش تحته.
+   كروت Clover AI والشات العام بقت جوه القايمة زي specialRow في التطبيق. ===== */
+@media(max-width:820px){
+  #app.app{
+    height:100vh;height:100svh;height:100dvh;
+    max-height:100vh;max-height:100dvh;
+    min-height:0;overflow:hidden}
+}
+@media(max-width:760px){
+  /* المساحة محجوزة في القايمة نفسها مش في العمود، عشان الحاوية اللي بتتزحلق
+     تكون هي اللي بتحجز، ومفيش حشو مكرر */
+  .side{padding-bottom:0}
+  .list{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+}
+@media(max-width:359px){
+  .list{padding-bottom:calc(106px + env(safe-area-inset-bottom))}
+}
