@@ -953,17 +953,27 @@ function realPhoto(u){return u&&u.photo?u.photo:"";}
    بنطابق اسم المرسل مع حسابات users، ولو الاسم مش كفاية بنستخدم الصورة
    كمرجّح. النتيجة بتتخزن مرة واحدة للجلسة، ولو مفيش تطابق بنسيبها فاضية
    عشان الضغط يبقى من غير أثر بدل ما يفتح حساب غلط. */
+/* أسماء قديمة لمرسلين مالهمش حساب، مربوطة بحساب حالي. المفتاح: الاسم القديم
+   بحروف صغيرة، والقيمة: اسم المستخدم للحساب اللي بيكمل. زوّد صفوف هنا بس،
+   من غير ما تلمس منطق العرض. */
+var LEGACY_ALIASES={"mysticlad":"mysticlad"};
 var _legacyUsersIndex=null;
 async function resolveLegacyUid(name,photo){
  try{
   if(!_legacyUsersIndex){
    var idx={};
    var snap=await db.ref("users").once("value");
-   snap.forEach(function(c){var v=c.val()||{};idx[c.key]={n:String(v.name||"").trim(),p:String(v.photo||"").trim()};});
+   snap.forEach(function(c){var v=c.val()||{};idx[c.key]={n:String(v.name||"").trim(),p:String(v.photo||"").trim(),u:String(v.username||"").trim()};});
    _legacyUsersIndex=idx;
   }
   var n=String(name||"").trim(), p=String(photo||"").trim();
   if(!n&&!p)return "";
+  /* الاسم القديم مربوط بحساب: بنرجّع uid صاحب اسم المستخدم ده */
+  var alias=LEGACY_ALIASES[n.toLowerCase()];
+  if(alias){
+   var al=String(alias).toLowerCase();
+   for(var au in _legacyUsersIndex){ if(String(_legacyUsersIndex[au].u||"").toLowerCase()===al)return au; }
+  }
   var byName="";
   for(var uid in _legacyUsersIndex){
    var u=_legacyUsersIndex[uid];
