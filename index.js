@@ -1648,6 +1648,7 @@ async function acctFinishRemove(uid){
    let key="";
    try{key=localStorage.getItem("cc_token_key:"+uid)||"";}catch(e){}
    try{
+    if(!key){try{await loadMessaging();}catch(e){}}
     if(!key&&firebase.messaging&&firebase.messaging().getToken){
      const tok=await firebase.messaging().getToken({vapidKey:VAPID});
      if(tok)key="web_"+tok.slice(-24).replace(/[^A-Za-z0-9_-]/g,"");
@@ -2455,6 +2456,25 @@ function stopAll(){
 
 
 /* ===== إشعارات الرسايل الجديدة ===== */
+/* مكتبة الإشعارات بتتحمّل وقت الحاجة بس (11 كيلو): أول تشغيل للإشعارات، أو
+   قارئ الرسايل في المقدمة لما الإشعارات تكون مفتوحة. زائر ما شغّلش الإشعارات
+   مش بينزّلها خالص. لو التحميل فشل، المسار اللي طلبها بيعرض خطأه العادي. */
+let _msgLoad=null;
+function loadMessaging(){
+ if(window.firebase&&firebase.messaging)return Promise.resolve(true);
+ if(_msgLoad)return _msgLoad;
+ _msgLoad=new Promise(res=>{
+  try{
+   const s=document.createElement("script");
+   s.src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js";
+   s.async=true;
+   s.onload=()=>res(!!(window.firebase&&firebase.messaging));
+   s.onerror=()=>res(false);
+   document.head.appendChild(s);
+  }catch(e){res(false);}
+ });
+ return _msgLoad;
+}
 const Notify={
  /* كل مفتاح مربوط بالحساب: حسابين في نفس المتصفح ما يشاركوش نفس الوقت ولا نفس الحالة */
  uid(){return (me&&me.uid)||"guest";},
@@ -2497,7 +2517,7 @@ const Notify={
   try{
    if(!me){say("لازم تسجّل الدخول الأول",false);return;}
    if(!("serviceWorker" in navigator)){say("المتصفح ده مش بيدعم الخدمة اللي بتوصل الإشعارات",false);return;}
-   if(!firebase.messaging){say("مكتبة الإشعارات مش محمّلة — حدّث الصفحة وجرّب",false);return;}
+   if(!(await loadMessaging())){say("مكتبة الإشعارات مش محمّلة — حدّث الصفحة وجرّب",false);return;}
    say("بنسجّل المتصفح…",true);
    /* نفس الخدمة اللي بتشغّل الموقع أوفلاين هي اللي بتستقبل الإشعارات.
       قبل كده كنا بنسجّل firebase-messaging-sw.js على نفس النطاق، فكانت بتشيل sw.js
@@ -2579,7 +2599,8 @@ const Notify={
   if(changed)this.save(times);
  }
 };
-if("serviceWorker" in navigator&&firebase.messaging){
+if("serviceWorker" in navigator&&Notify.on()){
+ loadMessaging().then(ok=>{ if(!ok)return;
  try{firebase.messaging().onMessage(p=>{
   const d=(p&&p.data)||{};
   if(!Notify.on())return;
@@ -2587,7 +2608,7 @@ if("serviceWorker" in navigator&&firebase.messaging){
   const n=(p&&p.notification)||{};
   Notify.show(d.chatId||"",n.title||"رسالة جديدة",n.body||"",d.peer||"",d.photo||"",d.mid||"");
  });}catch(e){}
-}
+ });}
 if($("notifyToggle"))$("notifyToggle").addEventListener("click",()=>Notify.toggle());
 Notify.sync();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)Notify.sync();});
