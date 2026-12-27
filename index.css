@@ -45,3 +45,5 @@
 #msgs .sk-msg .sk-mb{border-radius:19px 19px 19px 6px;background:#55635e}
 #msgs .sk-msg.mine .sk-mb{border-radius:19px 19px 6px 19px;background:#4a5854}
 @media (max-width:760px){#msgs .sk-msg .sk-mav{width:27px;height:27px;flex-basis:27px}}
+/* صف Clover AI: كارت row_ai_bg زي التطبيق — fill #1f236e46، راديوس 14dip، ستروك #285b43 */
+#chatList #aiChatRow{background:rgba(35,110,70,.12)!important;border:1px solid #285b43!important;border-radius:14px!important}
