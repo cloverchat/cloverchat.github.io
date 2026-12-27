@@ -163,7 +163,6 @@
   function makeUrlAnchor(url) {
     var a = el("a", "lp-url", url);
     a.href = url;
-    a.target = "_blank";
     a.rel = "noopener noreferrer";
     a.title = url;
     return a;
@@ -173,7 +172,6 @@
     var hasText = !!(data.title || data.description);
     var card = el("a", "lp-card" + (hasText ? "" : " lp-card-mini"));
     card.href = url;
-    card.target = "_blank";
     card.rel = "noopener noreferrer";
     card.dir = "rtl";
     card.title = url;
