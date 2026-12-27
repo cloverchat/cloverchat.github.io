@@ -2640,3 +2640,10 @@ body.kb-open #app.app{
   .app.contacts-mode{grid-template-rows:minmax(0,1fr)!important}
   .app.contacts-mode .pane{min-height:0}
 }
+
+/* ===== 10) الإعدادات على الشاشات الكبيرة: الصفوف ما تتمددش لعرض المحادثة كله ===== */
+@media (min-width:900px){
+  #settingsPage .set-block,
+  #settingsPage .set-logout,
+  #settingsPage .linked-title{max-width:760px;margin-inline:auto}
+}
