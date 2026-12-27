@@ -98,6 +98,8 @@ function Ref(path){
 Ref.prototype.orderByChild=function(key){this._order=key;return this;};
 Ref.prototype.limitToLast=function(n){this._limit=n;return this;};
 Ref.prototype.startAt=function(v){this._startAt=v;return this;};
+/* نهاية المدى: نفس فكرة startAt بس للاتجاه التاني، عشان التحميل صفحة ورا صفحة */
+Ref.prototype.endAt=function(v){this._endAt=v;return this;};
 Ref.prototype._query=function(){
  const col=collectionRef(this.path);
  if(!col)return null;
@@ -105,6 +107,7 @@ Ref.prototype._query=function(){
  const field=this._order||"time";
  let q=col.orderBy(field);
  if(this._startAt!==undefined&&this._startAt!==null)q=q.where(field,">=",this._startAt);
+ if(this._endAt!==undefined&&this._endAt!==null)q=q.where(field,"<=",this._endAt);
  if(this._limit)q=q.limitToLast(this._limit);
  return q;
 };
