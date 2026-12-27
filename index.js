@@ -957,7 +957,7 @@ function realPhoto(u){return u&&u.photo?u.photo:"";}
 /* أسماء قديمة لمرسلين مالهمش حساب، مربوطة بحساب حالي. المفتاح: الاسم القديم
    بحروف صغيرة، والقيمة: اسم المستخدم للحساب اللي بيكمل. زوّد صفوف هنا بس،
    من غير ما تلمس منطق العرض. */
-var LEGACY_ALIASES={"mysticlad":"mysticlad","pola elking":"bola_beso"};
+var LEGACY_ALIASES={"mysticlad":"mysticlad"};
 /* الاسم القديم -> اسم المستخدم -> uid. مسار واحد بس: usernames/<اسم المستخدم>
    بيرجّع uid الحساب اللي بيكمل. مفيش تخمين: اللي مش مكتوب في الخريطة بيفضل زي ما هو. */
 var _legacyAliasUid={};
