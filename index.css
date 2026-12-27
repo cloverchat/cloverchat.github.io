@@ -2610,3 +2610,16 @@ body.kb-open #app.app{
 @media(max-width:760px){
   .msgs .message-line.mine .m,.msgs .message-line.mine .m *{color:#04241a}
 }
+
+/* ===== 7) شاشات واسعة: التطبيق بياخد العرض كله زي تابلت الأندرويد =====
+   تحت 761 بالظبط زي الموبايل؛ من 761 وطالع قايمة المحادثات بتفضل جنب المحادثة
+   والاتنين بيتمدّوا على عرض الشاشة، من غير أي عنصر جديد. */
+@media (min-width:761px){
+  #app.app,.app{
+    grid-template-columns:clamp(300px,26vw,380px) minmax(0,1fr)!important;
+    width:100%!important;max-width:none!important;margin:0!important;
+    box-shadow:none!important;
+  }
+  .app.open .side{display:flex!important}
+  .app.open .pane{display:flex!important}
+}
