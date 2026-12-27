@@ -2,9 +2,9 @@
    Replacement stylesheet for the existing index.html.
    Keeps the current HTML class names and Firebase-driven UI intact. */
 /* نفس خط التطبيق: Tajawal متحطوط مع الموقع نفسه، مش من جوجل، فيشتغل أوفلاين */
-@font-face{font-family:Tajawal;src:url("./assets/fonts/Tajawal-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:block}
-@font-face{font-family:Tajawal;src:url("./assets/fonts/Tajawal-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:block}
-@font-face{font-family:Tajawal;src:url("./assets/fonts/Tajawal-ExtraBold.ttf") format("truetype");font-weight:800 900;font-style:normal;font-display:block}
+@font-face{font-family:Tajawal;src:url("./assets/fonts/Tajawal-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:Tajawal;src:url("./assets/fonts/Tajawal-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:block}
+@font-face{font-family:Tajawal;src:url("./assets/fonts/Tajawal-ExtraBold.woff2") format("woff2");font-weight:800 900;font-style:normal;font-display:block}
 :root{
   color-scheme:dark;
   --bg:#101c20;
