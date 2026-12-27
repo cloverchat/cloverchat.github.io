@@ -1149,7 +1149,7 @@ function patchUserEverywhere(uid,u){
    الاسم أو الصورة أو النبذة بيوصل لكل مكان بيعرضه من غير إعادة تحميل. ده اللي
    بيخلّي الصورة الجديدة تبان على طول لأي حد فاتح الموقع. */
 const liveProfile=Object.create(null);
-let listProfileOffs=[],peerProfileOff=null;
+let listProfileOffs=[],peerProfileOff=null,selfProfileOff=null,selfProfileUid="";
 function profileLive(uid,fn){
  const key=String(uid||"");
  if(!key||key==="__global"||key==="__ai")return function(){};
@@ -2510,6 +2510,17 @@ async function boot(){
  if(me&&me.email&&prof.email!==me.email){prof.email=me.email;db.ref("users/"+uid+"/email").set(me.email).catch(function(){});}
  try{tabAvatar();}catch(e){}
  cache[uid]={uid,...prof};
+ /* حسابك نفسه: الاسم والصورة والنبذة بيتحدّثوا حيًّا في كل مكان بيعرضوك */
+ try{
+  if(!selfProfileOff||selfProfileUid!==uid){
+   if(selfProfileOff){try{selfProfileOff();}catch(e){}selfProfileOff=null;}
+   selfProfileUid=uid;
+   selfProfileOff=profileLive(uid,cur=>{
+    prof={...(prof||{}),...cur};
+    try{fillMeLine();}catch(e){}
+   });
+  }
+ }catch(e){}
  const avatar=$("meAv");if(avatar)avatar.src=prof.photo||initialAvatar(prof.name,64);
  show("app");await pullReads(uid);watchList();loadSavedContacts();icons();restoreView();
  acctRefreshHandles();
