@@ -2660,3 +2660,15 @@ body.kb-open #app.app{
   .msgs .message-line .message-actions .delete-btn .apic{width:16px!important;height:16px!important}
   .msgs .message-line .message-actions .apic svg{width:100%!important;height:100%!important;display:block}
 }
+
+/* ===== 12) التحويم والضغط والتعطيل على الشاشات اللي فيها ماوس =====
+   الموبايل مالوش hover، فالقواعد دي كلها جوه media للشاشات الكبيرة بس. */
+@media (min-width:761px){
+  .row:not(.on):hover{background:rgba(255,255,255,.045)}
+  .row:active{background:rgba(255,255,255,.07)}
+  #imgBtn:hover,#backBtn:hover,.send-btn:hover,#updCheck:hover,#syncContactsBtn:hover,#pSave:hover{filter:brightness(1.12)}
+  #imgBtn:active,#backBtn:active,.send-btn:active,#updCheck:active,#syncContactsBtn:active,#pSave:active{transform:scale(.96)}
+  .set-switch:hover .set-track{border-color:rgba(32,216,135,.45)}
+  button:disabled,.send-btn:disabled,#pSave:disabled,#syncContactsBtn:disabled,#updCheck:disabled{opacity:.5;cursor:not-allowed}
+  button:disabled:hover{filter:none;transform:none}
+}
