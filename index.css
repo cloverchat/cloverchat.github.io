@@ -69,3 +69,8 @@
 body:has(#app.app.open:not(.contacts-mode)) .user-view-overlay{padding-top:20px!important}
 body:has(#app.app.open:not(.contacts-mode):has(#settingsPage:not([hidden]))) .user-view-overlay{padding-top:calc(96px + env(safe-area-inset-top))!important}
 .user-view-card{max-height:calc(100dvh - 116px);overflow:auto}
+/* نوع search للكومبوزر وحقل البحث: بيمنع كروم أندرويد من تصنيف الكومبوزر كحقل عناوين/بطاقات/كلمات مرور،
+   وبنشيل زخرفة حقل البحث عشان الشكل يفضل زي ما هو */
+#msgIn[type=search],#findIn[type=search]{-webkit-appearance:none;appearance:none}
+#msgIn[type=search]::-webkit-search-decoration,#msgIn[type=search]::-webkit-search-cancel-button,#msgIn[type=search]::-webkit-search-results-button,#msgIn[type=search]::-webkit-search-results-decoration,
+#findIn[type=search]::-webkit-search-decoration,#findIn[type=search]::-webkit-search-cancel-button,#findIn[type=search]::-webkit-search-results-button,#findIn[type=search]::-webkit-search-results-decoration{-webkit-appearance:none;appearance:none;display:none}
