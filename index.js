@@ -81,3 +81,84 @@ function chatListSkeleton(){const e=$("chatList");if(!e)return;const sp=$("listS
 
 ;(()=>{const e=$("findIn");if(!e)return;e.addEventListener("focus",()=>{if($("room")&&!$("room").hidden||$("contactsPage")&&!$("contactsPage").hidden||$("settingsPage")&&!$("settingsPage").hidden)return;setViewHash("#search/"+encodeURIComponent(e.value||""))});e.addEventListener("input",()=>{if(e.value){const t="#search/"+encodeURIComponent(e.value);setViewHash(t,0===String(location.hash||"").indexOf("#search"))}else if(0===String(location.hash||"").indexOf("#search"))setViewHash("#chats",!0)})})();
 document.addEventListener("keydown",e=>{if("Escape"===e.key&&$("modal")&&!$("modal").hidden&&$("modal").classList.contains("profile-open")){e.preventDefault(),e.stopImmediatePropagation(),closeProfile()}},!0);
+/* app sign-in chooser: only on an app handoff URL (?app=1); never touches the browser's own session */
+(function(){
+  if(!APP_HANDOFF) return;
+  var inst=null, reqId="";
+  function note(t){var n=document.getElementById("appChooserNote"); if(n) n.textContent=t||"";}
+  function isolated(){
+    if(inst) return inst;
+    inst=firebase.initializeApp(firebase.app().options,"cc-appsignin-"+Date.now());
+    return inst;
+  }
+  async function finish(a){
+    var u=a&&a.currentUser; if(!u) throw new Error("مفيش حساب");
+    note("بنجهّز الرابط…");
+    var n=await appFetchNonceFor(u);
+    if(!n) throw new Error("الموقع مارجّعش رابط");
+    note("بنرجعك للتطبيق…");
+    appOpen(appIntentUrl(n));
+  }
+  async function social(kind){
+    note("بنجهّز الدخول…");
+    try{
+      var a=isolated().auth();
+      try{ await a.setPersistence(firebase.auth.Auth.Persistence.NONE); }catch(e){}
+      var p = kind==="github" ? new firebase.auth.GithubAuthProvider() : new firebase.auth.GoogleAuthProvider();
+      await a.signInWithPopup(p);
+      await finish(a);
+    }catch(e){
+      var c=(e&&e.code)||"";
+      note(/popup-closed|cancelled/.test(c) ? "اتلغى الدخول." : ((e&&e.message)||"فشل الدخول"));
+    }
+  }
+  async function telegramStart(){
+    note("بنجهّز كود تلجرام…");
+    try{
+      var r=await api("/otp/start",{});
+      if(!r||!r.link||!r.requestId) throw new Error("تعذر بدء الدخول عبر تلجرام");
+      reqId=r.requestId;
+      try{ window.open(r.link,"_blank"); }catch(e){}
+      var w=document.getElementById("appChooserCodeWrap"); if(w) w.style.display="block";
+      note("افتح بوت CloverChat على تلجرام، اضغط Start، واكتب الكود اللي هيوصلك.");
+    }catch(e){ note((e&&e.message)||"تعذر بدء الدخول"); }
+  }
+  async function telegramVerify(){
+    var v=(document.getElementById("appChooserCode").value||"").trim();
+    if(!/^\d{6}$/.test(v)) return note("اكتب الكود المكوّن من 6 أرقام");
+    note("بنتحقق…");
+    try{
+      var t=await api("/otp/verify",{requestId:reqId,code:v});
+      if(!t||!t.token) throw new Error("الكود مش صح");
+      var a=isolated().auth();
+      try{ await a.setPersistence(firebase.auth.Auth.Persistence.NONE); }catch(e){}
+      await a.signInWithCustomToken(t.token);
+      await finish(a);
+    }catch(e){ note((e&&e.message)||"فشل التحقق"); }
+  }
+  function show(){
+    if(document.getElementById("appChooser")) return;
+    var w=document.createElement("div");
+    w.id="appChooser"; w.setAttribute("dir","rtl");
+    w.style.cssText="position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#0b1518;padding:20px;";
+    w.innerHTML='<div style="width:100%;max-width:360px;background:#132a2e;border:1px solid rgba(205,232,226,.14);border-radius:18px;padding:18px;font-family:Tajawal,system-ui,sans-serif">'
+      +'<h2 style="margin:0 0 6px;font-size:1.05rem;color:#eaf6f2">الدخول للتطبيق</h2>'
+      +'<p style="margin:0 0 14px;font-size:.82rem;color:#9fb5b0;line-height:1.6">اختار طريقة الدخول. الحساب اللي تدخل بيه هو اللي هيفتح في التطبيق، ومش هيأثر على حسابك في المتصفح.</p>'
+      +'<button id="appChooserGoogle" type="button" class="btn lg-primary" style="width:100%;margin:0 0 8px">Google</button>'
+      +'<button id="appChooserGithub" type="button" class="btn lg-ghost" style="width:100%;margin:0 0 8px">GitHub</button>'
+      +'<button id="appChooserTelegram" type="button" class="btn lg-ghost" style="width:100%">Telegram</button>'
+      +'<div id="appChooserCodeWrap" style="display:none;margin-top:10px">'
+      +'<input id="appChooserCode" inputmode="numeric" maxlength="6" dir="ltr" placeholder="000000" style="width:100%;padding:12px;border-radius:12px;border:1px solid rgba(205,232,226,.2);background:#0e1f22;color:#eaf6f2;text-align:center;font-size:1rem">'
+      +'<button id="appChooserCodeBtn" type="button" class="btn primary-btn" style="width:100%;margin-top:8px">تأكيد الكود</button>'
+      +'</div>'
+      +'<p id="appChooserNote" style="margin:12px 0 0;font-size:.76rem;color:#9fb5b0;min-height:18px"></p>'
+      +'</div>';
+    document.body.appendChild(w);
+    document.getElementById("appChooserGoogle").onclick=function(){ social("google"); };
+    document.getElementById("appChooserGithub").onclick=function(){ social("github"); };
+    document.getElementById("appChooserTelegram").onclick=telegramStart;
+    document.getElementById("appChooserCodeBtn").onclick=telegramVerify;
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", show);
+  else show();
+})();
