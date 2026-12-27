@@ -949,6 +949,32 @@ const DELETED_NAME="حساب محذوف";
 function realName(u){return u&&u.name&&u.name!==DELETED_NAME?u.name:"";}
 function realPhoto(u){return u&&u.photo?u.photo:"";}
 
+/* الرسائل القديمة (قبل 8 مايو) مالهاش uid، فكانت صورة المرسل مش بتفتح حاجة.
+   بنطابق اسم المرسل مع حسابات users، ولو الاسم مش كفاية بنستخدم الصورة
+   كمرجّح. النتيجة بتتخزن مرة واحدة للجلسة، ولو مفيش تطابق بنسيبها فاضية
+   عشان الضغط يبقى من غير أثر بدل ما يفتح حساب غلط. */
+var _legacyUsersIndex=null;
+async function resolveLegacyUid(name,photo){
+ try{
+  if(!_legacyUsersIndex){
+   var idx={};
+   var snap=await db.ref("users").once("value");
+   snap.forEach(function(c){var v=c.val()||{};idx[c.key]={n:String(v.name||"").trim(),p:String(v.photo||"").trim()};});
+   _legacyUsersIndex=idx;
+  }
+  var n=String(name||"").trim(), p=String(photo||"").trim();
+  if(!n&&!p)return "";
+  var byName="";
+  for(var uid in _legacyUsersIndex){
+   var u=_legacyUsersIndex[uid];
+   if(n&&u.n===n){ if(p&&u.p===p)return uid; if(!byName)byName=uid; }
+  }
+  if(byName)return byName;
+  if(p){ for(var k in _legacyUsersIndex){ if(_legacyUsersIndex[k].p===p)return k; } }
+  return "";
+ }catch(e){return "";}
+}
+
 /* كاش البروفايلات في المتصفح: القايمة بتقرا بروفايل كل محادثة من الداتابيز،
    والكاش القديم كان في الرام بس فكل فتح جديد بيدفع نفس التكلفة.
    بنعرض من الكاش فورًا وبنحدّث في الخلفية، فالاسم أو الصورة لو اتغيروا يبانوا على طول. */
@@ -3426,6 +3452,8 @@ async function openChat(uid){
    const fromCache=!!(opts&&opts.cache);
    const m=s.val();if(!m)return;   /* رسائل قديمة من غير uid بتتعرض كمان، مش تتخطى */ try{m.uid=String(m.uid||"");m.time=Number(m.time)||0;m.text=m.text==null?"":String(m.text);m.image=m.image==null?"":String(m.image);m.photo=m.photo==null?"":String(m.photo);m.name=m.name==null?"":String(m.name);m.replyTo=(m.replyTo&&typeof m.replyTo==="object")?m.replyTo:null;m.dlv=Number(m.dlv)||0;m.rd=Number(m.rd)||0;}catch(__e){}
    const mine=m.uid===me.uid;
+   /* المرسل مش معروف من الرسالة نفسها: بنحاول نلاقيه بالاسم/الصورة */
+   if(!m.uid){try{const ru=await resolveLegacyUid(m.name,m.photo);if(ru)m.uid=ru;}catch(e){}}
    if(!mine){
     touchChatRead(cur);
     /* المحادثة مفتوحة: الرسالة اتسلّمت واتقرأت دلوقتي */
