@@ -957,33 +957,23 @@ function realPhoto(u){return u&&u.photo?u.photo:"";}
    بحروف صغيرة، والقيمة: اسم المستخدم للحساب اللي بيكمل. زوّد صفوف هنا بس،
    من غير ما تلمس منطق العرض. */
 var LEGACY_ALIASES={"mysticlad":"mysticlad","pola elking":"bola_beso"};
-/* مقارنة مرنة: الاسم أو اسم المستخدم، من غير فروق في المسافات أو الشرطات */
-function aliasKey(s){return String(s||"").toLowerCase().replace(/[^0-9a-z\u0600-\u06FF]+/g,"");}
-var _legacyUsersIndex=null;
-async function resolveLegacyUid(name,photo){
+/* الاسم القديم -> اسم المستخدم -> uid. مسار واحد بس: usernames/<اسم المستخدم>
+   بيرجّع uid الحساب اللي بيكمل. مفيش تخمين: اللي مش مكتوب في الخريطة بيفضل زي ما هو. */
+var _legacyAliasUid={};
+async function resolveLegacyUid(name){
  try{
-  if(!_legacyUsersIndex){
-   var idx={};
-   var snap=await db.ref("users").once("value");
-   snap.forEach(function(c){var v=c.val()||{};idx[c.key]={n:String(v.name||"").trim(),p:String(v.photo||"").trim(),u:String(v.username||"").trim()};});
-   _legacyUsersIndex=idx;
-  }
-  var n=String(name||"").trim(), p=String(photo||"").trim();
-  if(!n&&!p)return "";
-  /* الاسم القديم مربوط بحساب: بنرجّع uid صاحب اسم المستخدم ده */
+  var n=String(name||"").trim();
+  if(!n)return "";
   var alias=LEGACY_ALIASES[n.toLowerCase()];
-  if(alias){
-   var al=aliasKey(alias);
-   for(var au in _legacyUsersIndex){ if(aliasKey(_legacyUsersIndex[au].u)===al||aliasKey(_legacyUsersIndex[au].n)===al)return au; }
-  }
-  var byName="";
-  for(var uid in _legacyUsersIndex){
-   var u=_legacyUsersIndex[uid];
-   if(n&&u.n===n){ if(p&&u.p===p)return uid; if(!byName)byName=uid; }
-  }
-  if(byName)return byName;
-  if(p){ for(var k in _legacyUsersIndex){ if(_legacyUsersIndex[k].p===p)return k; } }
-  return "";
+  if(!alias)return "";
+  var key=String(alias).trim().toLowerCase();
+  if(_legacyAliasUid[key]!==undefined)return _legacyAliasUid[key];
+  var s=await db.ref("usernames/"+key).once("value");
+  var sv=s.val();
+  var uid=(typeof sv==="string"?sv:String((sv&&sv.uid)||"")).trim();
+  if(uid)await getUser(uid);
+  _legacyAliasUid[key]=uid;
+  return uid;
  }catch(e){return "";}
 }
 
@@ -3477,6 +3467,10 @@ async function openChat(uid){
     }
    }
    let sender={name:m.name||"مستخدم",photo:m.photo||""};
+   /* من الكاش: الاسم القديم لسه في الرسالة، فبنجيب الاسم الحالي من كاش البروفايلات فورًا */
+   if(fromCache&&m.uid){
+    try{const cu=upcGet(m.uid);if(cu&&cu.u&&cu.u.name)sender={...sender,...cu.u};}catch(e){}
+   }
    /* من الكاش: بنستخدم الاسم والصورة المحفوظين مع الرسالة نفسها، من غير أي طلب شبكة */
    if(!fromCache&&m.uid){
     try{
