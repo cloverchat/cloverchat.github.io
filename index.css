@@ -15,21 +15,26 @@
 .m.me a.lp-url{color:#8fd0ff}
 @media (max-width:520px){.m .lp-img{max-height:190px}}
 
-/* ===== loading placeholders (skeleton) — shapes copy the real components ===== */
+/* ===== loading placeholders: plain grey bars ===== */
 .sk-row{display:flex;align-items:center;gap:11px;padding:10px;border-radius:15px;min-height:61px}
 .sk-av{width:41px;height:41px;flex:0 0 41px;border-radius:50%;background:rgba(255,255,255,.07)}
 .sk-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
-.sk-l{height:11px;border-radius:6px;background:rgba(255,255,255,.09)}
+.sk-bar{height:12px;border-radius:6px;background:rgba(255,255,255,.09)}
+.sk-bar2{height:9px;border-radius:5px;background:rgba(255,255,255,.06)}
 .sk-l1{width:46%}
-.sk-l2{height:9px;border-radius:5px;background:rgba(255,255,255,.06);width:62%}
+.sk-l2{width:62%}
 .sk-line{display:flex;width:100%;direction:ltr;align-items:flex-end;gap:9px}
 .sk-line.mine{justify-content:flex-end}
-.sk-bub{height:42px;width:min(58%,320px);border-radius:19px 19px 19px 6px;background:linear-gradient(145deg,#20383d,#1a3035);border:1px solid rgba(255,255,255,.035)}
-.sk-line.mine .sk-bub{width:min(46%,260px);border-radius:19px 19px 6px 19px}
+.sk-stack{display:flex;flex-direction:column;gap:8px;width:min(58%,320px)}
+.sk-line.mine .sk-stack{width:min(46%,260px);align-items:flex-end}
+.sk-line.mine .sk-bar{width:100%}
+.sk-line .sk-bar:first-child{width:100%}
+.sk-line .sk-bar:last-child{width:64%}
+.sk-line.mine .sk-bar:last-child{width:52%}
 .sk-field{height:46px;border-radius:14px;background:rgba(255,255,255,.055)}
 .sk-block{height:74px;border-radius:18px;background:rgba(255,255,255,.05)}
 .sk-shim{position:relative;overflow:hidden}
 .sk-shim::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.055),transparent);transform:translateX(-100%);animation:sk-shimmer 1.25s ease-in-out infinite}
 @keyframes sk-shimmer{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.sk-shim::after{animation:none;display:none}}
-@media (max-width:760px){.sk-row{min-height:57px}.sk-av{width:38px;height:38px;flex-basis:38px}.sk-bub{height:38px}.sk-field{height:44px}}
+@media (max-width:760px){.sk-row{min-height:57px}.sk-av{width:38px;height:38px;flex-basis:38px}.sk-stack{width:min(62%,280px)}.sk-field{height:44px}}
