@@ -47,3 +47,6 @@
 @media (max-width:760px){#msgs .sk-msg .sk-mav{width:27px;height:27px;flex-basis:27px}}
 /* صف Clover AI: كارت row_ai_bg زي التطبيق — fill #1f236e46، راديوس 14dip، ستروك #285b43 */
 #chatList #aiChatRow{background:rgba(35,110,70,.12)!important;border:1px solid #285b43!important;border-radius:14px!important}
+/* أيقونات الصفين المثبتين: الرسمة تملأ دايرة 41px زي أي أفاندار، مش 22px جوه بوكس 41px */
+#chatList .row .av-mark,#chatList .row .ai-avatar{width:41px!important;height:41px!important;flex:none}
+#chatList .row .av-mark svg,#chatList .row .ai-avatar svg{width:41px!important;height:41px!important;display:block}
