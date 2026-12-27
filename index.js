@@ -2264,6 +2264,20 @@ async function healOwnRecord(uid){
   const cur=await db.ref("users/"+uid).once("value");
   const doc=cur.val()||{};
   if(doc.name)return doc;
+  /* السجل من غير اسم: بنعرض اسم الحساب فورًا بدل ما نستنى قراءة الغرفة العامة
+     وكل محادثات المستخدم و40 سجل رسايل قبل أي عرض. التكميل الكامل بيكمّل في
+     الخلفية، ولو لقى اسم أحسن بيكتبه ويحدّث الشاشة. */
+  const quick=String((me&&me.displayName)||"").trim();
+  if(quick){
+   healOwnRecordDeep(uid,doc).catch(()=>{});
+   return {...doc,name:quick,photo:doc.photo||(me&&me.photoURL)||""};
+  }
+  return await healOwnRecordDeep(uid,doc);
+ }catch(e){console.warn("تعذر تجهيز سجل المستخدم",e);return null;}
+}
+async function healOwnRecordDeep(uid,doc){
+ try{
+  if(!doc){const cur=await db.ref("users/"+uid).once("value");doc=cur.val()||{};if(doc.name)return doc;}
   let best={t:-1,name:"",photo:""};
   const consider=m=>{
    if(!m||m.uid!==uid)return;
@@ -2286,6 +2300,11 @@ async function healOwnRecord(uid){
   if(!doc.photo&&photo)patch.photo=photo;
   /* update مش set: بنكمّل الناقص ومبنمسحش أي حاجة موجودة */
   await db.ref("users/"+uid).update(patch);
+  try{
+   if(me&&me.uid===uid&&typeof prof==="object"&&prof){prof={...prof,...patch};}
+   if(typeof patchUserEverywhere==="function")patchUserEverywhere(uid,{...doc,...patch});
+   if(typeof tabAvatar==="function")tabAvatar();
+  }catch(e){}
   return {...doc,...patch};
  }catch(e){console.warn("تعذر تجهيز سجل المستخدم",e);return null;}
 }
