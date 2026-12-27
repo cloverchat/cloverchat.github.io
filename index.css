@@ -61,8 +61,8 @@
 .msgs .message-line.mine .m .tick-sent,.msgs .message-line.mine .m .tick-dlv{color:rgb(5,60,46)!important}
 .msgs .message-line.mine .m .tick-read{color:#cfe8ff!important}
 .message-line.mine .msg-time{color:rgba(226,255,243,.72)!important;opacity:1!important}
-.msgs .message-line.mine .m .tick-sent,.msgs .message-line.mine .m .tick-dlv{color:#e2fff3!important}
-.msgs .message-line.mine .m .tick-read{color:#a8e9ff!important}
+.msgs .message-line.mine .m .tick-sent,.msgs .message-line.mine .m .tick-dlv{color:#cdd3d1!important}
+.msgs .message-line.mine .m .tick-read{color:#53bdeb!important}
 @media(max-width:760px){#app.app,.app{grid-template-columns:minmax(0,1fr)!important}}
 #app.app>.side{min-width:0!important}
 .user-view-overlay{padding-top:calc(96px + env(safe-area-inset-top))!important}
