@@ -37,7 +37,7 @@
 <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/Tajawal-Regular.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/Tajawal-Bold.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/Tajawal-ExtraBold.woff2" crossorigin>
-<link rel="stylesheet" href="./index.css?v=20261227-87">
+<link rel="stylesheet" href="./index.css?v=20261227-88">
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -117,9 +117,9 @@ UsdaDuP4ay8R0XvV8td0jyfrLm8Hx8d944J6k+65/+JOH+iW6iCRMRMTevIeSNL5Vq/myVX1eWBvjOlY
 <h2>أنشئ ملفك الشخصي</h2>
 <p class="muted small">خطوة بسيطة وتكون جاهز للدردشة.</p>
 <label class="field-label" for="suName">اسم العرض</label>
-<input id="suName" maxlength="30" placeholder="اكتب اسمك" autocomplete="name">
+<input id="suName" maxlength="30" placeholder="اكتب اسمك" autocomplete="nickname">
 <label class="field-label" for="suUser">اسم المستخدم</label>
-<input id="suUser" maxlength="20" dir="ltr" placeholder="username" autocomplete="username" autocapitalize="none" spellcheck="false">
+<input id="suUser" maxlength="20" dir="ltr" placeholder="username" autocomplete="off" autocapitalize="none" spellcheck="false">
 <p class="muted small">اسم المستخدم فريد، وتقدر تغيّره من ملفك لاحقًا.</p>
 <button id="suBtn" class="btn primary-btn" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check" aria-hidden="true" class="lucide lucide-check"><path d="M20 6 9 17l-5-5"></path></svg>إنشاء الحساب</button>
 <button id="suOut" class="btn ghost" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="log-out" aria-hidden="true" class="lucide lucide-log-out"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg>تسجيل الخروج</button>
@@ -132,7 +132,7 @@ UsdaDuP4ay8R0XvV8td0jyfrLm8Hx8d944J6k+65/+JOH+iW6iCRMRMTevIeSNL5Vq/myVX1eWBvjOlY
 <h2>اختر اسم المستخدم</h2>
 <p class="muted small" id="unWho">حسابك</p>
 <label class="field-label" for="unUser">اسم المستخدم</label>
-<input id="unUser" maxlength="20" dir="ltr" placeholder="username" autocomplete="username" autocapitalize="none" spellcheck="false">
+<input id="unUser" maxlength="20" dir="ltr" placeholder="username" autocomplete="off" autocapitalize="none" spellcheck="false">
 <p class="muted small">اسم المستخدم فريد، وتقدر تغيّره من ملفك لاحقًا.</p>
 <button id="unBtn" class="btn primary-btn" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check" aria-hidden="true" class="lucide lucide-check"><path d="M20 6 9 17l-5-5"></path></svg>حفظ ومتابعة</button>
 <button id="unOut" class="btn ghost" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="log-out" aria-hidden="true" class="lucide lucide-log-out"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg>تسجيل الخروج</button>
@@ -164,7 +164,7 @@ KCgCACQYNAAAwATLKJVnBSHOannKaXBrwa9QSHx+ZX1XdXzfcLwafNLJK9f6ImrPd+I/Ss4zvV6XfqNV
 </div>
 <div class="search-wrap">
 <span class="apic" data-apic="ic_search" aria-hidden="true"></span>
-<input id="findIn" dir="ltr" placeholder="ابحث عن مستخدم..." aria-label="البحث عن مستخدم" autocomplete="off" autocapitalize="none" spellcheck="false">
+<input id="findIn" type="search" dir="ltr" placeholder="ابحث عن مستخدم..." aria-label="البحث عن مستخدم" autocomplete="off" autocapitalize="none" spellcheck="false">
 </div>
 
 <div id="chatList" class="list" role="list" aria-label="المحادثات"><div class="sk-row" aria-hidden="true"><div class="sk-av sk-shim"></div><div class="sk-tx"><div class="sk-bar sk-l1 sk-shim"></div><div class="sk-bar sk-bar2 sk-l2 sk-shim"></div></div></div><div class="sk-row" aria-hidden="true"><div class="sk-av sk-shim"></div><div class="sk-tx"><div class="sk-bar sk-l1 sk-shim"></div><div class="sk-bar sk-bar2 sk-l2 sk-shim"></div></div></div><div class="sk-row" aria-hidden="true"><div class="sk-av sk-shim"></div><div class="sk-tx"><div class="sk-bar sk-l1 sk-shim"></div><div class="sk-bar sk-bar2 sk-l2 sk-shim"></div></div></div><div class="sk-row" aria-hidden="true"><div class="sk-av sk-shim"></div><div class="sk-tx"><div class="sk-bar sk-l1 sk-shim"></div><div class="sk-bar sk-bar2 sk-l2 sk-shim"></div></div></div><div class="sk-row" aria-hidden="true"><div class="sk-av sk-shim"></div><div class="sk-tx"><div class="sk-bar sk-l1 sk-shim"></div><div class="sk-bar sk-bar2 sk-l2 sk-shim"></div></div></div><div class="sk-row" aria-hidden="true"><div class="sk-av sk-shim"></div><div class="sk-tx"><div class="sk-bar sk-l1 sk-shim"></div><div class="sk-bar sk-bar2 sk-l2 sk-shim"></div></div></div>
@@ -202,7 +202,7 @@ KCgCACQYNAAAwATLKJVnBSHOannKaXBrwa9QSHx+ZX1XdXzfcLwafNLJK9f6ImrPd+I/Ss4zvV6XfqNV
 <button id="imgBtn" type="button" class="icon-btn attach-btn" title="إرفاق صورة" aria-label="إرفاق صورة"><span class="apic" data-apic="ic_image" aria-hidden="true"></span></button>
 <input id="imgIn" type="file" accept="image/*" hidden aria-label="اختيار صورة">
 <label class="sr-only" for="msgIn">اكتب رسالتك</label>
-<input id="msgIn" maxlength="500" placeholder="اكتب رسالتك هنا..." aria-label="اكتب رسالتك" autocomplete="off">
+<input id="msgIn" type="search" maxlength="500" placeholder="اكتب رسالتك هنا..." aria-label="اكتب رسالتك" autocomplete="off">
 <button class="send-btn" type="submit" title="إرسال" aria-label="إرسال"><span class="apic" data-apic="ic_send" aria-hidden="true"></span></button>
 </form>
 </div>
@@ -263,11 +263,11 @@ KCgCACQYNAAAwATLKJVnBSHOannKaXBrwa9QSHx+ZX1XdXzfcLwafNLJK9f6ImrPd+I/Ss4zvV6XfqNV
 </div>
 <input id="pPhotoIn" type="file" accept="image/*" hidden aria-label="اختيار صورة الملف الشخصي">
 <label class="field-label" for="pName">الاسم</label>
-<input id="pName" maxlength="30" placeholder="اسمك" autocomplete="name">
+<input id="pName" maxlength="30" placeholder="اسمك" autocomplete="nickname">
 <label class="field-label" for="pUserIn">اسم المستخدم</label>
-<input id="pUserIn" dir="ltr" maxlength="20" placeholder="username" autocomplete="username" autocapitalize="none" spellcheck="false">
+<input id="pUserIn" dir="ltr" maxlength="20" placeholder="username" autocomplete="off" autocapitalize="none" spellcheck="false">
 <label class="field-label" for="pBio">نبذة عنك</label>
-<textarea id="pBio" maxlength="120" rows="3" placeholder="اكتب نبذة قصيرة عنك..."></textarea>
+<textarea id="pBio" maxlength="120" rows="3" placeholder="اكتب نبذة قصيرة عنك..." autocomplete="off"></textarea>
 <button id="pSave" class="btn primary-btn" type="button"><span class="apic" data-apic="ic_save" aria-hidden="true"></span>حفظ التغييرات</button>
 </div>
 </div>
