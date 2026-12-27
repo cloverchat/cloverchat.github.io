@@ -272,26 +272,33 @@
     }
 
     try {
-      /* A message that is only a URL is rendered by the app as a card with the
-         URL hidden. Put the readable, clickable URL back and replace that card. */
+      /* 1. URLs already visible as text in the message stay exactly where they
+            are; just make sure they are marked and remembered. */
+      var links = box.querySelectorAll('a[href^="http"]');
+      for (var j = 0; j < links.length; j++) {
+        var a = links[j];
+        if (a.closest(".lp-card, .lp-card-mini, .wa-card, .wa-card-yt, .reply-quote")) continue;
+        if (!isUrlLike(a.textContent)) continue;
+        if (!a.classList.contains("lp-url")) a.classList.add("lp-url");
+        push(a.getAttribute("href") || "");
+      }
+
+      /* 2. A message that is only a URL is rendered by the app as a card with the
+            URL hidden. Put the readable, clickable URL back in its place, then
+            build the real card below it. If the URL is already visible as text,
+            the app's card is dropped so it is not shown twice. */
       var oldCards = box.querySelectorAll("a.wa-card, a.wa-card-yt");
       for (var i = 0; i < oldCards.length; i++) {
         var card = oldCards[i];
         var href = card.getAttribute("href") || "";
-        var anchor = makeUrlAnchor(href);
-        if (card.parentNode) card.parentNode.replaceChild(anchor, card);
-        push(href);
-      }
-
-      if (!oldCards.length) {
-        var links = box.querySelectorAll('a[href^="http"]');
-        for (var j = 0; j < links.length; j++) {
-          var a = links[j];
-          if (a.closest(".lp-card, .lp-card-mini, .wa-card, .wa-card-yt, .reply-quote")) continue;
-          if (!isUrlLike(a.textContent)) continue;
-          if (!a.classList.contains("lp-url")) a.classList.add("lp-url");
-          push(a.getAttribute("href") || "");
+        var key = normUrl(href);
+        if (key && !seen[key]) {
+          var anchor = makeUrlAnchor(href);
+          if (card.parentNode) card.parentNode.replaceChild(anchor, card);
+        } else if (card.parentNode) {
+          card.parentNode.removeChild(card);
         }
+        push(href);
       }
 
       for (var n = 0; n < urls.length; n++) renderCard(box, urls[n]);
