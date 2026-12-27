@@ -3330,11 +3330,7 @@ async function openChat(uid){
   /* الرسائل المستنية في الطابور بتتعرض في المحادثة وهي مستنية، وبتفضل بعد أي إعادة تحميل */
   echoMessage=(key,val)=>{try{renderQueue=renderQueue.then(()=>renderChatMessage({key:key,val:()=>val},{cache:true})).catch(()=>{});}catch(e){}};
   const roomRef=G?db.ref("chat"):db.ref("chats/"+cur+"/messages");
-  /* كل تاريخ الغرفة بيتحمّل عند الفتح: التطبيق بيعرض المحادثة كاملة، وحد 40
-    كان بيخلي الأقدم مستخبي ورا تمرير ممكن مايوصلش أصلاً. الحد الكبير بيسيب
-    الأقدم للصفحات لما الغرفة تعدّي ألف رسالة. */
- const INITIAL=1000;
- msgRef=roomRef.orderByChild("time").limitToLast(INITIAL);
+  msgRef=roomRef.orderByChild("time").limitToLast(PAGE);
   attachMessages();
   try{
    const queued=outboxAll().filter(it=>it&&it.id&&(G?it.global:(it.chat===cur)));
@@ -3424,7 +3420,7 @@ async function openChat(uid){
   async function renderChatMessage(s,opts){ try{ return await renderChatMessageInner(s,opts); }catch(__renderErr){ console.warn("تخطي رسالة تعذر رسمها",__renderErr); } } async function renderChatMessageInner(s,opts){
    if(!stillOpen())return;
    const fromCache=!!(opts&&opts.cache);
-   const m=s.val();if(!m)return;   /* رسائل قديمة من غير uid بتتعرض كمان، مش تتخطى */ try{m.uid=String(m.uid||"");m.time=Number(m.time)||0;m.text=m.text==null?"":String(m.text);m.image=m.image==null?"":String(m.image);m.photo=m.photo==null?"":String(m.photo);m.name=m.name==null?"":String(m.name);m.replyTo=(m.replyTo&&typeof m.replyTo==="object")?m.replyTo:null;m.dlv=Number(m.dlv)||0;m.rd=Number(m.rd)||0;}catch(__e){}
+   const m=s.val();if(!m||!m.uid)return; try{m.uid=String(m.uid);m.time=Number(m.time)||0;m.text=m.text==null?"":String(m.text);m.image=m.image==null?"":String(m.image);m.photo=m.photo==null?"":String(m.photo);m.name=m.name==null?"":String(m.name);m.replyTo=(m.replyTo&&typeof m.replyTo==="object")?m.replyTo:null;m.dlv=Number(m.dlv)||0;m.rd=Number(m.rd)||0;}catch(__e){}
    const mine=m.uid===me.uid;
    if(!mine){
     touchChatRead(cur);
@@ -3438,7 +3434,7 @@ async function openChat(uid){
    }
    let sender={name:m.name||"مستخدم",photo:m.photo||""};
    /* من الكاش: بنستخدم الاسم والصورة المحفوظين مع الرسالة نفسها، من غير أي طلب شبكة */
-   if(!fromCache&&m.uid){
+   if(!fromCache){
     try{
      watchMessageProfile(m.uid);
      sender={...sender,...(mine?(prof||{}):await getUser(m.uid))};
