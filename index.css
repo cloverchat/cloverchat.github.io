@@ -55,3 +55,4 @@
 .cc-dialog-btn.danger{color:#ff9999;background:rgba(255,85,85,.1);border:1px solid rgba(255,100,100,.2)}
 .cc-dialog-btn.danger:hover{background:rgba(255,85,85,.16)}
 @media (min-width:1024px){#app.app:has(#settingsPage:not([hidden])) .side{display:none!important}#app.app:has(#settingsPage:not([hidden])) #chatPane{grid-column:1!important}.tabbar{left:auto!important;right:10px!important;transform:none!important;width:calc(clamp(300px,26vw,380px) - 20px)!important;max-width:none!important;margin:0!important}}
+.cc-dialog-btn.danger:focus,.cc-dialog-btn.danger:focus-visible{outline-color:#ff9999}
