@@ -3442,7 +3442,7 @@ async function openChat(uid){
   },3000);
   /* كل رسائل المحادثة بتتحمّل مرة واحدة عند الفتح: طلب واحد من غير حد ولا صفحات،
      والترتيب بالوقت هنا في الصفحة، والعرض بيقف على آخر رسالة. */
-  let renderQueue=Promise.resolve(),pinned=true,initialDone=false,initialTimer=null,pinFrame=0;
+  let renderQueue=Promise.resolve(),pinned=true,initialDone=false,initialTimer=null,pinFrame=0,firstPaintDone=false,windowCount=0,pendingShift=false;
   const seen=new Set(),order=[];
   /* زي واتساب: آخر صفحة رسائل بس عند الفتح، والأقدم بتتجاب لما يوصل لفوق */
   const PAGE=40;
@@ -3552,6 +3552,10 @@ async function openChat(uid){
     }
     seen.add(s.key);
     cacheRemember(s.key,s.val());
+    windowCount++;
+    /* النافذة امتلت: الرسالة الجاية هتزقّ الأقدم برة النافذة (child_removed)
+       من غير ما تكون اتمسحت، فمش محتاجين نسأل السيرفر عليها. */
+    if(windowCount>INITIAL){windowCount=INITIAL;pendingShift=true;}
     gotMessage=true;
     clearTimeout(msgStatusTimer);
     if(msgStatus.isConnected)msgStatus.remove();
@@ -3575,8 +3579,10 @@ async function openChat(uid){
    msgRef.on("child_removed",s=>{
     if(!stillOpen())return;
     const goneKey=s.key;
-    /* الرسالة ممكن تخرج من نافذة آخر صفحة لما تيجي رسالة جديدة: مش اتمسحت.
-       بنسأل عليها مرة واحدة، وبنشيلها من الشاشة بس لو اتمسحت فعلًا. */
+    /* خرجت من النافذة لأن رسالة جديدة زقّتها: مش اتمسحت، وبتفضل على الشاشة
+       من غير ما نسأل السيرفر (كان بيبقى قراءة زيادة مع كل رسالة جديدة). */
+    if(pendingShift){pendingShift=false;return;}
+    /* مسح حقيقي: بنسأل عليها مرة واحدة، وبنشيلها من الشاشة بس لو اتمسحت فعلًا. */
     roomRef.child(goneKey).once("value").then(sn=>{
      if(sn.val())return;
      if(!stillOpen())return;
@@ -3591,10 +3597,10 @@ async function openChat(uid){
   /* الرسائل المستنية في الطابور بتتعرض في المحادثة وهي مستنية، وبتفضل بعد أي إعادة تحميل */
   echoMessage=(key,val)=>{try{renderQueue=renderQueue.then(()=>renderChatMessage({key:key,val:()=>val},{cache:true})).catch(()=>{});}catch(e){}};
   const roomRef=G?db.ref("chat"):db.ref("chats/"+cur+"/messages");
-  /* كل تاريخ الغرفة بيتحمّل عند الفتح: التطبيق بيعرض المحادثة كاملة، وحد 40
-    كان بيخلي الأقدم مستخبي ورا تمرير ممكن مايوصلش أصلاً. الحد الكبير بيسيب
-    الأقدم للصفحات لما الغرفة تعدّي ألف رسالة. */
- const INITIAL=1000;
+  /* أول صفحة بس عند الفتح: آخر 60 رسالة، والباقي بييجي صفحة ورا صفحة لما
+     القارئ يطلع لفوق. قبل كده كان limitToLast(1000) بينزّل كل تاريخ الغرفة
+     مرة واحدة قبل أول رسم. */
+ const INITIAL=60;
  msgRef=roomRef.orderByChild("time").limitToLast(INITIAL);
   attachMessages();
   try{
@@ -3607,10 +3613,19 @@ async function openChat(uid){
     echoMessage(it.id,payload);
    }
   }catch(e){}
+  /* مؤشر خفيف للتاريخ الأقدم، فوق الرسائل، وبيتشال قبل رجوع التمرير لمكانه */
+  let olderStatusEl=null;
+  function olderStatus(on){
+   if(on){
+    if(!olderStatusEl){olderStatusEl=document.createElement("div");olderStatusEl.className="msgs-status muted";olderStatusEl.textContent="جارٍ تحميل رسائل أقدم...";}
+    if(!olderStatusEl.isConnected)box.prepend(olderStatusEl);
+   }else if(olderStatusEl&&olderStatusEl.isConnected){olderStatusEl.remove();}
+  }
   async function loadOlder(){
    if(pagingOlder||noMoreOlder||!stillOpen())return;
    if(!oldestCursor)return;                 /* لسه مفيش صفحة من السيرفر: مفيش مؤشر */
    pagingOlder=true;
+   olderStatus(true);
    const token=chatOpenToken;
    const beforeH=box.scrollHeight,fromTop=box.scrollTop;
    const startAnchor=firstVisible(),startAnchorTop=startAnchor?startAnchor.getBoundingClientRect().top:0;
@@ -3643,6 +3658,7 @@ async function openChat(uid){
     const stuck=oldestCursor&&oldestCursor.v===cursorBefore.v&&oldestCursor.k===cursorBefore.k;
     const keepEl=userAnchor&&userAnchor.isConnected?userAnchor:(startAnchor&&startAnchor.isConnected?startAnchor:null);
     const keepTop=keepEl===userAnchor?userAnchorTop:startAnchorTop;
+    olderStatus(false);
     restoringScroll=true;
     if(keepEl){const d=keepEl.getBoundingClientRect().top-keepTop;if(Math.abs(d)>0.5)box.scrollTop+=d;}
     else box.scrollTop=box.scrollHeight-beforeH+fromTop;
@@ -3663,7 +3679,7 @@ async function openChat(uid){
       loadOlder();
      },wait);
     }
-   }finally{pagingOlder=false;}
+   }finally{pagingOlder=false;olderStatus(false);}
   }
   /* تعبئة الشاشة: بتلف بحد أقصى 5 صفحات */
   async function fillViewport(){
@@ -3817,7 +3833,10 @@ d.append(buildStamp(m,mtime,pendingMsgs.has(s.key)));
 line.dataset.day=dayKeyOf(mtime);line.dataset.time=String(mtime);
 insertMessageLine(line,mtime,s.key);
 refreshDayPills(box);
-if(initialDone&&(pinned||mine))box.scrollTop=box.scrollHeight;
+/* أول رسالة وصلت: بنشيل حجب الرسم فورًا، والباقي بيظهر واحدة ورا التانية */
+if(!firstPaintDone){firstPaintDone=true;box.classList.remove("msgs-loading");}
+/* متابعة القاع: بنفضل على آخر رسالة طول التحميل، ولو القارئ طلع لفوق بنسيبه */
+if(pinned||mine)box.scrollTop=box.scrollHeight;
   }
  }catch(e){if(openId===chatOpenToken){console.error(e);if(!document.querySelectorAll(".message-line").length)toast("تعذر فتح المحادثة");}}
 }
