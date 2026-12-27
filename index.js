@@ -808,6 +808,7 @@ function googleContactsReady(){
  return !!(window.google&&google.accounts&&google.accounts.oauth2&&typeof google.accounts.oauth2.initTokenClient==="function");
 }
 async function waitForGoogleContacts(maxMs){
+ loadGsi().catch(()=>{});
  const start=Date.now();
  while(Date.now()-start<maxMs){
   if(googleContactsReady())return true;
@@ -1308,8 +1309,31 @@ async function handleGoogleOneTap(response){
   toast("فشل تسجيل الدخول باستخدام Google");
  }
 }
+/* مكتبة جوجل (gsi/client، 107 كيلو) بتتحمّل وقت الحاجة بس: شاشة الدخول (عشان
+   الاقتراح التلقائي One Tap) أو مزامنة جهات اتصال جوجل. زائر مسجّل دخول
+   مش بينزّلها خالص. زرار الدخول نفسه مش محتاجها: فايربيز بيفتح النافذة بنفسه. */
+let _gsiLoad=null;
+function loadGsi(){
+ if(window.google&&google.accounts&&google.accounts.id)return Promise.resolve(true);
+ if(_gsiLoad)return _gsiLoad;
+ _gsiLoad=new Promise(res=>{
+  try{
+   const s=document.createElement("script");
+   s.src="https://accounts.google.com/gsi/client";
+   s.async=true;s.defer=true;
+   s.onload=()=>res(!!(window.google&&google.accounts&&google.accounts.id));
+   s.onerror=()=>res(false);
+   document.head.appendChild(s);
+  }catch(e){res(false);}
+ });
+ return _gsiLoad;
+}
 function initGoogleOneTap(){
- if(googleOneTapInitialized||!window.google?.accounts?.id||auth.currentUser)return;
+ if(googleOneTapInitialized||auth.currentUser)return;
+ if(!(window.google&&google.accounts&&google.accounts.id)){
+  loadGsi().then(ok=>{if(ok){try{initGoogleOneTap();}catch(e){}}}).catch(()=>{});
+  return;
+ }
  googleOneTapInitialized=true;
  google.accounts.id.initialize({
   client_id:GOOGLE_CLIENT_ID,
