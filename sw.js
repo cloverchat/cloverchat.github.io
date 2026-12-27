@@ -5,7 +5,7 @@ try{
  importScripts("https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js","https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js");
 }catch(e){}
 
-const CACHE="cloverchat-20261226-10";
+const CACHE="cloverchat-20261227-1";
 /* كاش صور منفصل وثابت الإصدار: صورة نزلت مرة مش بتتنزّل تاني، والكاش محدود العدد */
 const IMG_CACHE="cloverchat-img-v1";
 const IMG_MAX=160;
@@ -14,7 +14,11 @@ const LOGO="https://cloverchat.github.io/assets/images/cloverchat.webp";
  لو الـ sw اتسجّل بـ ?v=136 يبقى الكاش بيحفظ ملفات 136 بالظبط. */
 const V=(()=>{try{return (new URL(self.location.href)).searchParams.get("v")||"";}catch(e){return "";}})();
 const withV=u=>V?(u+"?v="+V):u;
-const SHELL=["./","./index.html",withV("./index.css"),withV("./index.js"),withV("./store.js"),"./assets/images/cloverchat.webp","./assets/fonts/Tajawal-Regular.ttf","./assets/fonts/Tajawal-Bold.ttf","./assets/fonts/Tajawal-ExtraBold.ttf"];
+/* القائمة كانت بتبني عناوين بإصدار الـsw (?v=20261220-520) بينما الصفحة بتطلب
+   index.css?v=20261226-51 و index.js?v=...، فالصفحة كانت بتنزّل الشيل كله مرتين
+   في أول زيارة (~240 كيلو زيادة). الشيل بيتحفظ من طلبات الصفحة نفسها في handler
+   الـfetch تحت، فمحتاجين هنا بس صفحة الأوفلاين واللوجو. */
+const SHELL=["./index.html","./assets/images/cloverchat.webp"];
 self.addEventListener("install",e=>{
  e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>null)))).then(()=>self.skipWaiting()));
 });
