@@ -18,7 +18,7 @@ function SZ(u,px){var s=String(u||"");if(!s)return s;if(!/(^|\/\/)(lh\d+\.)?goog
   login.hidden=true;app.hidden=false;
   /* الشيل مش تفاعلي: أي ضغطة قبل ما الجلسة تتأكد هتلاقي me فاضي */
   app.style.pointerEvents="none";
-  window.__shellPaint=Math.round(performance.now());
+  window.__shellPaint=Math.round(performance.now());try{var fo=new MutationObserver(function(){if(document.querySelector("#chatList .row")){window.__firstRow=Math.round(performance.now());fo.disconnect();}});fo.observe(document.getElementById("chatList")||document.body,{childList:true,subtree:true});}catch(e){}
   firebase.auth().onAuthStateChanged(function(u){
    try{
     app.style.pointerEvents="";
