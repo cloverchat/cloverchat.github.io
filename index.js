@@ -4199,9 +4199,25 @@ $("pSave").onclick=async()=>{
    up.username=nu;
   }
   await db.ref("users/"+me.uid).update(up);
-  if(up.username&&old)await db.ref("usernames/"+old).remove();
+  /* الاسم القديم بيتشال بس لو لسه بيشاور على الحساب ده، عشان ما نمسحش حجز حد تاني */
+  if(up.username&&old){
+   try{
+    const o=await db.ref("usernames/"+old).once("value");
+    if(String(o.val()||"")===me.uid)await db.ref("usernames/"+old).remove();
+   }catch(e){}
+  }
+  /* نفس الاسم في المخزن التاني (Realtime Database) لو الحساب ليه سجل هناك */
+  if(up.username){
+   try{
+    const rs=await firebase.database().ref("users/"+me.uid).once("value");
+    if(rs.exists())await firebase.database().ref("users/"+me.uid+"/username").set(up.username);
+   }catch(e){}
+  }
   prof={...prof,...up};cache[me.uid]={uid:me.uid,...prof};
+  try{upcPut(me.uid,{...prof});}catch(e){}
   const avatar=$("meAv");if(avatar)avatar.src=prof.photo||initialAvatar(prof.name,64);
+  /* الاسم الجديد يبان في السطر فورًا بدل ما يحتاج إعادة تحميل */
+  try{fillMeLine();}catch(e){}
   $("modal").hidden=true;toast("تم الحفظ ✅");
  }catch(e){
   if(claimedUsername)await db.ref("usernames/"+nu).transaction(v=>v===me?.uid?null:v).catch(()=>{});
