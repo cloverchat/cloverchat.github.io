@@ -2647,3 +2647,16 @@ body.kb-open #app.app{
   #settingsPage .set-logout,
   #settingsPage .linked-title{max-width:760px;margin-inline:auto}
 }
+
+/* ===== 11) أزرار الرسالة على الشاشات الكبيرة: جنب الفقاعة زي الموبايل =====
+   الشيت القديم كان بيحطها position:absolute على مقاس ماركب أقدم، فكانت بتطلع بره
+   الشاشة أو بعيد عن الفقاعة فوق 761. نفس قواعد الموبايل بالظبط. */
+@media (min-width:761px){
+  .msgs .message-line .message-actions{display:flex!important;position:static!important;flex-direction:column!important;gap:6px!important;margin:0 9px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;align-self:flex-end;width:auto!important}
+  .msgs .message-line .message-actions button{display:grid!important;place-items:center!important;padding:0!important;flex:none!important}
+  .msgs .message-line .message-actions .reply-btn{width:30px!important;height:30px!important;border-radius:50%!important;background:rgba(255,255,255,.043)!important;border:1px solid rgba(255,255,255,.094)!important;color:#70dca8!important}
+  .msgs .message-line .message-actions .delete-btn{width:34px!important;height:34px!important;border-radius:50%!important;background:rgba(255,85,85,.1)!important;border:1px solid rgba(255,100,100,.2)!important;color:#ffd7d7!important}
+  .msgs .message-line .message-actions .apic{width:15px!important;height:15px!important;display:block!important}
+  .msgs .message-line .message-actions .delete-btn .apic{width:16px!important;height:16px!important}
+  .msgs .message-line .message-actions .apic svg{width:100%!important;height:100%!important;display:block}
+}
