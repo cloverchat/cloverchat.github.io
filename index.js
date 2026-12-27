@@ -3424,7 +3424,7 @@ async function openChat(uid){
   async function renderChatMessage(s,opts){ try{ return await renderChatMessageInner(s,opts); }catch(__renderErr){ console.warn("تخطي رسالة تعذر رسمها",__renderErr); } } async function renderChatMessageInner(s,opts){
    if(!stillOpen())return;
    const fromCache=!!(opts&&opts.cache);
-   const m=s.val();if(!m||!m.uid)return; try{m.uid=String(m.uid);m.time=Number(m.time)||0;m.text=m.text==null?"":String(m.text);m.image=m.image==null?"":String(m.image);m.photo=m.photo==null?"":String(m.photo);m.name=m.name==null?"":String(m.name);m.replyTo=(m.replyTo&&typeof m.replyTo==="object")?m.replyTo:null;m.dlv=Number(m.dlv)||0;m.rd=Number(m.rd)||0;}catch(__e){}
+   const m=s.val();if(!m)return;   /* رسائل قديمة من غير uid بتتعرض كمان، مش تتخطى */ try{m.uid=String(m.uid||"");m.time=Number(m.time)||0;m.text=m.text==null?"":String(m.text);m.image=m.image==null?"":String(m.image);m.photo=m.photo==null?"":String(m.photo);m.name=m.name==null?"":String(m.name);m.replyTo=(m.replyTo&&typeof m.replyTo==="object")?m.replyTo:null;m.dlv=Number(m.dlv)||0;m.rd=Number(m.rd)||0;}catch(__e){}
    const mine=m.uid===me.uid;
    if(!mine){
     touchChatRead(cur);
@@ -3438,7 +3438,7 @@ async function openChat(uid){
    }
    let sender={name:m.name||"مستخدم",photo:m.photo||""};
    /* من الكاش: بنستخدم الاسم والصورة المحفوظين مع الرسالة نفسها، من غير أي طلب شبكة */
-   if(!fromCache){
+   if(!fromCache&&m.uid){
     try{
      watchMessageProfile(m.uid);
      sender={...sender,...(mine?(prof||{}):await getUser(m.uid))};
