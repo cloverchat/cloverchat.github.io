@@ -2327,11 +2327,20 @@ async function boot(){
  /* آخر رقم اتحفظ على الجهاز: بيتعرض فورًا، والنداء بيصحّحه في الخلفية.
     لو مفيش حاجة محفوظة بنستنى الرد الأول زي الأول، وبعدها بنحفظه. */
  myPhone=phoneCached(uid);
- if(myPhone){
-  (async()=>{try{const p=await api("/phone/me",{idToken:await me.getIdToken()});const ph=p.phone||"";if(ph!==myPhone){myPhone=ph;phoneRemember(uid,ph);try{renderLinked();}catch(e){}}}catch(e){console.warn("Phone lookup failed",e);}})();
- }else{
-  try{const p=await api("/phone/me",{idToken:await me.getIdToken()});myPhone=p.phone||"";phoneRemember(uid,myPhone);}catch(e){console.warn("Phone lookup failed",e);}
- }
+ /* رقم الحساب مش بيوقف الصفحة خلاص: الشيل بيترسم باللي متحفظ (أو بمن غير رقم)،
+    والنداء بيرجع في الخلفية ويصحّح الرقم ويرسم الحسابات المرتبطة. قبل كده، أول
+    تحميل على جهاز مالوش رقم متحفظ كان بيستنى النداء ده قبل ما يعرض أي حاجة. */
+ (async()=>{
+  try{
+   const p=await api("/phone/me",{idToken:await me.getIdToken()});
+   const ph=p.phone||"";
+   if(ph!==myPhone){
+    myPhone=ph;phoneRemember(uid,ph);
+    try{acctUpsert({uid:uid,phone:ph});}catch(e){}
+    try{renderLinked();}catch(e){}
+   }
+  }catch(e){console.warn("Phone lookup failed",e);}
+ })();
  acctMigrateKeys(uid);
  acctUpsert({uid:uid,inst:(instFor(uid)||ACTIVE_INST),email:me.email||"",
   name:(healed&&healed.name)||me.displayName||"",phone:myPhone,photo:(healed&&healed.photo)||me.photoURL||"",
