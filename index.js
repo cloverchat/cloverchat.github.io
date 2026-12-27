@@ -3469,7 +3469,7 @@ async function openChat(uid){
    let sender={name:m.name||"مستخدم",photo:m.photo||""};
    /* من الكاش: الاسم القديم لسه في الرسالة، فبنجيب الاسم الحالي من كاش البروفايلات فورًا */
    if(fromCache&&m.uid){
-    try{const cu=upcGet(m.uid);if(cu&&cu.u&&cu.u.name)sender={...sender,...cu.u};}catch(e){}
+    try{const cu=upcGet(m.uid);if(cu&&cu.name)sender={...sender,...cu};}catch(e){}
    }
    /* من الكاش: بنستخدم الاسم والصورة المحفوظين مع الرسالة نفسها، من غير أي طلب شبكة */
    if(!fromCache&&m.uid){
