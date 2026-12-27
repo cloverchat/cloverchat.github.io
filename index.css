@@ -66,5 +66,6 @@
 @media(max-width:760px){#app.app,.app{grid-template-columns:minmax(0,1fr)!important}}
 #app.app>.side{min-width:0!important}
 .user-view-overlay{padding-top:calc(96px + env(safe-area-inset-top))!important}
-#app.app.open:not(.contacts-mode):not(:has(#settingsPage:not([hidden]))) .user-view-overlay{padding-top:20px!important}
+body:has(#app.app.open:not(.contacts-mode)) .user-view-overlay{padding-top:20px!important}
+body:has(#app.app.open:not(.contacts-mode):has(#settingsPage:not([hidden]))) .user-view-overlay{padding-top:calc(96px + env(safe-area-inset-top))!important}
 .user-view-card{max-height:calc(100dvh - 116px);overflow:auto}
