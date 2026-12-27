@@ -3442,7 +3442,7 @@ async function openChat(uid){
   },3000);
   /* كل رسائل المحادثة بتتحمّل مرة واحدة عند الفتح: طلب واحد من غير حد ولا صفحات،
      والترتيب بالوقت هنا في الصفحة، والعرض بيقف على آخر رسالة. */
-  let renderQueue=Promise.resolve(),pinned=true,initialDone=false,initialTimer=null,pinFrame=0,firstPaintDone=false,windowCount=0,pendingShift=false;
+  let renderQueue=Promise.resolve(),pinned=true,initialDone=false,initialTimer=null,pinFrame=0,firstPaintDone=false,windowCount=0,pendingShift=false,userScrolled=false;
   const seen=new Set(),order=[];
   /* زي واتساب: آخر صفحة رسائل بس عند الفتح، والأقدم بتتجاب لما يوصل لفوق */
   const PAGE=40;
@@ -3492,10 +3492,17 @@ async function openChat(uid){
     if(!stillOpen())return;
     pinned=box.scrollHeight-box.scrollTop-box.clientHeight<120;
     if(pagingOlder&&!restoringScroll){const el=firstVisible();if(el){userAnchor=el;userAnchorTop=el.getBoundingClientRect().top;}}
-    if(initialDone&&box.scrollTop<90&&box.scrollHeight>box.clientHeight+60)loadOlder();
+    if(initialDone&&userScrolled&&box.scrollTop<90&&box.scrollHeight>box.clientHeight+60)loadOlder();
    });
   };
   box.addEventListener("scroll",box._ccScroll,{passive:true});
+  /* الصفحات الأقدم بتتطلب بلفة من المستخدم نفسه: الرسم الأول بيحرّك التمرير
+     لوحده، وكان بيوصل للشرط ويسحب صفحات زيادة عن أول صفحة. */
+  const markUserScroll=()=>{userScrolled=true;};
+  box.addEventListener("wheel",markUserScroll,{passive:true});
+  box.addEventListener("touchmove",markUserScroll,{passive:true});
+  box.addEventListener("pointerdown",markUserScroll,{passive:true});
+  box.addEventListener("keydown",markUserScroll);
   function finishInitial(){
    if(initialDone)return;
    renderQueue.then(()=>{
