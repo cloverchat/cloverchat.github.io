@@ -1009,7 +1009,7 @@ function patchChatRow(chatId,user){
   const row=document.querySelector('.row[data-chat-id="'+String(chatId).replace(/"/g,'')+'"]');
   if(!row||!user)return;
   const nm=row.querySelector("b");if(nm&&user.name)nm.textContent=user.name;
-  const av=row.querySelector("img.av");if(av&&user.photo)av.src=user.photo;
+  const av=row.querySelector("img.av");if(av){av.onerror=()=>{av.onerror=null;av.src=initialAvatar(user.name,44);};av.src=user.photo||initialAvatar(user.name,44);}
  }catch(e){}
 }
 async function getUser(uid,onFresh){
@@ -1039,35 +1039,44 @@ async function getUser(uid,onFresh){
    photo:data.photo||"",
    username:data.username||""
   };
+  /* سجل ناقص: بنكمّل الصورة من Firestore (قراءة متاحة) قبل ما نعرض حرف */
+  if(entry.name&&!entry.photo){
+   try{const alt=await fsProfile(uid);if(alt&&alt.photo)entry.photo=alt.photo;}catch(e){}
+  }
   /* بنخزّن بس البروفايل اللي فيه اسم حقيقي، عشان البديل ما يثبتش في الكاش */
   if(entry.name){cache[uid]=entry;upcPut(uid,entry);}
-  else return {uid,name:DELETED_NAME,photo:"",username:entry.username};
+  else{
+   /* مفيش اسم في السجل: بنجرّب Firestore قبل البديل */
+   let alt=null;
+   try{alt=await fsProfile(uid);}catch(e){}
+   if(alt&&(alt.name||alt.photo)){
+    const fixed={uid,name:alt.name||DELETED_NAME,photo:alt.photo||"",username:alt.username||entry.username||"",bio:alt.bio||""};
+    if(alt.name){cache[uid]=fixed;upcPut(uid,fixed);}
+    return fixed;
+   }
+   return {uid,name:DELETED_NAME,photo:"",username:entry.username};
+  }
  }
  return cache[uid];
 }
 
 function clearMessageProfileWatches(){
- Object.values(profileRefs).forEach(x=>x.ref.off("value",x.handler));
+ Object.values(profileRefs).forEach(x=>{try{if(x.off)x.off();}catch(e){}});
  Object.keys(profileRefs).forEach(uid=>delete profileRefs[uid]);
 }
 
 function watchMessageProfile(uid){
- if(!uid||profileRefs[uid])return;
- const ref=db.ref("users/"+uid);
- const handler=s=>{
-  const data=s.val()||{};
-  const name=data.name||"",photo=data.photo||"";
-  if(!name&&!photo)return;
-  const prev=cache[uid]||{};
-  const current={uid,...data,name:name||realName(prev),photo:photo||prev.photo||"",username:data.username||prev.username||""};
-  cache[uid]=current;
-  if(uid===me?.uid)prof={...(prof||{}),...current};
-  if(photo)document.querySelectorAll(".message-avatar").forEach(av=>{
-   if(av.dataset.avatarUid===uid)av.src=photo;
+ const key=String(uid||"");
+ if(!key||profileRefs[key])return;
+ /* نفس الاشتراك الحيّ بتاع القايمة والرأس: صورة المرسل بتتغيّر في مكانها */
+ const off=profileLive(key,current=>{
+  if(key===me?.uid)prof={...(prof||{}),...current};
+  if(!current.photo)return;
+  document.querySelectorAll(".message-avatar").forEach(av=>{
+   if(av.dataset.avatarUid===key)av.src=current.photo;
   });
- };
- ref.on("value",handler);
- profileRefs[uid]={ref,handler};
+ });
+ profileRefs[key]={off};
 }
 let userViewModal=null;
 /* بطاقة المستخدم بتقرا سجل صاحبها الحالي من الداتابيز قبل ما ترسم.
@@ -1103,13 +1112,19 @@ function userViewPaint(u){
  }
  userViewModal.querySelector("#userViewName").textContent=u.name||"مستخدم";
  userViewModal.querySelector(".user-view-username").textContent=u.username?"@"+u.username:"";
- userViewModal.querySelector(".user-view-bio").textContent=u.bio||"لا توجد نبذة شخصية";
+ userViewModal.querySelector(".user-view-bio").textContent=u.bio||BIO_FALLBACK;
 }
 /* نفس الصورة في كل مكان بيظهر فيه صاحب الحساب: رأس المحادثة، صفوف القايمة
    وجهات الاتصال، وصور الرسايل — عشان ما يبقاش في مكان بيعرض صورة قديمة */
 function patchUserEverywhere(uid,u){
  if(!uid||!u)return;
  const key=String(uid);
+ try{
+  if(me&&String(me.uid)===key){
+   const own=$("meAv");if(own){own.onerror=()=>{own.src=initialAvatar(u.name,64);};own.src=u.photo||initialAvatar(u.name,64);}
+   try{fillMeLine();}catch(e){}
+  }
+ }catch(e){}
  try{
   if(peer&&String(peer.uid)===key){
    peer={...peer,...u};
@@ -1130,6 +1145,70 @@ function patchUserEverywhere(uid,u){
   });
  }catch(e){}
 }
+/* اشتراك حيّ واحد لكل حساب: users/<uid> بيتقرا مرة واحدة لكل uid، وأي تغيير في
+   الاسم أو الصورة أو النبذة بيوصل لكل مكان بيعرضه من غير إعادة تحميل. ده اللي
+   بيخلّي الصورة الجديدة تبان على طول لأي حد فاتح الموقع. */
+const liveProfile=Object.create(null);
+let listProfileOffs=[],peerProfileOff=null;
+function profileLive(uid,fn){
+ const key=String(uid||"");
+ if(!key||key==="__global"||key==="__ai")return function(){};
+ let e=liveProfile[key];
+ if(!e){
+  const subs=new Set();
+  const ref=db.ref("users/"+key);
+  const handler=s=>{
+   const d=s.val();
+   if(!d||typeof d!=="object")return;
+   const prev=cache[key]||{};
+   const cur={uid:key,...d,
+    name:d.name||realName(prev)||"",
+    photo:d.photo==null?(prev.photo||""):String(d.photo),
+    username:d.username||prev.username||"",
+    bio:d.bio==null?(prev.bio||""):String(d.bio)};
+   const changed=cur.name!==(prev.name||"")||cur.photo!==(prev.photo||"")||cur.username!==(prev.username||"")||cur.bio!==(prev.bio||"");
+   cache[key]=cur;
+   if(cur.name)upcPut(key,cur);
+   if(changed){
+    try{patchUserEverywhere(key,cur);}catch(e){}
+    try{if(peer&&String(peer.uid)===key){peer={...peer,...cur};}}catch(e){}
+    try{if(userViewModal&&!userViewModal.hidden&&userViewModal.dataset.uid===key)userViewPaint(cur);}catch(e){}
+   }
+   subs.forEach(f=>{try{f(cur,changed);}catch(e){}});
+  };
+  ref.on("value",handler);
+  e={ref,handler,subs};liveProfile[key]=e;
+ }
+ e.subs.add(fn);
+ return function(){
+  const x=liveProfile[key];if(!x)return;
+  x.subs.delete(fn);
+  if(!x.subs.size){try{x.ref.off("value",x.handler);}catch(e){}delete liveProfile[key];}
+ };
+}
+/* بروفايل بديل من Firestore لو سجل users/<uid> ناقص: نفس القراءة المتاحة،
+   والنتيجة بتتحفظ للجلسة عشان مفيش قراءة متكررة. */
+const fsProfileCache=Object.create(null);
+function fsProfile(uid){
+ const key=String(uid||"");
+ if(!key)return Promise.resolve(null);
+ if(fsProfileCache[key]!==undefined)return Promise.resolve(fsProfileCache[key]);
+ const p=(async()=>{
+  try{
+   const d=await firebase.firestore().collection("users").doc(key).get();
+   if(!d.exists)return null;
+   const v=d.data()||{};
+   const name=String(v.name||v.displayName||"").trim();
+   const photo=String(v.photo||v.photoURL||"").trim();
+   if(!name&&!photo)return null;
+   return {uid:key,name,photo,username:String(v.username||""),bio:String(v.bio||"")};
+  }catch(e){return null;}
+ })();
+ p.then(v=>{fsProfileCache[key]=v;});
+ return p;
+}
+/* سطر النبذة: السجل من غير نبذة بياخد سطر وصفي محايد بدل سطر فاضي */
+const BIO_FALLBACK="عضو في CloverChat";
 function userViewUnwatch(){
  if(!userViewModal||!userViewModal.__watch)return;
  const w=userViewModal.__watch;userViewModal.__watch=null;
@@ -2808,6 +2887,13 @@ function watchList(){
     fragment.append(eh);
    }
    $("chatList").replaceChildren(fragment);
+   /* كل صف بيتابع حسابه حيًّا: صورة أو اسم جديد بيبان في الصف من غير إعادة تحميل */
+   listProfileOffs.forEach(f=>{try{f();}catch(e){}});listProfileOffs=[];
+   resolved.forEach(({item,user})=>{
+    const key=String(item.with||user.uid||"");
+    if(!key)return;
+    listProfileOffs.push(profileLive(key,cur=>{try{patchChatRow(item.id,cur);}catch(e){}}));
+   });
    if(spinEl)spinEl.hidden=true;
    fillMeLine();
    updateTabBadge();
@@ -3321,6 +3407,13 @@ async function openChat(uid){
   $("peerAv").src=peer.photo||initialAvatar(peer.name,90);$("peerAv").onerror=()=>{$("peerAv").src=initialAvatar(peer.name,90);};
   $("peerAv").style.cursor=G?"default":"pointer";$("peerName").style.cursor=G?"default":"pointer";
   $("peerAv").onclick=()=>{if(!G)showUserProfile(peer.uid);};$("peerName").onclick=()=>{if(!G)showUserProfile(peer.uid);};
+  /* رأس المحادثة بيتابع الطرف التاني حيًّا */
+  if(peerProfileOff){try{peerProfileOff();}catch(e){}peerProfileOff=null;}
+  if(!G&&peer&&peer.uid)peerProfileOff=profileLive(peer.uid,cur=>{
+   if(cur.name)$("peerName").textContent=cur.name;
+   $("peerUser").textContent=cur.username?"@"+cur.username:"";
+   const a=$("peerAv");if(a){a.onerror=()=>{a.src=initialAvatar(cur.name,90);};a.src=cur.photo||initialAvatar(cur.name,90);}
+  });
   $("chatMenuBtn").onclick=(e)=>{e.stopPropagation();const m=$("chatMenu");if(m)m.hidden=!m.hidden;};
   $("chatInfoBtn").onclick=()=>{const m=$("chatMenu");if(m)m.hidden=true;if(!G)showUserProfile(peer.uid);};
   if(!window.__chatMenuOutside){window.__chatMenuOutside=true;document.addEventListener("click",()=>{const m=$("chatMenu");if(m)m.hidden=true;});}
