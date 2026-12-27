@@ -57,3 +57,6 @@
 @media (min-width:1024px){#app.app:has(#settingsPage:not([hidden])) .side{display:none!important}#app.app:has(#settingsPage:not([hidden])) #chatPane{grid-column:1!important}.tabbar{left:auto!important;right:10px!important;transform:none!important;width:calc(clamp(300px,26vw,380px) - 20px)!important;max-width:none!important;margin:0!important}}
 .cc-dialog-btn.danger:focus,.cc-dialog-btn.danger:focus-visible{outline-color:#ff9999}
 .msgs .message-line .m a:not(.wa-card):not(.lp-card){color:#8fd0ff!important}
+.message-line.mine .msg-time{opacity:1!important;color:rgb(5,60,46)!important}
+.msgs .message-line.mine .m .tick-sent,.msgs .message-line.mine .m .tick-dlv{color:rgb(5,60,46)!important}
+.msgs .message-line.mine .m .tick-read{color:#cfe8ff!important}
