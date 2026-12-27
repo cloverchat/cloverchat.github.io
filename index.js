@@ -81,7 +81,7 @@ function chatListSkeleton(){const e=$("chatList");if(!e)return;const sp=$("listS
 
 ;(()=>{const e=$("findIn");if(!e)return;e.addEventListener("focus",()=>{if($("room")&&!$("room").hidden||$("contactsPage")&&!$("contactsPage").hidden||$("settingsPage")&&!$("settingsPage").hidden)return;setViewHash("#search/"+encodeURIComponent(e.value||""))});e.addEventListener("input",()=>{if(e.value){const t="#search/"+encodeURIComponent(e.value);setViewHash(t,0===String(location.hash||"").indexOf("#search"))}else if(0===String(location.hash||"").indexOf("#search"))setViewHash("#chats",!0)})})();
 document.addEventListener("keydown",e=>{if("Escape"===e.key&&$("modal")&&!$("modal").hidden&&$("modal").classList.contains("profile-open")){e.preventDefault(),e.stopImmediatePropagation(),closeProfile()}},!0);
-/* app sign-in: on an app handoff URL (?app=1) the site shows its normal sign-in screen,
+/* app sign-in: on an app handoff URL (?app=1) the site shows its own sign-in screen,
    and each method signs in on a throwaway instance so the browser's own account is untouched */
 (function(){
   if(!APP_HANDOFF) return;
@@ -134,15 +134,28 @@ document.addEventListener("keydown",e=>{if("Escape"===e.key&&$("modal")&&!$("mod
       await finish(a);
     }catch(e){ msg((e&&e.message)||"فشل التحقق"); }
   }
+  function showLogin(){ try{ show("login"); }catch(e){} }
   function wire(){
     var g=document.getElementById("googleBtn"), h=document.getElementById("githubBtn"),
         t=document.getElementById("telegramBtn"), c=document.getElementById("codeBtn");
     if(!g||!h||!t) return false;
-    try{ show("login"); }catch(e){}
     g.onclick=function(){ social("google"); };
     h.onclick=function(){ social("github"); };
     t.onclick=telegramStart;
     if(c) c.onclick=telegramVerify;
+    try{
+      var ttl=document.querySelector("#login .lg-h1"), dsc=document.querySelector("#login .lg-desc");
+      if(ttl && !document.getElementById("appDoorChip")){
+        var chip=document.createElement("span");
+        chip.id="appDoorChip";
+        chip.textContent="دخول التطبيق";
+        chip.style.cssText="display:inline-block;align-self:center;margin:0 0 10px;padding:4px 12px;border-radius:999px;border:1px solid rgba(85,233,157,.35);background:rgba(85,233,157,.12);color:#55e99d;font-size:.72rem;font-weight:700;line-height:1.7";
+        ttl.parentNode.insertBefore(chip,ttl);
+      }
+      if(dsc) dsc.textContent="الحساب اللي تدخل بيه هو اللي هيفتح في التطبيق، وحسابك في المتصفح بيفضل زي ما هو.";
+    }catch(e){}
+    showLogin();
+    [300,800,1500,2500,4000].forEach(function(ms){ setTimeout(showLogin, ms); });
     return true;
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", wire);
