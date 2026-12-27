@@ -956,7 +956,9 @@ function realPhoto(u){return u&&u.photo?u.photo:"";}
 /* أسماء قديمة لمرسلين مالهمش حساب، مربوطة بحساب حالي. المفتاح: الاسم القديم
    بحروف صغيرة، والقيمة: اسم المستخدم للحساب اللي بيكمل. زوّد صفوف هنا بس،
    من غير ما تلمس منطق العرض. */
-var LEGACY_ALIASES={"mysticlad":"mysticlad"};
+var LEGACY_ALIASES={"mysticlad":"mysticlad","pola elking":"bola_beso"};
+/* مقارنة مرنة: الاسم أو اسم المستخدم، من غير فروق في المسافات أو الشرطات */
+function aliasKey(s){return String(s||"").toLowerCase().replace(/[^0-9a-z\u0600-\u06FF]+/g,"");}
 var _legacyUsersIndex=null;
 async function resolveLegacyUid(name,photo){
  try{
@@ -971,8 +973,8 @@ async function resolveLegacyUid(name,photo){
   /* الاسم القديم مربوط بحساب: بنرجّع uid صاحب اسم المستخدم ده */
   var alias=LEGACY_ALIASES[n.toLowerCase()];
   if(alias){
-   var al=String(alias).toLowerCase();
-   for(var au in _legacyUsersIndex){ if(String(_legacyUsersIndex[au].u||"").toLowerCase()===al)return au; }
+   var al=aliasKey(alias);
+   for(var au in _legacyUsersIndex){ if(aliasKey(_legacyUsersIndex[au].u)===al||aliasKey(_legacyUsersIndex[au].n)===al)return au; }
   }
   var byName="";
   for(var uid in _legacyUsersIndex){
