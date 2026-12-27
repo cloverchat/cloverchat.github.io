@@ -33,8 +33,8 @@
 .sk-line.mine .sk-bar:last-child{width:52%}
 .sk-field{height:46px;border-radius:14px;background:rgba(255,255,255,.055)}
 .sk-block{height:74px;border-radius:18px;background:rgba(255,255,255,.05)}
-.sk-shim{position:relative;overflow:hidden}
-.sk-shim::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.055),transparent);transform:translateX(-100%);animation:sk-shimmer 1.25s ease-in-out infinite}
-@keyframes sk-shimmer{to{transform:translateX(100%)}}
-@media (prefers-reduced-motion:reduce){.sk-shim::after{animation:none;display:none}}
+.sk-shim{position:relative;animation:sk-pulse 1.4s ease-in-out infinite}
+@keyframes sk-pulse{0%,100%{opacity:.55}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sk-shim{animation:none;opacity:1}}
 @media (max-width:760px){.sk-row{min-height:57px}.sk-av{width:38px;height:38px;flex-basis:38px}.sk-stack{width:min(62%,280px)}.sk-field{height:44px}}
+#msgs .sk-line{padding:0 10px}#msgs .sk-bar{background:#55635e}#msgs .sk-bar2{background:#46524e}#msgs .sk-stack{width:min(62%,300px)}#msgs .sk-line.mine .sk-stack{width:min(52%,240px)}
