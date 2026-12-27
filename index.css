@@ -2623,3 +2623,9 @@ body.kb-open #app.app{
   .app.open .side{display:flex!important}
   .app.open .pane{display:flex!important}
 }
+
+/* ===== 8) شاشات عريضة جدًا: صف الكتابة ما يتمددش أكتر من 1100px =====
+   الرسايل نفسها ليها حد أقصى أصلاً، فالمساحة الزيادة تفضل خلفية المحادثة. */
+@media (min-width:1500px){
+  .message-composer{padding-inline:max(21px,calc((100% - 1100px)/2))}
+}
