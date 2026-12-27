@@ -308,7 +308,7 @@ let appReturnPending=false,appChooserPending=false,appAutoFire=false;
 function show(id){
  if(appReturnPending&&id==="app")id="appReturn";
  else if(appChooserPending&&id==="app")id="chooser";
- ["chooser","login","plink","setup","uname","app","appReturn"].forEach(s=>{
+ ["chooser","login","plink","setup","app","appReturn"].forEach(s=>{
   const e=$(s);
   if(e)e.hidden=s!==id;
  });
@@ -1443,28 +1443,6 @@ const doLogout=async b=>{
  finally{if(b)b.disabled=false;}
 };
 $("suOut").onclick=()=>doLogout($("suOut"));
-/* نفس مسار الملف الشخصي بالحرف: نفس التحقق، نفس رسايل الخطأ، نفس الحجز بالـtransaction،
-   ونفس الشكل اللي بيتكتب في users/<uid> */
-$("unBtn").onclick=async()=>{
- const b=$("unBtn");b.disabled=true;
- const u=$("unUser").value.trim().toLowerCase().replace(/^@/,"");
- let claimedUsername=false;
- try{
-  if(!/^[a-z0-9_]{3,20}$/.test(u))throw new Error("اليوزر 3-20 حرف: إنجليزي وأرقام و _");
-  const r=await db.ref("usernames/"+u).transaction(v=>v===null?me.uid:undefined);
-  if(!r.committed)throw new Error("اليوزر مستخدم، جرّب غيره");
-  claimedUsername=true;
-  const up={name:(prof&&prof.name)||me.displayName||u,username:u,photo:(prof&&prof.photo)||me.photoURL||"",bio:(prof&&prof.bio)||""};
-  await db.ref("users/"+me.uid).update(up);
-  prof={...(prof||{}),...up};
-  cache[me.uid]={uid:me.uid,...prof};
-  await boot();
- }catch(e){
-  if(claimedUsername)await db.ref("usernames/"+u).transaction(v=>v===me?.uid?null:v).catch(()=>{});
-  toast(e.message||"تعذر حفظ اسم المستخدم");
- }finally{b.disabled=false;}
-};
-$("unOut").onclick=()=>doLogout($("unOut"));
 $("pOut").onclick=async()=>{
  /* زرار الخروج في الإعدادات: بيسأل الأول زي التطبيق وبعدها بيخرج.
     مفيش شرط على مودال الملف الشخصي هنا: الشاشة دي مش جواه، والشرط القديم
@@ -2312,16 +2290,6 @@ async function boot(){
  }
  prof=s.val()||{};
  if(recUser&&prof.username!==recUser)prof.username=recUser;
- /* الحساب اللي جاي من Google أو GitHub بيدخل من غير يوزر، والتطبيق بيعرض الاسم لوحده.
-    بناخده مرة واحدة قبل ما التطبيق يفتح، وبنفس تحقق وحجز اليوزر اللي في الملف الشخصي. */
- if(!String(prof.username||"").trim()){
-  try{
-   const who=$("unWho");
-   if(who)who.textContent="حسابك: "+(prof.name||me.displayName||me.email||"");
-   const ui=$("unUser");if(ui)ui.value="";
-  }catch(e){}
-  return show("uname");
- }
  /* الإيميل بيتحفظ في ملف المستخدم عشان التطبيق يقدر يعرضه جنب علامة الصح */
  if(me&&me.email&&prof.email!==me.email){prof.email=me.email;db.ref("users/"+uid+"/email").set(me.email).catch(function(){});}
  try{tabAvatar();}catch(e){}
@@ -3362,7 +3330,11 @@ async function openChat(uid){
   /* الرسائل المستنية في الطابور بتتعرض في المحادثة وهي مستنية، وبتفضل بعد أي إعادة تحميل */
   echoMessage=(key,val)=>{try{renderQueue=renderQueue.then(()=>renderChatMessage({key:key,val:()=>val},{cache:true})).catch(()=>{});}catch(e){}};
   const roomRef=G?db.ref("chat"):db.ref("chats/"+cur+"/messages");
-  msgRef=roomRef.orderByChild("time").limitToLast(PAGE);
+  /* كل تاريخ الغرفة بيتحمّل عند الفتح: التطبيق بيعرض المحادثة كاملة، وحد 40
+    كان بيخلي الأقدم مستخبي ورا تمرير ممكن مايوصلش أصلاً. الحد الكبير بيسيب
+    الأقدم للصفحات لما الغرفة تعدّي ألف رسالة. */
+ const INITIAL=1000;
+ msgRef=roomRef.orderByChild("time").limitToLast(INITIAL);
   attachMessages();
   try{
    const queued=outboxAll().filter(it=>it&&it.id&&(G?it.global:(it.chat===cur)));
