@@ -5,7 +5,7 @@ try{
  importScripts("https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js","https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js");
 }catch(e){}
 
-const CACHE="cloverchat-20261227-2";
+const CACHE="cloverchat-20261227-3";
 /* كاش صور منفصل وثابت الإصدار: صورة نزلت مرة مش بتتنزّل تاني، والكاش محدود العدد */
 const IMG_CACHE="cloverchat-img-v1";
 const IMG_MAX=160;
@@ -18,7 +18,7 @@ const withV=u=>V?(u+"?v="+V):u;
    الصفحة بتطلبه فعلاً. قبل كده القائمة كانت بتبني عناوين بإصدار الـsw
    (?v=20261220-520) بينما الصفحة بتطلب ?v=20261227-56، فالشيل كان بيتنزّل
    مرتين في أول زيارة (~240 كيلو زيادة) والنسخة الصح مكانت بتتحفظ أصلاً. */
-const SHELL_FIXED=["./index.html","./assets/images/cloverchat.webp","./assets/fonts/Tajawal-Regular.ttf","./assets/fonts/Tajawal-Bold.ttf","./assets/fonts/Tajawal-ExtraBold.ttf"];
+const SHELL_FIXED=["./index.html","./assets/images/cloverchat.webp","./assets/fonts/Tajawal-Regular.woff2","./assets/fonts/Tajawal-Bold.woff2","./assets/fonts/Tajawal-ExtraBold.woff2"];
 async function shellUrls(cache){
  const urls=SHELL_FIXED.slice();
  try{
