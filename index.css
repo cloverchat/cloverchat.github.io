@@ -63,3 +63,8 @@
 .message-line.mine .msg-time{color:rgba(226,255,243,.72)!important;opacity:1!important}
 .msgs .message-line.mine .m .tick-sent,.msgs .message-line.mine .m .tick-dlv{color:#e2fff3!important}
 .msgs .message-line.mine .m .tick-read{color:#a8e9ff!important}
+@media(max-width:760px){#app.app,.app{grid-template-columns:minmax(0,1fr)!important}}
+#app.app>.side{min-width:0!important}
+.user-view-overlay{padding-top:calc(96px + env(safe-area-inset-top))!important}
+#app.app.open:not(.contacts-mode):not(:has(#settingsPage:not([hidden]))) .user-view-overlay{padding-top:20px!important}
+.user-view-card{max-height:calc(100dvh - 116px);overflow:auto}
