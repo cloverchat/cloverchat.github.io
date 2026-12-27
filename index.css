@@ -11,6 +11,6 @@
 .m .lp-title{font-weight:700;font-size:.95em;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;white-space:normal}
 .m .lp-desc{font-size:.85em;opacity:.82;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;white-space:normal}
 .m .lp-fav{width:18px;height:18px;flex:0 0 18px;border-radius:4px;object-fit:contain;margin:0;background:rgba(255,255,255,.08)}
-.m a.lp-url{color:#7ee7b4;text-decoration:underline;overflow-wrap:anywhere;word-break:break-word;direction:ltr;unicode-bidi:isolate}
-.m.me a.lp-url{color:#d8fff0}
+.m a.lp-url{color:#4da3ff;text-decoration:underline;overflow-wrap:anywhere;word-break:break-word;direction:ltr;unicode-bidi:isolate}
+.m.me a.lp-url{color:#8fd0ff}
 @media (max-width:520px){.m .lp-img{max-height:190px}}

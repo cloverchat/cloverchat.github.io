@@ -229,9 +229,9 @@
     else box.appendChild(card);
   }
 
-  function renderCard(box, url) {
-    var slot = el("span", "lp-slot");
-    placeCard(box, slot);
+  function renderCard(box, url, givenSlot) {
+    var slot = givenSlot || el("span", "lp-slot");
+    if (!givenSlot) placeCard(box, slot);
     var getter;
     try {
       getter = ytId(new URL(url)) ? ytMeta(url) : getMeta(url);
@@ -288,20 +288,26 @@
             build the real card below it. If the URL is already visible as text,
             the app's card is dropped so it is not shown twice. */
       var oldCards = box.querySelectorAll("a.wa-card, a.wa-card-yt");
+      var slots = {};
       for (var i = 0; i < oldCards.length; i++) {
         var card = oldCards[i];
         var href = card.getAttribute("href") || "";
         var key = normUrl(href);
         if (key && !seen[key]) {
-          var anchor = makeUrlAnchor(href);
-          if (card.parentNode) card.parentNode.replaceChild(anchor, card);
+          /* card first, the readable URL under it */
+          var slot = el("span", "lp-slot");
+          if (card.parentNode) {
+            card.parentNode.replaceChild(slot, card);
+            slot.parentNode.insertBefore(makeUrlAnchor(href), slot.nextSibling);
+          }
+          slots[key] = slot;
         } else if (card.parentNode) {
           card.parentNode.removeChild(card);
         }
         push(href);
       }
 
-      for (var n = 0; n < urls.length; n++) renderCard(box, urls[n]);
+      for (var n = 0; n < urls.length; n++) renderCard(box, urls[n], slots[urls[n]]);
     } catch (e) {
       try {
         console.warn("link preview skipped", e);
