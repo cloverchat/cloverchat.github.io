@@ -38,3 +38,4 @@
 @keyframes sk-shimmer{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.sk-shim::after{animation:none;display:none}}
 @media (max-width:760px){.sk-row{min-height:57px}.sk-av{width:38px;height:38px;flex-basis:38px}.sk-stack{width:min(62%,280px)}.sk-field{height:44px}}
+#msgs .sk-line{padding:0 10px}#msgs .sk-bar{background:#55635e}#msgs .sk-bar2{background:#46524e}#msgs .sk-stack{width:min(62%,300px)}#msgs .sk-line.mine .sk-stack{width:min(52%,240px)}
