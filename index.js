@@ -97,7 +97,8 @@ document.addEventListener("keydown",e=>{if("Escape"===e.key&&$("modal")&&!$("mod
     var n=await appFetchNonceFor(u);
     if(!n) throw new Error("الموقع مارجّعش رابط");
     msg("بنرجعك للتطبيق…");
-    appOpen(appIntentUrl(n));
+    appChooserPending=false; appReturnStarted=false; appReturnPending=false; appAutoFire=true;
+    try{ appHandoff(u); }catch(e){ appOpen(appIntentUrl(n)); }
   }
   async function social(kind){
     try{
@@ -155,7 +156,15 @@ document.addEventListener("keydown",e=>{if("Escape"===e.key&&$("modal")&&!$("mod
       if(dsc) dsc.textContent="الحساب اللي تدخل بيه هو اللي هيفتح في التطبيق، وحسابك في المتصفح بيفضل زي ما هو.";
     }catch(e){}
     showLogin();
-    [300,800,1500,2500,4000].forEach(function(ms){ setTimeout(showLogin, ms); });
+    if(!window.__ccDoorHold){
+      window.__ccDoorHold=setInterval(function(){
+        try{
+          if(appReturnStarted||appReturnPending) return;
+          var a=document.getElementById("app");
+          if(a && !a.hidden) showLogin();
+        }catch(e){}
+      },200);
+    }
     return true;
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", wire);
