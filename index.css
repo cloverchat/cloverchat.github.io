@@ -38,3 +38,10 @@
 @media (prefers-reduced-motion:reduce){.sk-shim{animation:none;opacity:1}}
 @media (max-width:760px){.sk-row{min-height:57px}.sk-av{width:38px;height:38px;flex-basis:38px}.sk-stack{width:min(62%,280px)}.sk-field{height:44px}}
 #msgs .sk-line{padding:0 10px}#msgs .sk-bar{background:#55635e}#msgs .sk-bar2{background:#46524e}#msgs .sk-stack{width:min(62%,300px)}#msgs .sk-line.mine .sk-stack{width:min(52%,240px)}
+#msgs .sk-thread{display:flex;flex-direction:column;gap:11px;width:100%}
+#msgs .sk-msg{display:flex;align-items:flex-end;gap:9px;width:100%;direction:ltr}
+#msgs .sk-msg.mine{flex-direction:row-reverse}
+#msgs .sk-msg .sk-mav{width:31px;height:31px;flex:0 0 31px;border-radius:50%;background:rgba(255,255,255,.07)}
+#msgs .sk-msg .sk-mb{border-radius:19px 19px 19px 6px;background:#55635e}
+#msgs .sk-msg.mine .sk-mb{border-radius:19px 19px 6px 19px;background:#4a5854}
+@media (max-width:760px){#msgs .sk-msg .sk-mav{width:27px;height:27px;flex-basis:27px}}
