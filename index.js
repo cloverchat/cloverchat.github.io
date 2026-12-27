@@ -2341,7 +2341,26 @@ async function boot(){
  const s=healed?{exists:()=>true,val:()=>healed}:await db.ref("users/"+uid).once("value");
  if(me?.uid!==uid)return;
  /* اليوزر المعروض بيتحدد من المؤشر مش من السجل لو السجل متأخر */
- const recUser=s.exists()?await authUsername(uid,s.val()||{}):"";
+ /* اسم المستخدم مش محتاج يوقف العرض: لو السجل فيه يوزر بنستخدمه فورًا ونتحقق منه
+    في الخلفية، ولو مفيش يوزر بنستنى البحث زي الأول، لأن شاشة الإعداد بتعتمد عليه. */
+ const recDoc=s.exists()?(s.val()||{}):null;
+ const recHasUser=recDoc?String(recDoc.username||"").trim():"";
+ let recUser="";
+ if(recDoc){
+  if(recHasUser){
+   recUser=recHasUser;
+   (async()=>{try{
+    const ok=await authUsername(uid,recDoc);
+    if(ok&&ok!==recUser){
+     recUser=ok;
+     if(prof&&typeof prof==="object")prof.username=ok;
+     try{patchUserEverywhere(uid,{...(prof||{}),username:ok});}catch(e){}
+    }
+   }catch(e){}})();
+  }else{
+   recUser=await authUsername(uid,recDoc);
+  }
+ }
  if(me?.uid!==uid)return;
  /* آخر رقم اتحفظ على الجهاز: بيتعرض فورًا، والنداء بيصحّحه في الخلفية.
     لو مفيش حاجة محفوظة بنستنى الرد الأول زي الأول، وبعدها بنحفظه. */
