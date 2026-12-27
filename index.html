@@ -34,18 +34,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@900&display=block">
-<link rel="preload" as="font" type="font/woff2" href="./assets/fonts/Tajawal-Regular.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="./assets/fonts/Tajawal-Bold.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="./assets/fonts/Tajawal-ExtraBold.woff2" crossorigin>
+<link rel="preload" as="font" type="font/ttf" href="./assets/fonts/Tajawal-Regular.ttf" crossorigin>
+<link rel="preload" as="font" type="font/ttf" href="./assets/fonts/Tajawal-Bold.ttf" crossorigin>
+<link rel="preload" as="font" type="font/ttf" href="./assets/fonts/Tajawal-ExtraBold.ttf" crossorigin>
 <link rel="stylesheet" href="./index.css?v=20261227-57">
-<!-- نفس خطوط تاجوال اللي في index.css، بس بصيغة woff2 (63 كيلو بدل 180).
-     الكتلة بعد الورقة عشان قواعد @font-face المتأخرة هي اللي بتفوز، فالمتصفح
-     مبيطلبش الـttf خالص. مفيش أي قاعدة تانية هنا، فالشكل مايتغيرش. -->
-<style>
-@font-face{font-family:Tajawal;src:url("./assets/fonts/Tajawal-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:block}
-@font-face{font-family:Tajawal;src:url("./assets/fonts/Tajawal-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:block}
-@font-face{font-family:Tajawal;src:url("./assets/fonts/Tajawal-ExtraBold.woff2") format("woff2");font-weight:800 900;font-style:normal;font-display:block}
-</style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
@@ -268,7 +260,7 @@
 <script>
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("./sw.js?v=20261227-3").catch(e=>console.warn("sw failed",e));
+    navigator.serviceWorker.register("./sw.js?v=20261227-2").catch(e=>console.warn("sw failed",e));
   });
 }
 </script>
