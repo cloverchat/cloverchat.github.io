@@ -2629,3 +2629,14 @@ body.kb-open #app.app{
 @media (min-width:1500px){
   .message-composer{padding-inline:max(21px,calc((100% - 1100px)/2))}
 }
+
+/* ===== 9) الشاشات العريضة: عمود الرسايل في النص، وجهات الاتصال تاخد الطول كله ===== */
+@media (min-width:1500px){
+  /* الرسايل بتتقري كعمود في نص المحادثة زي واتساب ويب، والخلفية تفضل مليانة */
+  #msgs{padding-inline:max(16px,calc((100% - 1100px)/2))!important}
+}
+@media (min-width:761px){
+  /* صفحة جهات الاتصال كانت بتاخد ارتفاع صف واحد فباقي الشاشة يفضل فاضي */
+  .app.contacts-mode{grid-template-rows:minmax(0,1fr)!important}
+  .app.contacts-mode .pane{min-height:0}
+}
