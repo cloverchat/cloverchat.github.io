@@ -5,7 +5,7 @@ try{
  importScripts("https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js","https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js");
 }catch(e){}
 
-const CACHE="cloverchat-20261227-1";
+const CACHE="cloverchat-20261227-2";
 /* كاش صور منفصل وثابت الإصدار: صورة نزلت مرة مش بتتنزّل تاني، والكاش محدود العدد */
 const IMG_CACHE="cloverchat-img-v1";
 const IMG_MAX=160;
@@ -14,13 +14,31 @@ const LOGO="https://cloverchat.github.io/assets/images/cloverchat.webp";
  لو الـ sw اتسجّل بـ ?v=136 يبقى الكاش بيحفظ ملفات 136 بالظبط. */
 const V=(()=>{try{return (new URL(self.location.href)).searchParams.get("v")||"";}catch(e){return "";}})();
 const withV=u=>V?(u+"?v="+V):u;
-/* القائمة كانت بتبني عناوين بإصدار الـsw (?v=20261220-520) بينما الصفحة بتطلب
-   index.css?v=20261226-51 و index.js?v=...، فالصفحة كانت بتنزّل الشيل كله مرتين
-   في أول زيارة (~240 كيلو زيادة). الشيل بيتحفظ من طلبات الصفحة نفسها في handler
-   الـfetch تحت، فمحتاجين هنا بس صفحة الأوفلاين واللوجو. */
-const SHELL=["./index.html","./assets/images/cloverchat.webp"];
+/* الشيل بيتحفظ بعناوينه الحقيقية: بنقرا index.html نفسه ونطلع منه ?v= اللي
+   الصفحة بتطلبه فعلاً. قبل كده القائمة كانت بتبني عناوين بإصدار الـsw
+   (?v=20261220-520) بينما الصفحة بتطلب ?v=20261227-56، فالشيل كان بيتنزّل
+   مرتين في أول زيارة (~240 كيلو زيادة) والنسخة الصح مكانت بتتحفظ أصلاً. */
+const SHELL_FIXED=["./index.html","./assets/images/cloverchat.webp","./assets/fonts/Tajawal-Regular.ttf","./assets/fonts/Tajawal-Bold.ttf","./assets/fonts/Tajawal-ExtraBold.ttf"];
+async function shellUrls(cache){
+ const urls=SHELL_FIXED.slice();
+ try{
+  const res=await fetch("./index.html",{cache:"no-store"});
+  const html=await res.text();
+  cache.put("./index.html",new Response(html,{headers:{"content-type":"text/html; charset=utf-8"}})).catch(()=>null);
+  const re=/(?:href|src)="\.?\/?([^":]+\.(?:css|js))(\?[^"]*)?"/g;
+  let m;
+  while((m=re.exec(html))){
+   const u="./"+m[1]+(m[2]||"");
+   if(urls.indexOf(u)<0)urls.push(u);
+  }
+ }catch(e){}
+ return urls;
+}
 self.addEventListener("install",e=>{
- e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>null)))).then(()=>self.skipWaiting()));
+ e.waitUntil(caches.open(CACHE).then(async c=>{
+  const urls=await shellUrls(c);
+  await Promise.all(urls.map(u=>c.add(u).catch(()=>null)));
+ }).then(()=>self.skipWaiting()));
 });
 self.addEventListener("activate",e=>{
  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
