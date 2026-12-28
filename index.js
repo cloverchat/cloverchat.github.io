@@ -97,8 +97,18 @@ document.addEventListener("keydown",e=>{if("Escape"===e.key&&$("modal")&&!$("mod
     var n=await appFetchNonceFor(u);
     if(!n) throw new Error("الموقع مارجّعش رابط");
     msg("بنرجعك للتطبيق…");
-    appChooserPending=false; appReturnStarted=false; appReturnPending=false; appAutoFire=true;
-    try{ appHandoff(u); }catch(e){ appOpen(appIntentUrl(n)); }
+    appChooserPending=false; appReturnStarted=false; appReturnPending=false; appAutoFire=false;
+    /* البطاقة هي اللي بتفضل على الشاشة: مفيش تنقّل تلقائي لصفحة تانية،
+       والزرار هو الطريق الوحيد، والضغط عليه هو الإيماءة اللي كروم بيسمح بيها */
+    try{
+      if(!appHandoffScreen(u)) throw new Error("no-screen");
+      appReturnLinks();
+      appReturnNote("افتح تطبيق CloverChat بالزرار تحت. لو مافتحش، جرّب «الرابط المباشر».");
+      try{ location.href="alamchat://auth?n="+encodeURIComponent(n); }catch(e){}
+    }catch(e){
+      appReturnNote("تعذر تجهيز الرابط. اضغط الزرار للتجربة تاني.");
+      try{ appOpen(appIntentUrl(n)); }catch(x){}
+    }
   }
   async function social(kind){
     try{
