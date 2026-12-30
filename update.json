@@ -1,9 +1,9 @@
 {
-  "version": 329,
-  "versionName": "6.09",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v329/CloverChat-v329.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v329/CloverChat-v329.apk",
-  "size": 3657481,
-  "md5": "7186830ef43bcdeebb095bdda4edb62f",
-  "note": "6.09 (329): الباكدج بقى com.cloverchat.app، فالتطبيق هينزل جنب القديم كتطبيق منفصل — سجّل دخول تاني في الجديد، والقديم يفضل زي ما هو لحد ما تمسحه."
+  "version": 331,
+  "versionName": "6.11",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v331/CloverChat-v331.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v331/CloverChat-v331.apk",
+  "size": 3632905,
+  "md5": "74562d89b65381946a7ad766a0ff24a3",
+  "note": "6.11 (331): أيقونة البرسيم بقت أصغر شوية، وجنب أي اسم بقى بيظهر بين قوسين اسم جهة الاتصال اللي في تلفونك لو موجود."
 }
