@@ -1,9 +1,9 @@
 {
-  "version": 333,
-  "versionName": "6.13",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v333/CloverChat-v333.apk",
-  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v333/CloverChat-v333.apk",
+  "version": 335,
+  "versionName": "6.15",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v335/CloverChat-v335.apk",
+  "apkAlt": "https://github.com/acrft/cloverchat-android/releases/download/v335/CloverChat-v335.apk",
   "size": 3632905,
-  "md5": "3f1c9f04c4097eb8b353b30c17545c15",
-  "note": "6.13 (333): مزامنة جهات الاتصال بقت تبعت كل الأرقام اللي في تلفونك مش أول 1000 بس، فالحسابات اللي كانت ناقصة هتظهر."
+  "md5": "a422db9d943df7bbb3d3a2a042c916e6",
+  "note": "6.15 (335): اسم جهة الاتصال بين قوسين بقى في قائمة جهات الاتصال بس، واتشال من قائمة المحادثات ومن هيدر الشات. وزرار التثبيت بقى ينزّل من مكان صح ويقولك لو محتاج تسمح بالتثبيت."
 }
