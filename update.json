@@ -1,9 +1,9 @@
 {
-  "version": 375,
-  "versionName": "6.55",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v375/CloverChat-v375.apk",
+  "version": 377,
+  "versionName": "6.57",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v377/CloverChat-v377.apk",
   "apkAlt": "",
   "size": 3588333,
-  "md5": "d98bb47b647d57bccbfd03942a5c7975",
-  "note": "6.55 (375): إصلاح وقوع التطبيق لما ترفض إذن جهات الاتصال. لو رفضت الإذن كان التطبيق بيقع بدل ما يعرض الكارت اللي بيشرح ليه محتاج الإذن. اتصلّح."
+  "md5": "bf17c1a10e8b93bbcb048c0af7c82c70",
+  "note": "6.57 (377): لو رفضت إذن جهات الاتصال، التطبيق بقى يحترم الرفض. مش هيسأل تاني لوحده، وبيعرض كارت بيشرح ليه محتاج الإذن، والزرار اللي جواه هو اللي بيفتح نافذة الإذن لما تختار إنت."
 }
