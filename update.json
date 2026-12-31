@@ -1,9 +1,9 @@
 {
-  "version": 378,
-  "versionName": "6.58",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v378/CloverChat-v378.apk",
+  "version": 379,
+  "versionName": "6.59",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v379/CloverChat-v379.apk",
   "apkAlt": "",
   "size": 3588333,
-  "md5": "744406bd54b41193d7e3f0206bcfa04e",
-  "note": "6.58 (378): الكارت بتاع إذن جهات الاتصال بيختفي خلاص بعد ما تسمح بالوصول. قبل كده كان بيفضل ظاهر حتى بعد السماح."
+  "md5": "de9e692d3e6a1c9dbf7ad703a225e50e",
+  "note": "6.59 (379): شاشة الدخول بقت جوه التطبيق بدل ما تفتح المتصفح. نفس صفحة الموقع بالظبط، بأزرار Google وGitHub وTelegram، وبترجع للتطبيق زي الأول. اتجرب إن صفحة Google بتفتح جوه التطبيق فعلًا. لسه متجربش تسجيل دخول كامل بحساب Google حقيقي."
 }
