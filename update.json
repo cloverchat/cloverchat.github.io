@@ -1,9 +1,9 @@
 {
-  "version": 379,
-  "versionName": "6.59",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v379/CloverChat-v379.apk",
+  "version": 380,
+  "versionName": "6.60",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v380/CloverChat-v380.apk",
   "apkAlt": "",
   "size": 3588333,
-  "md5": "de9e692d3e6a1c9dbf7ad703a225e50e",
-  "note": "6.59 (379): شاشة الدخول بقت جوه التطبيق بدل ما تفتح المتصفح. نفس صفحة الموقع بالظبط، بأزرار Google وGitHub وTelegram، وبترجع للتطبيق زي الأول. اتجرب إن صفحة Google بتفتح جوه التطبيق فعلًا. لسه متجربش تسجيل دخول كامل بحساب Google حقيقي."
+  "md5": "f5079cc298ea2b9c2cf390e19f0c1ed9",
+  "note": "6.60 (380): لو النت مقطوع، شاشة الدخول جوه التطبيق بقت بتقولك \"مفيش اتصال بالإنترنت\" وفيها زرار \"إعادة المحاولة\"، بدل ما تفضل صفحة فاضية."
 }
