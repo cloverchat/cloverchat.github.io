@@ -3,9 +3,9 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.alamchat.app",
+      "package_name": "com.cloverchat.app",
       "sha256_cert_fingerprints": [
-        "79E49B4A94DDE99EAD9DEF145B6934F9CD8846B1CC928E9E60281C798C061821"
+        "E8:81:16:D8:FA:35:7A:C0:9E:31:FC:36:74:32:2D:B3:DB:BB:DA:CD:A6:01:B3:75:B9:DC:C4:13:73:73:C6:C6"
       ]
     }
   }
