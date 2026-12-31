@@ -1,9 +1,9 @@
 {
-  "version": 348,
-  "versionName": "6.28",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v348/CloverChat-v348.apk",
+  "version": 349,
+  "versionName": "6.29",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v349/CloverChat-v349.apk",
   "apkAlt": "",
-  "size": 3662061,
-  "md5": "527dd005351be784921ff8e31df054d8",
-  "note": "6.28 (348): أرقام جهات الاتصال بقت تتطبع بصيغة واحدة قبل المزامنة (‎+20‎ 1xxxxxxxxx) مهما كانت متخزنة عندك 01xxxxxxxxx أو ‎+201xxxxxxxxx‎ أو 00201xxxxxxxxx، عشان المطابقة تلاقي اللي عندهم CloverChat بدل حساب واحد بس. ولو الإشعارات مقفولة للتطبيق من إعدادات الموبايل، مفتاح الإشعارات في الإعدادات بيبقى رمادي مش شغال."
+  "size": 3666157,
+  "md5": "0e15a30b2aa38448969a88c79bbd6614",
+  "note": "6.29 (349): شاشة جهات الاتصال بقت تقول الأرقام: قريت كام رقم من دفتر تليفونك، وبعت كام واحد للسيرفر، واتطابق كام. ده عشان نعرف المطابقة بتقل فين بالظبط. لو لسه المطابقة قليلة، ابعتلي صورة الشاشة."
 }
