@@ -1,9 +1,9 @@
 {
-  "version": 350,
-  "versionName": "6.30",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v350/CloverChat-v350.apk",
+  "version": 352,
+  "versionName": "6.32",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v352/CloverChat-v352.apk",
   "apkAlt": "",
   "size": 3666157,
-  "md5": "8caf6748cd3afbced5492707014120bd",
-  "note": "6.30 (350): إصلاح الكراش. شيلنا كود المطابقة اللي كان بيخلي التطبيق يقفل لما المزامنة تشتغل. رجعنا لسلوك 6.27 في جهات الاتصال بالظبط. شريط الكتابة والرسائل والصفحات زي ما هي."
+  "md5": "751a255a56d5ece8273eac86535ef630",
+  "note": "6.32 (352): نافذة كراش. لو التطبيق وقع، بتفتح شاشة جوه التطبيق فيها الخطأ كامل بالتفاصيل، مع نسخة التطبيق ونوع الموبايل، وزرار نسخ وزرار قفل. الشاشة بتفتح في عملية منفصلة عشان تفضل ظاهرة بعد ما التطبيق يقفل."
 }
