@@ -1,9 +1,9 @@
 {
-  "version": 380,
-  "versionName": "6.60",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v380/CloverChat-v380.apk",
+  "version": 381,
+  "versionName": "6.61",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v381/CloverChat-v381.apk",
   "apkAlt": "",
-  "size": 3588333,
-  "md5": "f5079cc298ea2b9c2cf390e19f0c1ed9",
-  "note": "6.60 (380): لو النت مقطوع، شاشة الدخول جوه التطبيق بقت بتقولك \"مفيش اتصال بالإنترنت\" وفيها زرار \"إعادة المحاولة\"، بدل ما تفضل صفحة فاضية."
+  "size": 3592429,
+  "md5": "d1eb9aa074d05d7c7632f2e9920f5d8b",
+  "note": "6.61 (381): صف \"تحديث التطبيق\" رجع لشاشة الدخول الجديدة جوه التطبيق — بيعرض الإصدار اللي إنت عليه، وقت آخر تحقق، وزرار \"تحقق من التحديث\". نفس اللي في الإعدادات، مش نسخة تانية."
 }
