@@ -24,7 +24,7 @@
 (function(){
   var n = new URLSearchParams(location.search).get("n") || "";
   var intent = "intent://auth?n=" + encodeURIComponent(n) +
-    "#Intent;scheme=alamchat;package=com.alamchat.app;end";
+    "#Intent;scheme=alamchat;package=com.cloverchat.app;end";
   var plain = "alamchat://auth?n=" + encodeURIComponent(n);
   var go = document.getElementById("go");
   var pl = document.getElementById("plain");
