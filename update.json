@@ -1,9 +1,9 @@
 {
-  "version": 349,
-  "versionName": "6.29",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v349/CloverChat-v349.apk",
+  "version": 350,
+  "versionName": "6.30",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v350/CloverChat-v350.apk",
   "apkAlt": "",
   "size": 3666157,
-  "md5": "0e15a30b2aa38448969a88c79bbd6614",
-  "note": "6.29 (349): شاشة جهات الاتصال بقت تقول الأرقام: قريت كام رقم من دفتر تليفونك، وبعت كام واحد للسيرفر، واتطابق كام. ده عشان نعرف المطابقة بتقل فين بالظبط. لو لسه المطابقة قليلة، ابعتلي صورة الشاشة."
+  "md5": "8caf6748cd3afbced5492707014120bd",
+  "note": "6.30 (350): إصلاح الكراش. شيلنا كود المطابقة اللي كان بيخلي التطبيق يقفل لما المزامنة تشتغل. رجعنا لسلوك 6.27 في جهات الاتصال بالظبط. شريط الكتابة والرسائل والصفحات زي ما هي."
 }
