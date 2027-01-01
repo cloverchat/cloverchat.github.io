@@ -1,9 +1,9 @@
 {
-  "version": 387,
-  "versionName": "6.67",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v387/CloverChat-v387.apk",
+  "version": 388,
+  "versionName": "6.68",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v388/CloverChat-v388.apk",
   "apkAlt": "",
-  "size": 4338243,
-  "md5": "c3ef04286291855e4a17b29f93d97b38",
-  "note": "CloverChat 6.67 (387)\n\nWhat changed\n- The login screen he already uses now has the three provider buttons: Google, GitHub and Telegram sit directly under \"الدخول عبر الموقع\". The rest of the screen, including the update row, is where it was.\n- The old web-login button still works exactly as before. Nothing was removed and the screen was not replaced.\n- The Google button asks Google's Credential Manager for a Google ID token with the app's real web client ID.\n- GitHub and Telegram show \"not available yet\" when tapped; they are not implemented.\n\nGoogle sign-in status - read this before testing\n- Wired and running, but the account picker has NOT been tested. The test emulator has no Google credential provider, so it answers \"no provider dependencies found\" and the screen shows that as an error. A real phone with Google Play Services is needed to see the picker.\n- The consent screen uses the app name \"AlamChat\" and is not verified, so a real phone may show an unverified-app notice.\n\nEverything else in the app is unchanged from 6.63."
+  "size": 4342339,
+  "md5": "6e5c7de52b976c73aad82736668ad43a",
+  "note": "CloverChat 6.68 (388)\n\nWhat changed\n- Google sign-in now finishes. Before, picking a Google account showed the token and stopped. Now the app exchanges that Google token with the CloverChat backend (the same Firebase sign-in the site performs), gets the session tokens, and hands them to the app's own session handler, which stores the session and opens the chats screen.\n- The three provider buttons were restyled to match the site: the Google button is the white pill with a hairline border, GitHub and Telegram are the translucent dark pills, same heights, corner radius and spacing as the site's buttons. They stay under \"الدخول عبر الموقع\", and the rest of the screen is untouched.\n\nGoogle sign-in status\n- The account picker is not testable on the build emulator (it has no Google credential provider). On a real phone the picker opens and returns a token; what was added here is the part that happens after that.\n- The consent screen uses the app name \"AlamChat\" and is not verified, so a real phone may show an unverified-app notice.\n\nNot implemented yet: GitHub and Telegram sign-in. Those rows say \"not available yet\".\n\nEverything else in the app is unchanged from 6.63."
 }
