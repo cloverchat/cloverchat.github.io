@@ -1,9 +1,9 @@
 {
-  "version": 390,
-  "versionName": "6.70",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v390/CloverChat-v390.apk",
+  "version": 391,
+  "versionName": "6.71",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v391/CloverChat-v391.apk",
   "apkAlt": "",
-  "size": 4342339,
-  "md5": "cc8b9fb6eed85732a81b8ccc227329d8",
-  "note": "CloverChat 6.70 (390)\n\nWhat changed\n- The three provider buttons now look like the site's: Google stays white with the G mark, GitHub is near-black with white text and the GitHub mark, Telegram is bright blue with white text and the paper plane. The icons sit on the right edge inside each button and the labels stay centered. Row heights, radius and spacing are unchanged from 6.68 - only colours and icons moved.\n- Settings: the background-service switch is now tied to notifications. While notifications are off, the service switch is locked off and greyed out and the background service is stopped. When notifications are on, the service switch is free to use again. The warning banner keeps reading the real state.\n\nKnown limits\n- The notifications-off side of the Settings rule was not verifiable on the build emulator: its notification state cannot be changed there, so only the notifications-on side was seen.\n- Google sign-in still needs a real phone with Google Play Services to show the account picker. The build emulator has no Google credential provider and answers with a provider error.\n- GitHub and Telegram sign-in are not implemented.\n\nEverything else in the app is unchanged from 6.63."
+  "size": 4346653,
+  "md5": "e842bd84b7ebc29fd830238ec854790b",
+  "note": "CloverChat 6.71 (391)\n\nWhat changed\n- Telegram button: now uses the site's own paper-plane icon, with a soft coloured glow around the pill and a pressed state so it no longer looks flat.\n- Google and GitHub buttons: given the same soft glow so the three read as one family. Their colours, icons and sizes are unchanged from 6.70.\n- Settings, notifications switch: tapping it now does something. It opens the app's notification settings in the system settings, and on Android 13 and newer it asks for the notification permission instead. When you come back to the screen the switch, the banner and the service switch re-read the real state.\n\nKnown limits\n- The background-service switch can still show a saved value instead of the live service state on the Settings screen. Not fixed in this build.\n- Google sign-in still needs a real phone with Google Play Services to show the account picker.\n- GitHub and Telegram sign-in are not implemented.\n\nEverything else in the app is unchanged from 6.63."
 }
