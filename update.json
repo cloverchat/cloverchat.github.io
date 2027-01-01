@@ -1,9 +1,9 @@
 {
-  "version": 399,
-  "versionName": "6.78",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v399/CloverChat-v399.apk",
+  "version": 400,
+  "versionName": "6.79",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v400/CloverChat-v400.apk",
   "apkAlt": "",
-  "size": 4363037,
-  "md5": "60073a577a98068c44f69f525af3ee03",
-  "note": "CloverChat 6.78 (399)\n\nWhat changed\n- Same feature content as 6.78: the global chat is now stored on the device, so opening it without a connection shows the last message and the whole conversation is there.\n- Build fix: this APK is signed with the app's release key again. 6.78 (398) was published signed with a debug key, so Android refused to install it over any earlier version and showed \"التطبيق ليس مثبتًا\". Updating from 394 or 397 now works normally.\n\nKnown limits\n- If 398 was already installed on a phone, it has to be uninstalled once, because that build carries a different signing key.\n- Google sign-in still needs a real phone with Google Play Services to show the account picker.\n- GitHub and Telegram sign-in are not implemented."
+  "size": 4461457,
+  "md5": "5502bdb640e4871a9ada651e05a52498",
+  "note": "CloverChat 6.79 (400)\n\nWhat changed\n- The notifications switch now does one thing per tap: it opens the system notification settings (or asks for the notification permission on Android 13+), and its drawn state always shows the real notification permission after you come back.\n- The background-service switch really starts and stops the background service, and its drawn state shows whether the service is actually running.\n- Neither switch can sit disabled or refuse to move while notifications are on. The service switch is greyed only while notifications are off.\n- The line under the service switch now always shows the real state: شغالة / متوقفة / مقفولة لحد ما تفتح الإشعارات.\n\nEverything else is unchanged from 6.78.\n\nKnown limits\n- Google sign-in still needs a real phone with Google Play Services to show the account picker.\n- GitHub and Telegram sign-in are not implemented."
 }
