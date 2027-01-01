@@ -1,9 +1,9 @@
 {
-  "version": 385,
-  "versionName": "6.65",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v385/CloverChat-v385.apk",
+  "version": 386,
+  "versionName": "6.66",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v386/CloverChat-v386.apk",
   "apkAlt": "",
   "size": 4338243,
-  "md5": "a001263901374e82a7c88e7d416c916c",
-  "note": "CloverChat 6.65 (385)\n\nWhat changed\n- Google sign-in is wired: the Google row on the login screen now asks Google's Credential Manager for a Google ID token, using the app's real web client ID.\n- Added the Google sign-in libraries the app needs (Credential Manager 1.3.0, its Play Services provider, and the Google ID token helper), with their resources, manifest entries and code merged into the app.\n- Fixed a build fault: the login screen class existed twice in the app (one copy in the prebuilt code, one in the compiled source), so the wrong copy was the one actually running. There is now a single copy.\n- Fixed the app's Java code being packaged without the same method handling as the libraries, which broke the Google call with NoSuchMethodError.\n\nGoogle sign-in status - read this before testing\n- Wired and running, but the account picker has NOT been tested. The test emulator has no Google credential provider, so it answers \"no provider dependencies found\" and the screen shows that as an error. A real phone with Google Play Services is needed to see the picker.\n- The consent screen uses the app name \"AlamChat\" and is not verified, so a real phone may show an unverified-app notice.\n\nNot implemented yet: GitHub and Telegram sign-in. Those rows are on the screen and do nothing.\n\nEverything else in the app is unchanged from 6.63."
+  "md5": "4cf1d6cf737e8e9118ea3751f4f723be",
+  "note": "CloverChat 6.66 (386)\n\nWhat changed\n- Opening the app now shows the new login screen with the three sign-in choices (Google, GitHub, Telegram). Before this build the app opened on the old web-login screen and the new screen was only reachable by a direct launch.\n- The old web-login screen is still in the app and still works; it is kept as a fallback, nothing was deleted.\n- The Google row behaves as in 6.65: it asks Google's Credential Manager for a Google ID token with the app's real web client ID.\n\nGoogle sign-in status - read this before testing\n- Wired and running, but the account picker has NOT been tested. The test emulator has no Google credential provider, so it answers \"no provider dependencies found\" and the screen shows that as an error message. A real phone with Google Play Services is needed to see the picker.\n- The consent screen uses the app name \"AlamChat\" and is not verified, so a real phone may show an unverified-app notice.\n\nNot implemented yet: GitHub and Telegram sign-in. Those rows are on the screen and do nothing.\n\nEverything else in the app is unchanged from 6.63."
 }
