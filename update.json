@@ -1,9 +1,9 @@
 {
-  "version": 391,
-  "versionName": "6.71",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v391/CloverChat-v391.apk",
+  "version": 392,
+  "versionName": "6.72",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v392/CloverChat-v392.apk",
   "apkAlt": "",
   "size": 4346653,
-  "md5": "e842bd84b7ebc29fd830238ec854790b",
-  "note": "CloverChat 6.71 (391)\n\nWhat changed\n- Telegram button: now uses the site's own paper-plane icon, with a soft coloured glow around the pill and a pressed state so it no longer looks flat.\n- Google and GitHub buttons: given the same soft glow so the three read as one family. Their colours, icons and sizes are unchanged from 6.70.\n- Settings, notifications switch: tapping it now does something. It opens the app's notification settings in the system settings, and on Android 13 and newer it asks for the notification permission instead. When you come back to the screen the switch, the banner and the service switch re-read the real state.\n\nKnown limits\n- The background-service switch can still show a saved value instead of the live service state on the Settings screen. Not fixed in this build.\n- Google sign-in still needs a real phone with Google Play Services to show the account picker.\n- GitHub and Telegram sign-in are not implemented.\n\nEverything else in the app is unchanged from 6.63."
+  "md5": "c448ad19d416ed65179b82d25a68bf4b",
+  "note": "CloverChat 6.72 (392)\n\nWhat changed\n- Notifications switch on the Settings screen: tapping it now always goes somewhere useful. On Android 13 and newer the app asks for the notification permission; on older versions it opens the app's own notification settings page. It no longer depends on how the switch happens to be drawn.\n- When you come back to the screen, the switch and the warning banner re-read the real notification state.\n\nKnown limits\n- The background-service switch can still show a saved value instead of the live service state. Not fixed, and left alone for now.\n- Google sign-in still needs a real phone with Google Play Services to show the account picker.\n- GitHub and Telegram sign-in are not implemented.\n\nEverything else in the app is unchanged from 6.63."
 }
