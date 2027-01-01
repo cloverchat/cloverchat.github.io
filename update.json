@@ -1,9 +1,9 @@
 {
-  "version": 392,
-  "versionName": "6.72",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v392/CloverChat-v392.apk",
+  "version": 393,
+  "versionName": "6.73",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v393/CloverChat-v393.apk",
   "apkAlt": "",
   "size": 4346653,
-  "md5": "c448ad19d416ed65179b82d25a68bf4b",
-  "note": "CloverChat 6.72 (392)\n\nWhat changed\n- Notifications switch on the Settings screen: tapping it now always goes somewhere useful. On Android 13 and newer the app asks for the notification permission; on older versions it opens the app's own notification settings page. It no longer depends on how the switch happens to be drawn.\n- When you come back to the screen, the switch and the warning banner re-read the real notification state.\n\nKnown limits\n- The background-service switch can still show a saved value instead of the live service state. Not fixed, and left alone for now.\n- Google sign-in still needs a real phone with Google Play Services to show the account picker.\n- GitHub and Telegram sign-in are not implemented.\n\nEverything else in the app is unchanged from 6.63."
+  "md5": "3e46d39cb1846eef28b9478f8282f5ac",
+  "note": "CloverChat 6.73 (393)\n\nWhat changed\n- Notifications switch on the Settings screen: tapping it now always works, whatever the switch looks like. On Android 13 and newer the app asks for the notification permission; on older versions it opens CloverChat's own notification settings page in the system settings.\n- When you come back to the screen, the switch and the warning banner re-read the real notification state.\n\nKnown limits\n- The background-service switch can still show a saved value instead of the live service state. Left alone for now.\n- Google sign-in still needs a real phone with Google Play Services to show the account picker.\n- GitHub and Telegram sign-in are not implemented.\n\nEverything else in the app is unchanged from 6.63."
 }
