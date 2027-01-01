@@ -1,9 +1,9 @@
 {
-  "version": 388,
-  "versionName": "6.68",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v388/CloverChat-v388.apk",
+  "version": 390,
+  "versionName": "6.70",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v390/CloverChat-v390.apk",
   "apkAlt": "",
   "size": 4342339,
-  "md5": "6e5c7de52b976c73aad82736668ad43a",
-  "note": "CloverChat 6.68 (388)\n\nWhat changed\n- Google sign-in now finishes. Before, picking a Google account showed the token and stopped. Now the app exchanges that Google token with the CloverChat backend (the same Firebase sign-in the site performs), gets the session tokens, and hands them to the app's own session handler, which stores the session and opens the chats screen.\n- The three provider buttons were restyled to match the site: the Google button is the white pill with a hairline border, GitHub and Telegram are the translucent dark pills, same heights, corner radius and spacing as the site's buttons. They stay under \"الدخول عبر الموقع\", and the rest of the screen is untouched.\n\nGoogle sign-in status\n- The account picker is not testable on the build emulator (it has no Google credential provider). On a real phone the picker opens and returns a token; what was added here is the part that happens after that.\n- The consent screen uses the app name \"AlamChat\" and is not verified, so a real phone may show an unverified-app notice.\n\nNot implemented yet: GitHub and Telegram sign-in. Those rows say \"not available yet\".\n\nEverything else in the app is unchanged from 6.63."
+  "md5": "cc8b9fb6eed85732a81b8ccc227329d8",
+  "note": "CloverChat 6.70 (390)\n\nWhat changed\n- The three provider buttons now look like the site's: Google stays white with the G mark, GitHub is near-black with white text and the GitHub mark, Telegram is bright blue with white text and the paper plane. The icons sit on the right edge inside each button and the labels stay centered. Row heights, radius and spacing are unchanged from 6.68 - only colours and icons moved.\n- Settings: the background-service switch is now tied to notifications. While notifications are off, the service switch is locked off and greyed out and the background service is stopped. When notifications are on, the service switch is free to use again. The warning banner keeps reading the real state.\n\nKnown limits\n- The notifications-off side of the Settings rule was not verifiable on the build emulator: its notification state cannot be changed there, so only the notifications-on side was seen.\n- Google sign-in still needs a real phone with Google Play Services to show the account picker. The build emulator has no Google credential provider and answers with a provider error.\n- GitHub and Telegram sign-in are not implemented.\n\nEverything else in the app is unchanged from 6.63."
 }
