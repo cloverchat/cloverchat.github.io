@@ -1,1 +1,9 @@
-{"version": 397, "versionName": "6.77", "apk": "https://github.com/acrft/cloverchat-android/releases/download/v397/CloverChat-v397.apk", "apkAlt": "", "size": 4346653, "md5": "2ce2f7fe7bbc34fdee8d4b389246b0d2", "note": "CloverChat 6.77 (397)\n\nWhat changed\n- The background-service switch is now taken over completely by the app: tapping it starts or stops the background service itself and flips the switch to match, so it can no longer get stuck or ignore a tap.\n- It is enabled whenever notifications are allowed, and locked (greyed, off) only while notifications are off.\n\nKnown limits\n- The small line under the service switch can still show an old saved wording instead of the live state. The switch itself and the service are correct.\n- Google sign-in still needs a real phone with Google Play Services to show the account picker.\n- GitHub and Telegram sign-in are not implemented.\n\nEverything else in the app is unchanged from 6.63."}
+{
+  "version": 399,
+  "versionName": "6.78",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v399/CloverChat-v399.apk",
+  "apkAlt": "",
+  "size": 4363037,
+  "md5": "60073a577a98068c44f69f525af3ee03",
+  "note": "CloverChat 6.78 (399)\n\nWhat changed\n- Same feature content as 6.78: the global chat is now stored on the device, so opening it without a connection shows the last message and the whole conversation is there.\n- Build fix: this APK is signed with the app's release key again. 6.78 (398) was published signed with a debug key, so Android refused to install it over any earlier version and showed \"التطبيق ليس مثبتًا\". Updating from 394 or 397 now works normally.\n\nKnown limits\n- If 398 was already installed on a phone, it has to be uninstalled once, because that build carries a different signing key.\n- Google sign-in still needs a real phone with Google Play Services to show the account picker.\n- GitHub and Telegram sign-in are not implemented."
+}
