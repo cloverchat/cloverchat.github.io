@@ -1,9 +1,9 @@
 {
-  "version": 401,
-  "versionName": "6.80",
-  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v401/CloverChat-v401.apk",
+  "version": 402,
+  "versionName": "6.81",
+  "apk": "https://github.com/acrft/cloverchat-android/releases/download/v402/CloverChat-v402.apk",
   "apkAlt": "",
   "size": 4363037,
-  "md5": "332392a11b14206179d6de9af23f26a0",
-  "note": "CloverChat 6.80 (401)\n\nWhat changed\n- Contact names: the app used to attach a name to an account by lining up the numbers it sent with the accounts that came back, but the list it used had already been shortened, so one number that did not match shifted every name after it onto the wrong account. Names are now attached only when the reply lines up one-to-one with the numbers sent, so a name can no longer land on the wrong account.\n- Egyptian numbers saved as \"+20 0xxxxxxxxx\" (with the local zero left in) were sent in a form no account is registered with. They are now sent as \"+201xxxxxxxxx\", the same form as 01xxxxxxxxx.\n- Numbers the app does not recognise (landlines, numbers without a country code) are still skipped, as before.\n\nEverything else is unchanged from 6.79.\n\nKnown limits\n- Google sign-in still needs a real phone with Google Play Services to show the account picker.\n- GitHub and Telegram sign-in are not implemented."
+  "md5": "01bb6fec43b4cd40cdf8f3c6aa06ac4d",
+  "note": "CloverChat 6.81 (402)\n\nWhat changed\n- أزرار الإشعارات والخدمة رجعت زي ما كانت في 6.30 (316): زرارين عاديين، من غير قفل ولا منع ولا أي حاجة بتوقفهم.\n- The notifications switch and the background-service switch are back to the app's own behaviour from 6.30 (316): plain independent toggles, no locking, no forced-off, no gating between them, and the line under the service switch is the app's own again instead of our replaced text.\n\nEverything else is unchanged from 6.80.\n\nKnown limits\n- Google sign-in still needs a real phone with Google Play Services to show the account picker.\n- GitHub and Telegram sign-in are not implemented."
 }
